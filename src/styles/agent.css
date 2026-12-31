@@ -1,6 +1,6 @@
 .agent-page { display: grid; grid-template-columns: minmax(0, 880px) 320px; justify-content: space-between; gap: 64px; padding: 36px var(--gutter) 0; }
 /* The agent is one instrument: its mark, its threads and the place to ask. */
-.agent-column { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: clamp(620px, 100dvh - 160px, 880px); overflow: clip; border: 1px solid var(--line-field); border-radius: 30px; background: rgba(25, 15, 27, 0.82); }
+.agent-column { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: clamp(620px, 100dvh - 160px, 880px); overflow: clip; border: 1px solid var(--line-field); border-radius: 30px; background: rgba(247, 247, 247, 0.82); }
 .agent-column[data-live] { height: clamp(600px, 100dvh - 160px, 880px); min-height: 0; }
 .agent-head { position: relative; display: flex; align-items: center; gap: 34px; flex: none; min-height: 250px; padding: 0 28px 0 36px; }
 .stage-threads { position: absolute; left: 0; top: 0; width: 100%; height: 250px; overflow: visible; }
@@ -15,7 +15,7 @@
 .agent-id[data-length='long'] h1 { font-size: clamp(30px, 2.8vw, 38px); line-height: 1.08; }
 .agent-id p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: 12px; font-size: 17px; line-height: 1.4; }
 .agent-tools { position: relative; display: flex; gap: 8px; align-self: flex-start; padding-top: 28px; }
-.agent-column:not([data-live]) .agent-tools > button { background-color: rgba(25, 15, 27, 0.8); }
+.agent-column:not([data-live]) .agent-tools > button { background-color: rgba(247, 247, 247, 0.8); }
 [data-live] .agent-head { gap: 16px; min-height: 0; margin: 0 32px; padding: 26px 0 22px; border-bottom: 1px solid var(--line); }
 [data-live] .agent-mark { width: 54px; height: 54px; }
 [data-live] .agent-id { align-self: center; padding: 0; }
@@ -29,7 +29,7 @@
 .live-band > svg { display: block; width: 100%; height: 100%; }
 .band-light { position: absolute; inset: 0 auto 0 0; width: 20%; overflow: hidden; visibility: hidden; mask-image: linear-gradient(90deg, transparent, #000 65%, transparent); }
 .band-light svg { width: 500%; height: 100%; }
-.band-light g { stroke: #ffe7c2; opacity: 0.95; }
+.band-light g { stroke: #040404; opacity: 0.95; }
 .icon-btn .filled { fill: currentColor; }
 .details-toggle { display: none; }
 .agent-column > .run-body { flex: 1; display: grid; grid-template: auto auto auto 1fr / minmax(0, 1fr); align-items: start; padding: 22px 36px 36px; }
@@ -51,26 +51,26 @@
 .first-questions button { position: relative; display: block; width: 100%; min-height: 54px; padding: 14px 4px 14px 0; border-top: 1px solid var(--line-soft); color: var(--body); font-size: 17px; line-height: 1.4; text-align: left; transition: color var(--fast); }
 .first-questions span { display: block; transition: translate 260ms var(--ease); }
 /* The chosen question is held by a thread. */
-.first-questions button::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 1px; background: #ffe0ae; box-shadow: 3px 0 0 rgba(241, 188, 172, 0.7), 5px 0 0 rgba(241, 188, 172, 0.35); scale: 1 0; transition: scale 260ms var(--ease); }
-.first-questions button:hover, .first-questions button[aria-pressed='true'] { color: var(--ivory); }
+.first-questions button::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 1px; background: #0a0a0a; box-shadow: 3px 0 0 rgba(54, 54, 54, 0.7), 5px 0 0 rgba(54, 54, 54, 0.35); scale: 1 0; transition: scale 260ms var(--ease); }
+.first-questions button:hover, .first-questions button[aria-pressed='true'] { color: var(--text); }
 .first-questions button[aria-pressed='true']::before { scale: 1 1; }
 .first-questions button[aria-pressed='true'] span { translate: 18px 0; }
 .first-questions .field-hint { min-height: 21px; margin-top: 10px; }
 .agent-side { min-width: 0; }
 .agent-details { font-size: 15px; padding-top: 6px; }
-.details-job { color: var(--ivory); font-size: 18px; line-height: 1.4; margin-bottom: 14px; }
+.details-job { color: var(--text); font-size: 18px; line-height: 1.4; margin-bottom: 14px; }
 .agent-details h3, .drawer h3 { margin: 30px 0 10px; font-size: 15px; letter-spacing: -0.015em; }
 .agent-details .field-hint, .drawer .field-hint { margin-top: 8px; }
 .facts .stacked { display: block; }
 .facts .stacked dd { text-align: left; }
-.copy-line { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; color: var(--ivory); font-size: 13px; text-align: left; overflow-wrap: anywhere; word-break: break-all; }
+.copy-line { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; color: var(--text); font-size: 13px; text-align: left; overflow-wrap: anywhere; word-break: break-all; }
 .copy-line svg { color: var(--body); }
-.can-list { display: grid; gap: 7px; color: var(--ivory); }
+.can-list { display: grid; gap: 7px; color: var(--text); }
 .can-list li { display: flex; gap: 10px; align-items: baseline; line-height: 1.4; }
-.can-list svg { translate: 0 2px; color: var(--rose); }
-.source-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 46px; border-top: 1px solid var(--line-soft); color: var(--ivory); text-align: left; }
+.can-list svg { translate: 0 2px; color: var(--muted); }
+.source-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 46px; border-top: 1px solid var(--line-soft); color: var(--text); text-align: left; }
 .source-list button svg { color: var(--body); transition: color var(--fast); }
-.source-list button:hover svg { color: var(--ivory); }
+.source-list button:hover svg { color: var(--text); }
 .local-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .details-links { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-top: 30px; }
 .mint-read .btn { margin-top: 12px; }
@@ -82,8 +82,8 @@
 .report-form .field { width: 100%; }
 .radio { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--body); cursor: pointer; }
 .radio input { appearance: none; width: 20px; height: 20px; border: 1px solid var(--line-field); border-radius: 50%; background: var(--recessed); }
-.radio input:checked { border: 6px solid var(--ivory); }
-.report-done { margin-top: 16px; color: var(--ivory); }
+.radio input:checked { border: 6px solid var(--text); }
+.report-done { margin-top: 16px; color: var(--text); }
 /* On a short window the stage gives its height to the button. */
 @media (min-width: 801px) and (max-height: 820px) {
   .agent-column:not([data-live]) .agent-head { gap: 26px; min-height: 170px; padding-left: 24px; }
@@ -136,7 +136,7 @@
 
 /* The wallet step in Studio's review panel. */
 .wallet-step { display: grid; gap: 16px; }
-.wallet-list button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; border-top: 1px solid var(--line-soft); color: var(--ivory); font-size: 16px; text-align: left; }
+.wallet-list button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; border-top: 1px solid var(--line-soft); color: var(--text); font-size: 16px; text-align: left; }
 .wallet-list button > svg { margin-left: auto; opacity: 0.6; transition: translate var(--fast) var(--ease), opacity var(--fast); }
 .wallet-list button:hover > svg { translate: 4px 0; opacity: 1; }
 .wallet-list button:disabled { opacity: 0.55; }
@@ -146,14 +146,14 @@
 .review-panel .wallet-step .costs { margin: 0; }
 .costs dd { flex: none; }
 .costs .total { border-top-color: var(--line); font-size: 16px; }
-.costs .total dt { color: var(--ivory); }
-.changes summary { min-height: 44px; line-height: 44px; color: var(--ivory); cursor: pointer; }
+.costs .total dt { color: var(--text); }
+.changes summary { min-height: 44px; line-height: 44px; color: var(--text); cursor: pointer; }
 .changes li { padding: 12px 0; border-top: 1px solid var(--line-soft); }
 .changes h3 { margin: 0 0 4px; font-size: 14px; }
 .changes p { font-size: 15px; line-height: 1.5; }
 .changes p + p { margin-top: 8px; }
 .changes del { color: var(--body); }
-.changes ins { color: var(--ivory); text-decoration: none; }
+.changes ins { color: var(--text); text-decoration: none; }
 @media (max-width: 480px) { .wallet-step .publish-actions .btn { flex: 1 1 auto; } }
 
 /* Share: the card itself, and what can be done with it. */
@@ -165,7 +165,7 @@
 .share-side { display: flex; flex-direction: column; min-width: 0; padding: 4px 4px 0 0; }
 .share-side .source-head { margin: 0; }
 .share-side > p:first-of-type { margin-top: 14px; font-size: 16px; }
-.share-address { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line-soft); color: var(--ivory); font-size: 12.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.share-address { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line-soft); color: var(--text); font-size: 12.5px; line-height: 1.55; overflow-wrap: anywhere; }
 .share-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .share-side > .field-hint { margin-top: auto; padding-top: 24px; }
 @media (max-width: 760px) {

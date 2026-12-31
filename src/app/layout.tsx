@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: 'LocalPad', type: 'website' },
   twitter: { card: 'summary_large_image', site: '@LocalPadAI' },
 };
-export const viewport: Viewport = { themeColor: '#160e19', colorScheme: 'dark', viewportFit: 'cover', interactiveWidget: 'resizes-content' };
+export const viewport: Viewport = { themeColor: '#ffffff', colorScheme: 'light', viewportFit: 'cover', interactiveWidget: 'resizes-content' };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   await headers(); // the CSP nonce is per request, so every page renders per request

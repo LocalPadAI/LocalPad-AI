@@ -78,7 +78,7 @@ export class FingerprintThreads {
 
   private ink(g: CanvasRenderingContext2D, from: number, to: number, color: 'thread' | 'warn') {
     const light = g.createLinearGradient(0, from, 0, to);
-    const [end, mid] = color === 'warn' ? ['240, 160, 120', '240, 192, 138'] : ['217, 150, 178', '255, 222, 180'];
+    const [end, mid] = color === 'warn' ? ['86, 86, 86', '55, 55, 55'] : ['97, 97, 97', '11, 11, 11'];
     light.addColorStop(0, `rgba(${end}, .62)`);
     light.addColorStop(0.55, `rgba(${mid}, .8)`);
     light.addColorStop(1, `rgba(${mid}, 1)`);

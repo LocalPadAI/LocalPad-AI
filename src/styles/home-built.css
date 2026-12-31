@@ -6,8 +6,8 @@
 .built-line { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: clamp(36px, 4vw, 56px); }
 .built-line li { position: relative; display: grid; grid-template-rows: 200px auto; }
 .built-threads { grid-area: 1 / 1; width: 100%; height: 100%; transition: transform 520ms var(--ease); }
-.built-threads path { fill: none; stroke: #f1bcac; stroke-width: 0.8; transition: stroke var(--fast); }
-.built-mark { --mark: clamp(52px, 5.4vw, 76px); position: relative; grid-area: 1 / 1; place-self: center; color: var(--ivory); transition: scale 420ms var(--ease); }
+.built-threads path { fill: none; stroke: #363636; stroke-width: 0.8; transition: stroke var(--fast); }
+.built-mark { --mark: clamp(52px, 5.4vw, 76px); position: relative; grid-area: 1 / 1; place-self: center; color: var(--text); transition: scale 420ms var(--ease); }
 .built-mark svg { width: var(--mark); height: var(--mark); }
 /* The marks fill their squares differently. This evens out their weight. */
 .built-line [data-tech='webgpu'] .built-mark svg { scale: 1.28; }
@@ -15,13 +15,13 @@
 .built-line [data-tech='next'] .built-mark svg { scale: 0.94; }
 .built-mark[data-type] { font-size: clamp(24px, 2.35vw, 34px); font-weight: 600; letter-spacing: -0.05em; }
 .built-line li > div { padding: 20px 10px 0; text-align: center; }
-.built-line a { display: inline-flex; align-items: center; min-height: 32px; color: var(--ivory); font-size: 19px; font-weight: 500; letter-spacing: -0.03em; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; text-decoration-thickness: 1px; transition: text-decoration-color var(--fast); }
+.built-line a { display: inline-flex; align-items: center; min-height: 32px; color: var(--text); font-size: 19px; font-weight: 500; letter-spacing: -0.03em; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.2em; text-decoration-thickness: 1px; transition: text-decoration-color var(--fast); }
 .built-line a::after { content: ''; position: absolute; inset: 0; }
 .built-line a:focus-visible { outline: none; }
-.built-line li:has(a:focus-visible) { outline: 2px solid var(--ivory); outline-offset: 2px; border-radius: 18px; }
+.built-line li:has(a:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 18px; }
 .built-line p { font-size: 15px; line-height: 1.45; text-wrap: balance; }
 .built-note { margin-top: 40px; font-size: 14px; text-align: center; }
-.built-line li:is(:hover, :focus-within) :is(.built-threads path) { stroke: #ffe0ae; }
+.built-line li:is(:hover, :focus-within) :is(.built-threads path) { stroke: #0a0a0a; }
 .built-line li:is(:hover, :focus-within) a { text-decoration-color: currentcolor; }
 @media (prefers-reduced-motion: no-preference) {
   .built-line li:is(:hover, :focus-within) .built-threads { transform: scaleY(1.09); }

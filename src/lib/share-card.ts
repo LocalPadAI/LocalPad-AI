@@ -80,26 +80,26 @@ export async function drawCard(canvas: HTMLCanvasElement, agent: Agent, address:
   c.font = `500 ${size}px ${sans}`;
   c.letterSpacing = `${(-0.052 * size).toFixed(2)}px`;
   const lines = fitLines(manifest.name, wide, 2, (s) => c.measureText(s).width);
-  lines.forEach((line, i) => write(line, EDGE - size * 0.045, 1224 - (lines.length - 1 - i) * size * 1.02, '#fae9ce', size, { weight: 500, tight: -0.052 }));
+  lines.forEach((line, i) => write(line, EDGE - size * 0.045, 1224 - (lines.length - 1 - i) * size * 1.02, '#040404', size, { weight: 500, tight: -0.052 }));
 
-  const ticker = write(`$${manifest.symbol}`, EDGE, 1292, '#d9afbb', 32, { family: mono, tight: 0 });
+  const ticker = write(`$${manifest.symbol}`, EDGE, 1292, '#4e4e4e', 32, { family: mono, tight: 0 });
   c.font = `400 36px ${sans}`;
   c.letterSpacing = '-0.72px';
   const [what = ''] = fitLines(agent.source === 'example' ? agent.job : manifest.role, wide - ticker - 26, 1, (s) => c.measureText(s).width);
-  write(what, EDGE + ticker + 26, 1292, '#cebfc5', 36);
+  write(what, EDGE + ticker + 26, 1292, '#424242', 36);
 
-  c.fillStyle = 'rgba(217, 175, 187, 0.28)';
+  c.fillStyle = 'rgba(78, 78, 78, 0.28)';
   c.fillRect(EDGE, 1344, wide, 1.5);
   c.save();
   c.translate(EDGE, 1378);
   c.scale(0.2, 0.2);
-  c.fillStyle = '#fae9ce';
+  c.fillStyle = '#040404';
   c.fill(new Path2D(LOGO));
   c.restore();
-  write('LocalPad', EDGE + 57, 1414, '#fae9ce', 38, { weight: 500, tight: -0.05 });
-  write(manifest.mint ? 'Runs in your browser' : 'Example agent, no token', CARD.width - EDGE, 1412, '#cebfc5', 28, { right: true });
+  write('LocalPad', EDGE + 57, 1414, '#040404', 38, { weight: 500, tight: -0.05 });
+  write(manifest.mint ? 'Runs in your browser' : 'Example agent, no token', CARD.width - EDGE, 1412, '#424242', 28, { right: true });
   // The whole mint, because a shortened one can be imitated.
-  write(manifest.mint ?? address, CARD.width - EDGE, 1452, '#cebfc5', 23, { family: mono, tight: 0, right: true });
+  write(manifest.mint ?? address, CARD.width - EDGE, 1452, '#424242', 23, { family: mono, tight: 0, right: true });
 }
 
 export const cardFile = (canvas: HTMLCanvasElement, agent: Agent) => new Promise<File>((resolve, reject) => {

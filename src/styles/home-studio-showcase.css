@@ -8,14 +8,14 @@
 
 .showcase-sheet {
   --d: 0;
-  grid-area: 1 / 1; position: relative; z-index: 3; overflow: clip; border: 1px solid var(--line); border-radius: 24px; background: #2c1c2d; transform-origin: 50% 0;
+  grid-area: 1 / 1; position: relative; z-index: 3; overflow: clip; border: 1px solid var(--line); border-radius: 24px; background: #e8e8e8; transform-origin: 50% 0;
   transform: translateY(calc(var(--d) * var(--strip) * -1)) scale(calc(1 - var(--d) * 0.045));
-  box-shadow: 0 -14px 40px rgba(10, 4, 12, 0.34);
+  box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.10);
   transition: transform 620ms var(--ease), background-color 420ms;
 }
-.showcase-sheet[data-depth='0'] { box-shadow: 0 -14px 40px rgba(10, 4, 12, 0.4); }
-.showcase-sheet[data-depth='1'] { --d: 1; z-index: 2; background: #221624; }
-.showcase-sheet[data-depth='2'] { --d: 2; z-index: 1; background: #1b111d; }
+.showcase-sheet[data-depth='0'] { box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.11); }
+.showcase-sheet[data-depth='1'] { --d: 1; z-index: 2; background: #eeeeee; }
+.showcase-sheet[data-depth='2'] { --d: 2; z-index: 1; background: #f5f5f5; }
 /* The sheet that was in front drops towards you, then turns up again behind the others. */
 .showcase-sheet[data-leaving] { animation: sheet-leave 620ms var(--ease); }
 @keyframes sheet-leave {
@@ -34,8 +34,8 @@
 .showcase-sheet { --at: 0; }
 .showcase-sheet[data-step='agent'] { --at: 1; }
 .showcase-sheet[data-step='review'] { --at: 2; }
-.showcase-sheet h3 button:hover { color: var(--ivory); background: rgba(250, 233, 206, 0.045); }
-.showcase-sheet h3 button[aria-expanded='true'] { color: var(--ivory); background: none; cursor: default; }
+.showcase-sheet h3 button:hover { color: var(--text); background: rgba(4, 4, 4, 0.045); }
+.showcase-sheet h3 button[aria-expanded='true'] { color: var(--text); background: none; cursor: default; }
 .showcase-sheet h3 button:focus-visible { outline-offset: -5px; }
 
 .showcase-page p {

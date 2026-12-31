@@ -1,5 +1,5 @@
 /* The note pad: Lyra's page on the left, her answer on the right, threads between the two lines. */
-.np { --paper-ink: var(--ink); --paper-soft: #644a5d; --pad: clamp(30px, 3.1vw, 44px); }
+.np { --paper-ink: var(--on-text); --paper-soft: #c2c2c2; --pad: clamp(30px, 3.1vw, 44px); }
 .np-intro { display: grid; grid-template-columns: 60fr 40fr; align-items: end; padding-bottom: clamp(40px, 4.4vw, 64px); }
 .np-intro .home-title { max-width: 9.4em; }
 .np-intro .home-title em { display: block; }
@@ -7,13 +7,13 @@
 
 .np-surface {
   position: relative; isolation: isolate; display: grid; grid-template-columns: 39fr 21fr 40fr; overflow: clip; border-radius: var(--r-panel);
-  background: radial-gradient(ellipse 46% 74% at 46% 58%, #5a3052, transparent), radial-gradient(ellipse 50% 70% at 104% 0%, #4a2a45, transparent), var(--raised);
+  background: var(--raised);
 }
 .np-surface::after { content: ''; position: absolute; inset: 0; z-index: 4; border: 1px solid var(--line); border-radius: inherit; pointer-events: none; }
 .np-threads { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 
 /* The page */
-.np-page { grid-column: 1; display: flex; flex-direction: column; padding: calc(var(--pad) - 10px) var(--pad) var(--pad); background: linear-gradient(155deg, #fcefd9, #f3dac6 78%, #ecccc0); color: var(--paper-ink); }
+.np-page { grid-column: 1; display: flex; flex-direction: column; padding: calc(var(--pad) - 10px) var(--pad) var(--pad); background: #000; color: var(--paper-ink); }
 .np-page :focus-visible { outline-color: var(--paper-ink); }
 .np-note-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
 .np-note h3 { color: var(--paper-soft); font-size: 16px; letter-spacing: -0.015em; line-height: 1.3; }
@@ -21,17 +21,17 @@
 .np-editor { position: relative; z-index: 2; display: grid; font-size: clamp(29px, 2.5vw, 36px); line-height: 1.36; letter-spacing: -0.036em; }
 .np-editor > * { grid-area: 1 / 1; min-width: 0; width: 100%; margin: 0; padding: 0; border: 0; font: inherit; letter-spacing: inherit; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; text-wrap: wrap; }
 .np-copy { min-height: 1.36em; color: var(--paper-ink); }
-.np-copy mark { background: none; color: inherit; border-radius: 0.16em; animation: np-inked 900ms var(--ease); box-decoration-break: clone; -webkit-box-decoration-break: clone; background-color: rgba(217, 141, 163, 0.3); }
-@keyframes np-inked { from { background-color: rgba(204, 92, 130, 0.62); } }
-.np-editor textarea { height: 100%; resize: none; overflow: hidden; background: none; color: transparent; -webkit-text-fill-color: transparent; caret-color: #8d2f57; cursor: text; border-radius: 4px; }
+.np-copy mark { background: none; color: inherit; border-radius: 0.16em; animation: np-inked 900ms var(--ease); box-decoration-break: clone; -webkit-box-decoration-break: clone; background-color: rgba(104, 104, 104, 0.3); }
+@keyframes np-inked { from { background-color: rgba(135, 135, 135, 0.62); } }
+.np-editor textarea { height: 100%; resize: none; overflow: hidden; background: none; color: transparent; -webkit-text-fill-color: transparent; caret-color: #bebebe; cursor: text; border-radius: 4px; }
 .np-editor textarea:focus-visible { outline: 0; }
-.np-editor textarea::selection { background: rgba(141, 47, 87, 0.26); color: transparent; }
+.np-editor textarea::selection { background: rgba(190, 190, 190, 0.26); color: transparent; }
 /* iOS insets textarea text by 3px, which would pull the caret off the letters. */
 @supports (-webkit-touch-callout: none) { .np-editor textarea { width: calc(100% + 6px); margin-inline: -3px; } }
-.np-note::after { content: ''; display: block; height: 1px; margin-top: 12px; background: #8d2f57; opacity: 0; transform: scaleX(0.4); transform-origin: 0 0; transition: opacity var(--fast), transform 420ms var(--ease); }
+.np-note::after { content: ''; display: block; height: 1px; margin-top: 12px; background: #bebebe; opacity: 0; transform: scaleX(0.4); transform-origin: 0 0; transition: opacity var(--fast), transform 420ms var(--ease); }
 .np-note:has(textarea:focus-visible)::after { opacity: 0.7; transform: none; }
 .np-caret { position: relative; }
-.np-caret::after { content: ''; position: absolute; left: 2px; top: 0.06em; width: 2px; height: 1.12em; background: #8d2f57; animation: np-blink 1.15s steps(1) infinite; }
+.np-caret::after { content: ''; position: absolute; left: 2px; top: 0.06em; width: 2px; height: 1.12em; background: #bebebe; animation: np-blink 1.15s steps(1) infinite; }
 .np-page:focus-within .np-caret::after { display: none; }
 @keyframes np-blink { 55% { opacity: 0; } }
 html[data-busy] .np-caret::after, html[data-hidden] .np-caret::after { animation-play-state: paused; }
@@ -47,54 +47,54 @@ html[data-busy] .np-caret::after, html[data-hidden] .np-caret::after { animation
 .np-lock input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .np-lock span { position: relative; display: grid; place-items: center; width: 100%; max-width: 76px; height: 34px; border-radius: 10px; transition: background-color var(--fast), color var(--fast), scale var(--fast) var(--ease); }
 .np-lock label:active span { scale: 0.94; }
-.np-lock :checked + span { background: var(--paper-ink); color: var(--ivory); }
+.np-lock :checked + span { background: var(--paper-ink); color: var(--text); }
 .np-lock :focus-visible + span { outline: 2px solid var(--paper-ink); outline-offset: 2px; }
-@media (hover: hover) { .np-lock label:hover :not(:checked) + span { background: rgba(66, 43, 64, 0.1); color: var(--paper-ink); } }
+@media (hover: hover) { .np-lock label:hover :not(:checked) + span { background: rgba(219, 219, 219, 0.1); color: var(--paper-ink); } }
 
 .np-share { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; }
 .np-share output { min-width: 3.1em; font-size: 16px; font-weight: 500; text-align: right; }
 /* A ruler: one tick for every 2%, a taller one every 10%. The ends line up with the thumb's travel. */
 .np-share input { appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: ew-resize; touch-action: pan-y;
   background:
-    repeating-linear-gradient(90deg, rgba(66, 43, 64, 0.85) 0 1px, transparent 1px calc((100% - 14px) / 5)) 7px 50% / calc(100% - 14px) 18px no-repeat,
-    repeating-linear-gradient(90deg, rgba(66, 43, 64, 0.42) 0 1px, transparent 1px calc((100% - 14px) / 25)) 7px 50% / calc(100% - 14px) 9px no-repeat; }
-.np-share input::-webkit-slider-thumb { appearance: none; width: 14px; height: 32px; border: 0; border-radius: 7px; background: var(--paper-ink); box-shadow: 0 0 0 4px #f7e4d0; transition: scale var(--fast) var(--ease); }
-.np-share input::-moz-range-thumb { width: 14px; height: 32px; border: 0; border-radius: 7px; background: var(--paper-ink); box-shadow: 0 0 0 4px #f7e4d0; }
+    repeating-linear-gradient(90deg, rgba(219, 219, 219, 0.85) 0 1px, transparent 1px calc((100% - 14px) / 5)) 7px 50% / calc(100% - 14px) 18px no-repeat,
+    repeating-linear-gradient(90deg, rgba(219, 219, 219, 0.42) 0 1px, transparent 1px calc((100% - 14px) / 25)) 7px 50% / calc(100% - 14px) 9px no-repeat; }
+.np-share input::-webkit-slider-thumb { appearance: none; width: 14px; height: 32px; border: 0; border-radius: 7px; background: var(--paper-ink); box-shadow: 0 0 0 4px #060606; transition: scale var(--fast) var(--ease); }
+.np-share input::-moz-range-thumb { width: 14px; height: 32px; border: 0; border-radius: 7px; background: var(--paper-ink); box-shadow: 0 0 0 4px #060606; }
 .np-share input:active::-webkit-slider-thumb { scale: 1 1.12; }
 .np-share input:focus-visible { outline-offset: 0; border-radius: 10px; }
 
-.np-note[data-note='chat'] { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(66, 43, 64, 0.2); }
+.np-note[data-note='chat'] { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(219, 219, 219, 0.2); }
 .np-note[data-note='chat'] .np-editor { font-size: 19px; line-height: 1.5; letter-spacing: -0.02em; }
 .np-note[data-note='chat']::after { margin-top: 8px; }
 
 /* The conversation */
 .np-talk { position: relative; z-index: 2; grid-column: 3; display: flex; flex-direction: column; min-width: 0; padding: var(--pad) var(--pad) var(--pad) 0; }
-.np-said { align-self: flex-end; max-width: 88%; padding: 12px 22px; border-radius: 22px; background: #61415b; color: var(--ivory); font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; animation: np-said 300ms var(--ease); }
+.np-said { align-self: flex-end; max-width: 88%; padding: 12px 22px; border-radius: 22px; background: #e2e2e2; color: var(--text); font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; animation: np-said 300ms var(--ease); }
 @keyframes np-said { from { opacity: 0; transform: translateY(8px); } }
 .np-reply { min-height: 234px; padding: 26px 0 32px; }
-.np-name { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; color: var(--ivory); font-size: 16px; }
+.np-name { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; color: var(--text); font-size: 16px; }
 .np-rosette { display: block; width: 36px; height: 36px; }
 .np-line { outline: 0; transition: opacity 200ms, filter 200ms, transform 320ms var(--ease); }
 .np-reply[data-leaving] .np-line { outline: 0; opacity: 0; filter: blur(3px); transform: translateY(5px); }
-.np-words { max-width: 17em; color: var(--rose); font-size: clamp(25px, 2.03vw, 29.5px); line-height: 1.36; letter-spacing: -0.036em; text-wrap: wrap; }
-.np-words mark { background: none; color: var(--ivory); }
+.np-words { max-width: 17em; color: var(--muted); font-size: clamp(25px, 2.03vw, 29.5px); line-height: 1.36; letter-spacing: -0.036em; text-wrap: wrap; }
+.np-words mark { background: none; color: var(--text); }
 .np-word { position: relative; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 .np-new { display: inline-block; animation: np-write 380ms calc(var(--n) * 42ms) cubic-bezier(0.3, 0.6, 0.3, 1) backwards; }
 @keyframes np-write { from { clip-path: inset(-0.2em 100% -0.2em 0); transform: translateX(-3px); } to { clip-path: inset(-0.2em -0.1em -0.2em 0); } }
 .np-word[data-ghost]::before { content: attr(data-ghost) / ''; position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; pointer-events: none; animation: np-gone 260ms ease-out; }
 @keyframes np-gone { from { opacity: 0.75; } to { opacity: 0; transform: translateY(0.42em); filter: blur(3px); } }
-.np-miss { color: var(--ivory); text-wrap: balance; }
+.np-miss { color: var(--text); text-wrap: balance; }
 .np-source { margin-top: 18px; color: var(--body); font-size: 14.5px; line-height: 1.5; }
 .np-add { margin-top: 18px; height: auto; padding-block: 10px; line-height: 1.35; white-space: normal; text-align: left; text-wrap: balance; --h: 44px; }
 
 .np-ask { margin-top: auto; }
 .np-questions button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 46px; padding: 8px 0; border-top: 1px solid var(--line-soft); color: var(--body); font-size: 16px; line-height: 1.4; text-align: left; transition: color var(--fast); }
 .np-questions button svg { opacity: 0; transition: translate var(--fast) var(--ease), opacity var(--fast); translate: -4px 0; }
-.np-questions button[aria-pressed='true'] { color: var(--ivory); }
-@media (hover: hover) { .np-questions button:hover { color: var(--ivory); } .np-questions button:hover svg { opacity: 0.8; translate: 0 0; } }
+.np-questions button[aria-pressed='true'] { color: var(--text); }
+@media (hover: hover) { .np-questions button:hover { color: var(--text); } .np-questions button:hover svg { opacity: 0.8; translate: 0 0; } }
 .np-composer { display: flex; align-items: center; gap: 10px; min-height: 60px; margin-top: 12px; padding: 7px 8px 7px 20px; border: 1px solid var(--line-field); border-radius: 22px; background: var(--recessed); transition: border-color var(--fast), box-shadow var(--fast); }
-.np-composer:focus-within { border-color: var(--ivory); box-shadow: 0 0 0 3px rgba(250, 233, 206, 0.14); }
-.np-composer input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; color: var(--ivory); font-size: 16px; outline: none; }
+.np-composer:focus-within { border-color: var(--text); box-shadow: 0 0 0 3px rgba(4, 4, 4, 0.14); }
+.np-composer input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; color: var(--text); font-size: 16px; outline: none; }
 .np-composer input::placeholder { color: var(--body); opacity: 0.85; }
 
 .np-run { display: flex; align-items: center; justify-content: space-between; gap: 24px 40px; padding-top: 26px; }
@@ -105,11 +105,11 @@ html[data-busy] .np-caret::after, html[data-hidden] .np-caret::after { animation
 /* Stacked: the threads leave the line, run down the margin, cross the gap and hook into the answer. */
 @media (max-width: 960px) {
   .np-intro { grid-template-columns: 1fr; gap: 20px; padding-bottom: 36px; }
-  .np-surface { grid-template-columns: 1fr; background: radial-gradient(ellipse 90% 30% at 50% 58%, #5a3052, transparent), var(--raised); }
+  .np-surface { grid-template-columns: 1fr; background: var(--raised); }
   .np-page, .np-talk { grid-column: 1; }
   .np-page { padding: 14px 30px 26px; reading-flow: flex-visual; }
   /* The note with the controls sits next to the answer, so both are on screen together. */
-  .np-note[data-note='chat'] { order: -1; margin: 0 0 8px; padding: 0 0 6px; border-top: 0; border-bottom: 1px solid rgba(66, 43, 64, 0.2); }
+  .np-note[data-note='chat'] { order: -1; margin: 0 0 8px; padding: 0 0 6px; border-top: 0; border-bottom: 1px solid rgba(219, 219, 219, 0.2); }
   .np-controls { margin-bottom: 0; }
   .np-talk { padding: 176px 30px 26px; }
   .np-editor, .np-words { font-size: clamp(27px, 4.6vw, 40px); }

@@ -17,7 +17,7 @@ export function ThreadBand({ seed = 'lyra', className }: { seed?: string; classN
   });
   return (
     <svg className={className} viewBox="0 70 486 134" preserveAspectRatio="none" aria-hidden="true">
-      <g fill="none" stroke="#f1bcac" strokeWidth=".55" opacity=".55">{lines.map((d, i) => <path key={i} d={d} vectorEffect="non-scaling-stroke" />)}</g>
+      <g fill="none" stroke="#363636" strokeWidth=".55" opacity=".55">{lines.map((d, i) => <path key={i} d={d} vectorEffect="non-scaling-stroke" />)}</g>
     </svg>
   );
 }
@@ -110,7 +110,7 @@ export function StageThreads({ className }: { className?: string }) {
     <svg className={className} viewBox="0 0 1000 250" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
       <defs>
         <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" x2="1000" y1="0" y2="0">
-          <stop stopColor="#c287b1" stopOpacity=".5" /><stop offset=".12" stopColor="#ffe0ae" /><stop offset=".42" stopColor="#de96aa" stopOpacity=".6" /><stop offset=".74" stopColor="#ffe0ae" stopOpacity=".9" /><stop offset="1" stopColor="#c287b1" stopOpacity=".3" />
+          <stop stopColor="#717171" stopOpacity=".5" /><stop offset=".12" stopColor="#0a0a0a" /><stop offset=".42" stopColor="#606060" stopOpacity=".6" /><stop offset=".74" stopColor="#0a0a0a" stopOpacity=".9" /><stop offset="1" stopColor="#717171" stopOpacity=".3" />
         </linearGradient>
       </defs>
       <g fill="none" stroke={`url(#${id})`} strokeWidth=".6">{lines.map(({ d, a }, i) => <path key={i} d={d} opacity={a} vectorEffect="non-scaling-stroke" />)}</g>

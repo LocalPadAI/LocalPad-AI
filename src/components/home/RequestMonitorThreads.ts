@@ -210,8 +210,8 @@ export class MonitorThreads {
       return light;
     };
     return [
-      ink(along, edge, [[0, '#ffe0ae'], [0.5, '#de96aa'], [0.86, '#f7cbb0'], [1, '#ffe0ae']]),
-      ink(edge - (edge - along) * 0.62, edge, [[0, '#de96aa00'], [0.55, '#e3a2ae88'], [1, '#ffe0ae']]),
+      ink(along, edge, [[0, '#0a0a0a'], [0.5, '#606060'], [0.86, '#222222'], [1, '#0a0a0a']]),
+      ink(edge - (edge - along) * 0.62, edge, [[0, '#60606000'], [0.55, '#55555588'], [1, '#0a0a0a']]),
     ] as const;
   }
 
@@ -221,10 +221,10 @@ export class MonitorThreads {
     const [kx, ky] = strand.lines[0]!.cubics[0]![3];
     // Under the letters a thread is barely there, so the text stays easy to read.
     const first = g.createLinearGradient(x, y, mix(x, kx, 0.3), ky);
-    first.addColorStop(0, '#d9a0b800');
-    first.addColorStop(0.24, '#d9a0b84d');
-    first.addColorStop(0.7, '#efb5c0');
-    first.addColorStop(1, '#ffe0ae');
+    first.addColorStop(0, '#59595900');
+    first.addColorStop(0.24, '#5959594d');
+    first.addColorStop(0.7, '#3c3c3c');
+    first.addColorStop(1, '#0a0a0a');
     SPANS.forEach(([from, to], i) => {
       if (p <= from) return;
       const t = Math.min(1, (p - from) / (to - from));
@@ -341,10 +341,10 @@ export class MonitorThreads {
     g.arcTo(x, y, x + r, y, r);
     g.closePath();
     g.lineWidth = 1;
-    g.strokeStyle = 'rgba(250, 233, 206, 0.3)';
+    g.strokeStyle = 'rgba(4, 4, 4, 0.3)';
     g.stroke();
     // Where the wall is stretched, it lights up.
-    g.strokeStyle = '#ffe9c6';
+    g.strokeStyle = '#040404';
     g.lineWidth = 1.5;
     for (let i = 1; i < NODES; i++) {
       const lit = Math.min(1, Math.abs(bend[wall === 'right' ? i : NODES - 1 - i]!) / 5);
@@ -371,8 +371,8 @@ export class MonitorThreads {
     const end = right ? count.x - 6 : count.y - 12;
     const reach = end - edge;
     const ink = right ? g.createLinearGradient(k.along - 50, 0, k.along + 60, 0) : g.createLinearGradient(0, k.along - 50, 0, k.along + 40);
-    ink.addColorStop(0, '#fff1d800');
-    ink.addColorStop(1, '#fff1d8');
+    ink.addColorStop(0, '#03030300');
+    ink.addColorStop(1, '#030303');
     g.strokeStyle = ink;
     g.lineWidth = 1;
     for (let i = 0; i < 9; i++) {

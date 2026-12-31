@@ -15,7 +15,7 @@ type Loose = { along: number; v: number; alpha: number; width: number; reach: nu
 type Box = { left: number; right: number; bottom: number };
 type Layout = { w: number; h: number; stacked: boolean; edge: number; far: number; start: number; end: number; lane: number; inlet: number };
 
-const INK = '#7a3a62';
+const INK = '#c1c1c1';
 const LIGHT_MS = 780;
 /** When the light reaches the answer and the new words may be written. */
 export const ARRIVAL_MS = 560;
@@ -253,7 +253,7 @@ export class NoteThreads {
     return g;
   }
 
-  /** One gradient with a hard stop on the page's edge: ink on paper, champagne off it. */
+  /** One gradient with a hard stop on the page's edge: light on the black note, dark off it. */
   private tint(g: CanvasRenderingContext2D, lay: Layout, ink: string, off: [number, string][]) {
     const long = lay.stacked ? lay.h : lay.w;
     const paint = lay.stacked ? g.createLinearGradient(0, 0, 0, long) : g.createLinearGradient(0, 0, long, 0);
@@ -272,7 +272,7 @@ export class NoteThreads {
     const k = this.knot;
     const mid = lay.stacked ? k.y : k.x;
     const dim = 1 - this.slack * 0.5;
-    g.strokeStyle = this.tint(g, lay, INK, [[lay.edge, '#d99fb0'], [mid, '#ffe0ae'], [mix(mid, lay.far, 0.7), '#eab7b0'], [lay.far, '#ffe0ae']]);
+    g.strokeStyle = this.tint(g, lay, INK, [[lay.edge, '#5b5b5b'], [mid, '#0a0a0a'], [mix(mid, lay.far, 0.7), '#3f3f3f'], [lay.far, '#0a0a0a']]);
     const curves = this.strands.map((s) => this.curve(s, lay));
     this.strands.forEach((s, i) => {
       const c = curves[i]!;
@@ -287,7 +287,7 @@ export class NoteThreads {
   }
 
   private drawLight(g: CanvasRenderingContext2D, lay: Layout, curves: number[][], mid: number) {
-    g.strokeStyle = this.tint(g, lay, '#c0436f', [[lay.edge, '#ffd9c0'], [mid, '#fff6e2'], [lay.far, '#fff0cf']]);
+    g.strokeStyle = this.tint(g, lay, '#979797', [[lay.edge, '#0f0f0f'], [mid, '#020202'], [lay.far, '#030303']]);
     const every = this.pulses.length > 3 ? 4 : 2;
     this.strands.forEach((s, i) => {
       if (!s.lit || (i / 2) % (every / 2)) return;
@@ -325,10 +325,10 @@ export class NoteThreads {
     const tail = stacked ? (lay.far - main) * 1.05 : (lay.far - main) * 1.5;
     const paint = stacked ? g.createLinearGradient(0, edge, 0, main + tail) : g.createLinearGradient(edge, 0, main + tail, 0);
     const knotAt = run / (run + tail);
-    paint.addColorStop(0, '#d99fb0aa');
-    paint.addColorStop(knotAt * 0.85, '#ffe0ae');
-    paint.addColorStop(mix(knotAt, 1, 0.35), '#de96aa66');
-    paint.addColorStop(1, '#c287b100');
+    paint.addColorStop(0, '#5b5b5baa');
+    paint.addColorStop(knotAt * 0.85, '#0a0a0a');
+    paint.addColorStop(mix(knotAt, 1, 0.35), '#60606066');
+    paint.addColorStop(1, '#71717100');
     g.strokeStyle = paint;
     g.save();
     g.beginPath();

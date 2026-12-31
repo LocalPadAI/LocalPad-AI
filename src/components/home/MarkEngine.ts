@@ -41,10 +41,10 @@ void main() {
   float fan = along * along;
   float body = smoothstep(0.0, 9.0, r);
   c *= 1.0 - 0.13 * body * (1.0 - fan);
-  c = mix(c, vec3(1.0, 0.965, 0.91), body * (0.5 * fan * fan * max(along, 0.0) + 0.24 * fan * fan * fan * max(-along, 0.0)));
+  c = mix(c, vec3(0.992), body * (0.5 * fan * fan * max(along, 0.0) + 0.24 * fan * fan * fan * max(-along, 0.0)));
   // A bevel at the edge and one struck line inside it.
   float bevel = smoothstep(29.05, 29.5, r);
-  c = mix(c, along > 0.0 ? vec3(1.0, 0.97, 0.9) : vec3(0.26, 0.17, 0.24), bevel * (along > 0.0 ? along * 0.75 : -along * 0.6));
+  c = mix(c, along > 0.0 ? vec3(0.992) : vec3(0.141), bevel * (along > 0.0 ? along * 0.75 : -along * 0.6));
   color = vec4(c * cover, cover);
 }`;
 
@@ -114,7 +114,7 @@ void main() {
     // The lit edge of a groove, on the side that faces away from the light.
     float lip = clamp(h + uLip * uPx - d + 0.5, 0.0, 1.0);
     float shine = lip * max(0.0, -facing * sign(vAcross)) * 0.8;
-    color = vec4(vec3(1.0, 0.96, 0.88) * shine, shine) * vWeight;
+    color = vec4(vec3(0.992) * shine, shine) * vWeight;
     return;
   }
   color = vec4(c * a, a) * vWeight;
@@ -153,7 +153,7 @@ function build(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
   };
 }
 
-const INK = [0.129, 0.098, 0.133] as const;
+const INK = [0.078, 0.078, 0.078] as const;
 const REST = [-0.52, -0.76] as const;
 
 /** Null shows an example's artwork instead, and the engine rests behind it. */

@@ -6,7 +6,7 @@
 }
 .closing::before {
   content: ''; position: absolute; inset: 0; z-index: -2;
-  background: radial-gradient(circle 44vw at 4% 88%, #4d2849, transparent), radial-gradient(circle 46vw at 98% 16%, #5a3550, transparent);
+  background: none;
   mask-image: linear-gradient(transparent, #000 26%, #000 72%, transparent);
 }
 .closing-threads { position: absolute; inset: 0; z-index: -1; }

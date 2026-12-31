@@ -18,9 +18,9 @@ export type Push = { x: number; y: number; force: number };
 
 /** One row of the weave. The cloth always ends on a full row. */
 export const PITCH = 5.5;
-const WARP = [255, 224, 174] as const;
-const WEFT = [226, 160, 172] as const;
-const LOOSE = '#f1bcac';
+const WARP = [10, 10, 10] as const;
+const WEFT = [87, 87, 87] as const;
+const LOOSE = '#363636';
 
 /** True where the weft lies on top. Every finished thing has a weave of its own. */
 const WEAVES: readonly ((i: number, j: number) => boolean)[] = [
@@ -106,8 +106,8 @@ export function drawLoose(g: CanvasRenderingContext2D, plan: LoomPlan, time: num
     const middle = width / 2;
     const fade = g.createLinearGradient(0, 0, 0, stop);
     fade.addColorStop(0, rgba(WARP, tone));
-    fade.addColorStop(Math.min(0.96, thinAt / stop), rgba([241, 188, 172], tone * 0.8));
-    fade.addColorStop(1, rgba([222, 150, 170], tone * 0.3));
+    fade.addColorStop(Math.min(0.96, thinAt / stop), rgba([54, 54, 54], tone * 0.8));
+    fade.addColorStop(1, rgba([96, 96, 96], tone * 0.3));
     g.strokeStyle = fade;
     const hang = (y: number) => {
       const free = smooth(y / 420);

@@ -72,7 +72,7 @@ function threads2D(el: HTMLElement, kind: Arrangement, held: () => number | null
 }
 
 /**
- * The champagne threads. WebGL draws them live: they flow around their knots, small lights travel
+ * The threads. WebGL draws them live: they flow around their knots, small lights travel
  * along a few of them and the pointer bends them. Without a capable GPU, after a lost context and
  * with reduced motion, the same sheets are drawn once with the 2D canvas.
  *

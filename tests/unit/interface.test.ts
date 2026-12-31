@@ -36,7 +36,7 @@ describe('what a screen reader hears while a model starts', () => {
 describe('the pictures of the agents', () => {
   it('has artwork for each example, and a drawn mark for everyone else', () => {
     const paths = FIXTURES.map((f) => avatarFor(f.id));
-    expect(paths).toEqual(['Lyra', 'Tide', 'Echo', 'Folio'].map((name) => `/brand/agents/Inset-${name}.svg`));
+    expect(paths).toEqual(['Lyra', 'Tide', 'Echo', 'Folio'].map((name) => `/brand/agents/Mono-${name}.svg`));
     for (const path of paths) expect(existsSync(`public${path}`)).toBe(true);
     for (const seed of ['So11111111111111111111111111111111111111112', '', 'Lyra', 'constructor', 'toString', '__proto__']) expect(avatarFor(seed)).toBeNull();
   });

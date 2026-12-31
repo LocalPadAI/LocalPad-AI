@@ -2,7 +2,7 @@ import type { FixtureId } from '@/fixtures';
 
 /** The supplied artwork of the four example agents, by seed. A changed picture needs a new file name, because these are cached for good. */
 const AVATAR_FILES: Readonly<Record<FixtureId, string>> = {
-  lyra: 'Inset-Lyra.svg', tide: 'Inset-Tide.svg', echo: 'Inset-Echo.svg', folio: 'Inset-Folio.svg',
+  lyra: 'Mono-Lyra.svg', tide: 'Mono-Tide.svg', echo: 'Mono-Echo.svg', folio: 'Mono-Folio.svg',
 };
 
 /** The file name, or null for every agent whose rosette is drawn from its seed. */

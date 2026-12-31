@@ -12,10 +12,10 @@
 .loom section + section { padding-top: 104px; }
 .loom h2 { padding: 26px 0 40px; font-size: clamp(40px, 4.6vw, 68px); line-height: 1; letter-spacing: -0.052em; }
 .loom section + section h2 { padding-top: 0; }
-.loom li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 8px 40px; padding: 26px 0 38px; border-top: 1px solid rgba(241, 188, 172, 0.42); }
+.loom li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 8px 40px; padding: 26px 0 38px; border-top: 1px solid rgba(54, 54, 54, 0.42); }
 .loom [data-state='done'] li:last-child { padding-bottom: 72px; }
 /* A rule that is not finished either. */
-.loom [data-state='next'] li { border-image: linear-gradient(90deg, rgba(241, 188, 172, 0.5), transparent 46%) 1; }
+.loom [data-state='next'] li { border-image: linear-gradient(90deg, rgba(54, 54, 54, 0.5), transparent 46%) 1; }
 .loom [data-state='later'] li { border-color: transparent; padding-block: 14px 30px; }
 .loom h3 { font-size: 21px; line-height: 1.25; letter-spacing: -0.03em; }
 .loom li p { max-width: 56ch; font-size: 16.5px; }
@@ -23,7 +23,7 @@
 .shipped { display: grid; grid-template-columns: minmax(0, 36%) minmax(0, 1fr); gap: 32px 72px; padding-top: 150px; }
 .shipped h2 { font-size: clamp(30px, 3.1vw, 44px); line-height: 1.06; letter-spacing: -0.046em; }
 .shipped > div > p { max-width: 36ch; margin-top: 16px; font-size: 16px; }
-.shipped dt { padding-top: 10px; color: var(--ivory); font-size: 21px; letter-spacing: -0.03em; }
+.shipped dt { padding-top: 10px; color: var(--text); font-size: 21px; letter-spacing: -0.03em; }
 .shipped dd ul { margin-top: 14px; }
 .shipped dd li { max-width: 68ch; padding: 13px 0; border-top: 1px solid var(--line-soft); font-size: 16.5px; }
 
@@ -45,7 +45,7 @@
 .legal { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: 0 72px; border-top: 1px solid var(--line); }
 .legal > nav { position: sticky; top: 0; align-self: start; padding: 36px 0; font-size: 15.5px; }
 .legal > nav a { display: flex; align-items: center; min-height: 44px; transition: color var(--fast); }
-.legal > nav a:hover { color: var(--ivory); }
+.legal > nav a:hover { color: var(--text); }
 .legal > nav p { margin-top: 20px; font-size: 14.5px; }
 .legal section { padding: 44px 0 52px; }
 .legal section + section { border-top: 1px solid var(--line); }
@@ -53,10 +53,10 @@
 .legal section > p, .legal section > ul { max-width: 66ch; margin-top: 18px; }
 .legal section > ul { display: grid; gap: 10px; }
 .legal section > ul li { position: relative; padding-left: 22px; }
-.legal section > ul li::before { content: ''; position: absolute; left: 0; top: 0.78em; width: 10px; border-top: 1px solid var(--rose); }
+.legal section > ul li::before { content: ''; position: absolute; left: 0; top: 0.78em; width: 10px; border-top: 1px solid var(--muted); }
 .legal-ledger { margin-top: 26px; }
 .legal-ledger > div { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 4px 32px; padding: 15px 0; border-top: 1px solid var(--line-soft); }
-.legal-ledger dt { color: var(--ivory); }
+.legal-ledger dt { color: var(--text); }
 .legal-ledger dd { max-width: 60ch; }
 
 @media (max-width: 1000px) {

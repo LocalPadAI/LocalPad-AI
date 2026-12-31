@@ -37,7 +37,7 @@ test.describe('on a phone', () => {
       const b = img.getBoundingClientRect();
       return { src: img.getAttribute('src'), loaded: img.complete && img.naturalWidth > 0, alt: img.alt, middle: b.x + b.width / 2, size: b.width, opacity: Number(getComputedStyle(el).opacity) };
     }));
-    expect(pictures.map((p) => [p.src, p.loaded, p.alt])).toEqual(['Lyra', 'Tide', 'Echo', 'Folio'].map((n) => [`/brand/agents/Inset-${n}.svg`, true, '']));
+    expect(pictures.map((p) => [p.src, p.loaded, p.alt])).toEqual(['Lyra', 'Tide', 'Echo', 'Folio'].map((n) => [`/brand/agents/Mono-${n}.svg`, true, '']));
     const [lyra, tide, echo, folio] = pictures;
     expect(lyra!.middle).toBeCloseTo(195, 0);
     expect(lyra!.size).toBeGreaterThan(150);
@@ -131,7 +131,7 @@ test('with reduced motion the strip changes at once', async ({ page }) => {
 test('the examples show their artwork everywhere, at 36px in a chat on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await cached(page);
-  const src = '/brand/agents/Inset-Tide.svg';
+  const src = '/brand/agents/Mono-Tide.svg';
   await page.goto('/discover');
   await expect(page.locator('.index-rosette img')).toHaveCount(4);
   await expect(page.locator('.index-rosette svg')).toHaveCount(0);
@@ -154,7 +154,7 @@ test('the examples show their artwork everywhere, at 36px in a chat on a phone',
   // A copy of Lyra shows Lyra's. A blank draft has a mark of its own.
   await page.goto('/create');
   await page.getByRole('button', { name: /Open Lyra as an example/ }).click();
-  await expect(page.locator('.panel-head img')).toHaveAttribute('src', '/brand/agents/Inset-Lyra.svg');
+  await expect(page.locator('.panel-head img')).toHaveAttribute('src', '/brand/agents/Mono-Lyra.svg');
 });
 
 test('a question in the strip is asked once, after consent', async ({ page }) => {

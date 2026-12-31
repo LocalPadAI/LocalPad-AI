@@ -7,7 +7,7 @@ type Point = readonly [x: number, y: number, xt: number, yt: number];
 type Stop = readonly [at: number, r: number, g: number, b: number, a: number];
 
 /**
- * One sheet of champagne threads: seeded strands, each made of two cubic Béziers that meet in a
+ * One sheet of threads: seeded strands, each made of two cubic Béziers that meet in a
  * tight knot. The 2D and the WebGL version draw from this same description.
  */
 export type Sheet = {
@@ -28,7 +28,7 @@ export type Sheet = {
 export const STRANDS = 1800;
 export const isNarrow = (w: number) => w <= 800;
 
-const HERO_LIGHT = [[0, 239, 181, 205, 0.4], [0.32, 255, 224, 174, 1], [0.54, 222, 150, 170, 0.267], [1, 194, 135, 177, 0]] as const;
+const HERO_LIGHT = [[0, 58, 58, 58, 0.4], [0.32, 10, 10, 10, 1], [0.54, 96, 96, 96, 0.267], [1, 113, 113, 113, 0]] as const;
 
 /** On a phone both sheets run through one knot, which holds the agent's mark. `y` is its height as a share of the hero. */
 function heldHero(w: number, h: number, y: number): Sheet[] {
@@ -36,7 +36,7 @@ function heldHero(w: number, h: number, y: number): Sheet[] {
   return [
     {
       seed: 57, strands: STRANDS, map, visible: [-0.01, 1.01], lights: 1,
-      light: [[0, 239, 181, 205, 0.62], [0.3, 255, 222, 176, 1], [0.7, 255, 214, 176, 1], [1, 232, 164, 190, 0.6]],
+      light: [[0, 58, 58, 58, 0.62], [0.3, 12, 12, 12, 1], [0.7, 20, 20, 20, 1], [1, 80, 80, 80, 0.6]],
       points: [
         [-0.08, y - 0.02, 0, 0.42], [0.1, y + 0.13, 0, 0.1], [0.27, y + 0.05, 0, 0.03],
         [0.5, y, 0, 0.008],
@@ -45,7 +45,7 @@ function heldHero(w: number, h: number, y: number): Sheet[] {
     },
     {
       seed: 90210, strands: 1000, map, visible: [-0.01, 1.01], lights: -1,
-      light: [[0, 214, 140, 178, 0.3], [0.32, 236, 164, 176, 0.8], [0.66, 255, 216, 178, 0.9], [1, 239, 181, 205, 0.4]],
+      light: [[0, 104, 104, 104, 0.3], [0.32, 80, 80, 80, 0.8], [0.66, 17, 17, 17, 0.9], [1, 58, 58, 58, 0.4]],
       points: [
         [-0.08, y - 0.2, 0, 0.16], [0.12, y - 0.16, 0, 0.09], [0.28, y - 0.05, 0, 0.03],
         [0.5, y, 0, 0.008],
@@ -55,7 +55,7 @@ function heldHero(w: number, h: number, y: number): Sheet[] {
   ];
 }
 
-/** Geometry of the Plum reference: the same field twice, the second turned half around. */
+/** Geometry of the reference: the same field twice, the second turned half around. */
 function hero(w: number, h: number, held: number | null): Sheet[] {
   if (held !== null) return heldHero(w, h, held);
   const k = 0.69;
@@ -84,7 +84,7 @@ function closing(w: number, h: number): Sheet[] {
   return [
     {
       seed: 57, strands: STRANDS, map, visible: [-0.01, 1.01], lights: 1,
-      light: [[0, 239, 181, 205, 0.34], [x - 0.05, 255, 214, 172, 1], [x + 0.12, 246, 190, 176, 0.72], [1, 214, 150, 180, 0.3]],
+      light: [[0, 58, 58, 58, 0.34], [x - 0.05, 20, 20, 20, 1], [x + 0.12, 49, 49, 49, 0.72], [1, 98, 98, 98, 0.3]],
       points: [
         [-0.08, low, 0, 0.72 * deep], [x - 0.3, low + 0.16 * deep, 0, 0.36 * deep], [x - 0.17, y - 0.01, 0, 0.13],
         [x, y, 0, 0.01],
@@ -93,7 +93,7 @@ function closing(w: number, h: number): Sheet[] {
     },
     {
       seed: 90210, strands: 900, map, visible: [-0.01, 1.01], lights: -1,
-      light: [[0, 194, 135, 177, 0.1], [x - 0.12, 222, 150, 170, 0.4], [x + 0.03, 255, 220, 176, 0.9], [1, 239, 181, 205, 0.3]],
+      light: [[0, 113, 113, 113, 0.1], [x - 0.12, 96, 96, 96, 0.4], [x + 0.03, 14, 14, 14, 0.9], [1, 58, 58, 58, 0.3]],
       points: [
         [-0.08, low + 0.44 * deep, 0, 0.4 * deep], [x - 0.36, low + 0.48 * deep, 0, 0.1], [x - 0.15, y + 0.09, 0, -0.06],
         [x, y, 0, 0.01],

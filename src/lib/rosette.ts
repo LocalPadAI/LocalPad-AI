@@ -12,9 +12,9 @@ export function seededRandom(seed: number): () => number {
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 
-/** Petal and tint pairs stay inside the pearl to rose range of the brand. */
+/** Petal and tint pairs are light greys. */
 const TINTS: readonly (readonly [string, string])[] = [
-  ['#e9c1be', '#d9a9b2'], ['#ffdeb4', '#ba779c'], ['#f6e3c8', '#d8b08d'], ['#efcfd8', '#a98bb8'], ['#f3d9b0', '#c98f86'], ['#dccbe0', '#9a7fae'],
+  ['#cccccc', '#ababab'], ['#f4f4f4', '#808080'], ['#f7f7f7', '#acacac'], ['#e2e2e2', '#898989'], ['#e9e9e9', '#909090'], ['#d6d6d6', '#7d7d7d'],
 ];
 
 export type RosetteShape = { petals: number; rx: number; ry: number; offset: number; tilt: number; inner: { petals: number; rx: number; ry: number } | null; tint: readonly [string, string] };

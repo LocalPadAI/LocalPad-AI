@@ -14,7 +14,7 @@ export function LostMark({ seed, className = 'lost-mark' }: { seed: string; clas
   ));
   return (
     <svg className={className} viewBox="0 0 760 520" fill="none" aria-hidden="true">
-      <defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1="-40" x2="110" y1="0" y2="0"><stop stopColor="#ffe0ae" stopOpacity="0" /><stop offset="1" stopColor="#ffe0ae" /></linearGradient></defs>
+      <defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1="-40" x2="110" y1="0" y2="0"><stop stopColor="#0a0a0a" stopOpacity="0" /><stop offset="1" stopColor="#0a0a0a" /></linearGradient></defs>
       <g className="lost-threads" stroke={`url(#${id})`}>
         {Array.from({ length: STRANDS }, (_, i) => {
           const s = i - (STRANDS - 1) / 2;

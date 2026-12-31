@@ -136,7 +136,7 @@ void main() {
     float trail = behind > 0.0 ? exp(-behind / 0.075) : exp(-behind * behind / 0.00012);
     float d = abs(vAcross) / vWidth;
     alpha = trail * (0.9 * exp(-d * d * 1.6) + 0.13 * exp(-d * d * 0.16)) * smoothstep(0.02, 0.42, c.a) * uAwake;
-    c.rgb = vec3(1.0, 0.945, 0.85);
+    c.rgb = vec3(0.012);
   }
   float path = uFromEdges > 0.5 ? 1.0 - away : vS * 0.5;
   float front = uDrawn * 1.46 - 0.32 * vOwn;

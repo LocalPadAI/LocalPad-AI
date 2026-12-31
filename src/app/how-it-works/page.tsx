@@ -108,5 +108,5 @@ function Fan() {
       return <path key={`${group}-${i}`} vectorEffect="non-scaling-stroke" d={`M0 ${(150 + spread * 5).toFixed(1)} C40 ${(150 + spread * 5).toFixed(1)} 50 ${(150 + spread * 0.3).toFixed(1)} 84 ${(150 + spread * 0.3).toFixed(1)} S150 ${(end + spread * 2.4).toFixed(1)} 240 ${(end + spread * 0.6).toFixed(1)}`} />;
     }),
   );
-  return <svg className="guide-fan" viewBox="0 0 240 300" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#f1bcac" strokeWidth=".6" opacity=".5">{lines}</g></svg>;
+  return <svg className="guide-fan" viewBox="0 0 240 300" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#363636" strokeWidth=".6" opacity=".5">{lines}</g></svg>;
 }

@@ -3,7 +3,7 @@ import { seededRandom } from './rosette';
 
 export type CardArt = { /** False leaves the middle free for an example's artwork. */ mark?: boolean; seed: string; width: number; height: number; /** The middle of the mark and the radius of its disc. */ x: number; y: number; r: number };
 
-const INK = '#211922';
+const INK = '#ededed';
 const n = (v: number) => Math.round(v * 10) / 10;
 
 const path = (d: string) => `<path d="${d}"/>`;
@@ -68,10 +68,10 @@ export function cardArt({ seed, width, height, x, y, r, mark = true }: CardArt):
   }
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`
-    + `<defs><radialGradient id="w" gradientUnits="userSpaceOnUse" cx="${n(x)}" cy="${n(y)}" r="${n(r * 3.6)}"><stop stop-color="#4b2a48"/><stop offset=".5" stop-color="#281a2c"/><stop offset="1" stop-color="#160e19"/></radialGradient>`
-    + `<linearGradient id="t" gradientUnits="userSpaceOnUse" x1="${px(start)}" x2="${px(1000)}" y1="0" y2="0"><stop stop-color="#c287b1" stop-opacity=".5"/><stop offset=".14" stop-color="#ffe0ae"/><stop offset=".42" stop-color="#de96aa" stop-opacity=".6"/><stop offset=".74" stop-color="#ffe0ae" stop-opacity=".9"/><stop offset="1" stop-color="#c287b1" stop-opacity=".3"/></linearGradient>`
+    + `<defs><radialGradient id="w" gradientUnits="userSpaceOnUse" cx="${n(x)}" cy="${n(y)}" r="${n(r * 3.6)}"><stop stop-color="#d9d9d9"/><stop offset=".5" stop-color="#eaeaea"/><stop offset="1" stop-color="#ffffff"/></radialGradient>`
+    + `<linearGradient id="t" gradientUnits="userSpaceOnUse" x1="${px(start)}" x2="${px(1000)}" y1="0" y2="0"><stop stop-color="#717171" stop-opacity=".5"/><stop offset=".14" stop-color="#0a0a0a"/><stop offset=".42" stop-color="#606060" stop-opacity=".6"/><stop offset=".74" stop-color="#0a0a0a" stop-opacity=".9"/><stop offset="1" stop-color="#717171" stop-opacity=".3"/></linearGradient>`
     + `</defs>`
-    + `<rect width="${width}" height="${height}" fill="#160e19"/><rect width="${width}" height="${height}" fill="url(#w)"/>`
+    + `<rect width="${width}" height="${height}" fill="#ffffff"/><rect width="${width}" height="${height}" fill="url(#w)"/>`
     + `<g fill="none" stroke="url(#t)" stroke-width="${n(Math.max(0.8, k * 0.42))}">${threads}</g>`
     + (mark ? engraving(seed, x, y, r) : '') + '</svg>';
 }

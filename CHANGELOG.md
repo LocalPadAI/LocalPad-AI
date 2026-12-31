@@ -4,6 +4,7 @@
 
 Preview. Publishing agents and launching tokens are switched off.
 
+- The whole site is black on white, with the new black mark.
 - Four example agents that answer from their notes with Qwen3 0.6B in the browser, through WebLLM and WebGPU.
 - Agents also run on the processor, through wllama, where the browser offers no graphics chip.
 - On the processor the model uses several threads, and reads the rules and the matching notes while a question is typed.

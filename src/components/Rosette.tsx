@@ -16,7 +16,7 @@ export function Rosette({ seed, size = 54, className }: { seed: string; size?: n
         <linearGradient id={id} x2="1" y2="1"><stop stopColor={tint[0]} /><stop offset="1" stopColor={tint[1]} /></linearGradient>
       </defs>
       <circle r="30" fill={`url(#${id})`} />
-      <g fill="none" stroke="#211922">
+      <g fill="none" stroke="#121212">
         {ring(petals, rx, ry, offset, tilt, 1.2)}
         {inner && ring(inner.petals, inner.rx, inner.ry, inner.ry + 1, -tilt / 2, 0.9)}
       </g>

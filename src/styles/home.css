@@ -1,7 +1,7 @@
 .hero { position: relative; isolation: isolate; overflow: clip; display: flex; flex-direction: column; min-height: max(800px, 100svh); }
 .hero::before {
   content: ''; position: absolute; inset: 0; z-index: -2;
-  background: radial-gradient(circle 58vw at 12% 58%, #542c50, transparent), radial-gradient(circle 47vw at 97% 30%, #653d59, transparent);
+  background: none;
   mask-image: radial-gradient(ellipse 32% 35% at 50% 43%, transparent 42%, #000 100%);
 }
 .threads { position: absolute; inset: 0; z-index: -1; mask-image: radial-gradient(ellipse 32% 35% at 50% 43%, transparent 42%, #000 100%); }
@@ -21,7 +21,7 @@
 
 .hero-main { flex: 1; display: flex; flex-direction: column; padding-inline: var(--gutter); }
 .hero-copy { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 34px 0 72px; text-align: center; }
-.kicker { display: flex; align-items: center; gap: 12px; color: var(--ivory); font-size: 15px; }
+.kicker { display: flex; align-items: center; gap: 12px; color: var(--text); font-size: 15px; }
 .kicker svg { width: 17px; height: 17px; }
 .hero h1 { margin-top: 30px; font-size: clamp(72px, 7vw, 118px); line-height: 1; letter-spacing: -0.052em; }
 .hero h1 em { letter-spacing: -0.055em; }
@@ -31,7 +31,7 @@
 .strip-area { align-self: center; width: min(800px, 100%); margin-bottom: 6px; }
 .strip {
   display: flex; align-items: center; justify-content: space-between; gap: 20px; overflow: clip; padding: 20px 24px;
-  border: 1px solid var(--line); border-radius: 22px; background: rgba(32, 22, 33, 0.94);
+  border: 1px solid var(--line); border-radius: 22px; background: rgba(239, 239, 239, 0.94);
 }
 .strip-agent { flex: 1; display: flex; align-items: center; gap: 16px; min-width: 0; margin: -20px 0 -20px -24px; padding: 20px 0 20px 24px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .strip-agent:active { cursor: grabbing; }
@@ -54,12 +54,12 @@
 .strip-question span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .strip-question svg { opacity: 0.7; transition: translate var(--fast) var(--ease); }
 .strip-ask:focus-visible { outline-offset: 2px; border-radius: 8px; }
-@media (hover: hover) { .strip-ask:hover { color: var(--ivory); } .strip-ask:hover svg { translate: 4px 0; } }
+@media (hover: hover) { .strip-ask:hover { color: var(--text); } .strip-ask:hover svg { translate: 4px 0; } }
 
 .hero-foot { display: flex; align-items: center; justify-content: space-between; min-height: 76px; padding-inline: var(--gutter); font-size: 13.5px; }
 .hero-foot .mono { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; word-spacing: 1.1em; }
 .hero-foot a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; transition: color var(--fast); }
-.hero-foot a:hover { color: var(--ivory); }
+.hero-foot a:hover { color: var(--text); }
 
 .hero-more { display: none; }
 
@@ -69,7 +69,7 @@
  */
 @media (max-width: 800px) {
   .hero { min-height: max(540px, 100svh); }
-  .hero::before { background: radial-gradient(circle 74vw at 50% 56%, #56305a, transparent), radial-gradient(circle 70vw at 104% 18%, #40243c, transparent); mask-image: none; opacity: 0.85; }
+  .hero::before { background: none; mask-image: none; opacity: 0.85; }
   .threads:not([data-renderer='gl']), .threads[data-renderer='gl'] .threads-grain {
     mask-image: linear-gradient(rgba(0, 0, 0, 0.1) calc(var(--held, 55%) - 24%), #000 calc(var(--held, 55%) - 8%), #000 calc(var(--held, 55%) + 12%), rgba(0, 0, 0, 0.3) calc(var(--held, 55%) + 30%));
   }
@@ -103,10 +103,10 @@
   .strip .icon-btn { position: absolute; bottom: calc(var(--run) + 60px); left: 0; background: var(--ground); }
   .strip .icon-btn[aria-label='Next agent'] { left: auto; right: 0; }
   .strip .icon-btn:not(:focus-visible) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .strip-run { flex: 1; margin: 0; --h: var(--run); border-color: transparent; background: var(--ivory); color: var(--ground); font-size: 16.5px; }
+  .strip-run { flex: 1; margin: 0; --h: var(--run); border-color: transparent; background: var(--text); color: var(--ground); font-size: 16.5px; }
 
   .hero-more { display: grid; justify-items: start; padding: 56px 5.6vw 0; }
-  .hero-pitch { max-width: 24em; color: var(--ivory); font-size: 21px; line-height: 1.45; letter-spacing: -0.02em; text-wrap: pretty; }
+  .hero-pitch { max-width: 24em; color: var(--text); font-size: 21px; line-height: 1.45; letter-spacing: -0.02em; text-wrap: pretty; }
   .hero-more .btn { margin-top: 26px; }
   .hero-today { margin-top: 18px; font-size: 14px; line-height: 1.5; }
 }

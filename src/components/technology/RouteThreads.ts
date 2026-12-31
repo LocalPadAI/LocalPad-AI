@@ -161,8 +161,8 @@ export class RouteThreads {
     // The colour the question leaves behind fades in just ahead of the bead.
     const trail = (strength: number) => {
       const shade = vertical ? g.createLinearGradient(0, this.at - 34, 0, this.at + 22) : g.createLinearGradient(this.at - 34, 0, this.at + 22, 0);
-      shade.addColorStop(0, `rgba(150, 34, 84, ${strength})`);
-      shade.addColorStop(1, 'rgba(150, 34, 84, 0)');
+      shade.addColorStop(0, `rgba(189, 189, 189, ${strength})`);
+      shade.addColorStop(1, 'rgba(189, 189, 189, 0)');
       return shade;
     };
     const paint = (passed: boolean) => {
@@ -180,7 +180,7 @@ export class RouteThreads {
               to(a, middle + side * off(a, t, half * 0.97, s), k === 0);
             }
           });
-          g.strokeStyle = passed ? trail(alpha + 0.2) : `rgba(66, 43, 64, ${alpha})`;
+          g.strokeStyle = passed ? trail(alpha + 0.2) : `rgba(219, 219, 219, ${alpha})`;
           g.lineWidth = passed ? 1.15 : 0.9;
           g.stroke();
         });
@@ -191,7 +191,7 @@ export class RouteThreads {
       to(eye[0]![0], axis, false);
       to(eye.at(-1)![1], axis, true);
       to(this.final(), axis, false);
-      g.strokeStyle = passed ? trail(1) : 'rgba(66, 43, 64, 0.6)';
+      g.strokeStyle = passed ? trail(1) : 'rgba(219, 219, 219, 0.6)';
       g.lineWidth = passed ? 2 : 1.5;
       g.stroke();
     };
@@ -206,8 +206,8 @@ export class RouteThreads {
     const [ex, ey] = layout.end;
     g.beginPath();
     g.arc(ex, ey, 7, 0, Math.PI * 2);
-    g.fillStyle = this.at > this.final() - 6 ? '#962254' : '#f1d3c6';
-    g.strokeStyle = this.at > this.final() - 6 ? '#962254' : '#422b40';
+    g.fillStyle = this.at > this.final() - 6 ? '#bdbdbd' : '#1a1a1a';
+    g.strokeStyle = this.at > this.final() - 6 ? '#bdbdbd' : '#dbdbdb';
     g.lineWidth = 1.5;
     g.fill();
     g.stroke();
@@ -231,9 +231,9 @@ export class RouteThreads {
     const { g } = this;
     const tall = from - to;
     const shade = g.createLinearGradient(0, from, 0, to);
-    shade.addColorStop(0, 'rgba(255, 224, 174, 0.1)');
-    shade.addColorStop(0.42, 'rgba(255, 224, 174, 0.75)');
-    shade.addColorStop(1, 'rgba(224, 176, 178, 0.42)');
+    shade.addColorStop(0, 'rgba(10, 10, 10, 0.1)');
+    shade.addColorStop(0.42, 'rgba(10, 10, 10, 0.75)');
+    shade.addColorStop(1, 'rgba(76, 76, 76, 0.42)');
     const reach = Math.min(92, this.layout!.width * 0.066);
     // It stays clear of the device's rounded corner.
     const middle = Math.max(x, 26 + reach * 1.03);
@@ -256,7 +256,7 @@ export class RouteThreads {
     if (!this.moving) return;
     g.save();
     g.setLineDash([24, 230]);
-    g.strokeStyle = 'rgba(255, 238, 206, 0.6)';
+    g.strokeStyle = 'rgba(3, 3, 3, 0.6)';
     g.lineWidth = 1.2;
     strands.forEach((s, n) => {
       if (n % 3) return;
