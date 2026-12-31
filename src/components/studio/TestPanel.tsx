@@ -3,9 +3,9 @@
 import { useEffect, useRef } from 'react';
 import { Conversation, useSession, useSessionState } from '@/components/Conversation';
 import { Icon } from '@/components/Icon';
+import { LiveBand } from '@/components/LiveBand';
 import { Rosette } from '@/components/Rosette';
 import { RunGate } from '@/components/RunGate';
-import { ThreadBand } from '@/components/ThreadBand';
 import type { Agent } from '@/lib/agent';
 
 /**
@@ -35,7 +35,7 @@ export function TestPanel({ agent, stale, onFresh }: { agent: Agent; stale: 'not
         <p className="on-device">On device</p>
         <button type="button" className="icon-btn bare" aria-label="Start fresh test" disabled={!messages.length} onClick={fresh}><Icon name="retry" /></button>
       </header>
-      <ThreadBand className="band" seed={agent.seed} />
+      <LiveBand className="band" agent={agent} />
       <RunGate agent={agent} compact>
         <Conversation key={manifest.revision} agent={agent} footnote="Only you can see this test chat." />
       </RunGate>

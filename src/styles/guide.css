@@ -24,9 +24,9 @@
 .worked-stage .said { margin-block: auto; }
 .worked-step:nth-child(2) .worked-stage { padding-block: 0 8px; }
 .worked-band { width: calc(100% + 2 * var(--pad)); height: 104px; margin-inline: calc(-1 * var(--pad)); }
-.worked-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 28px; }
-.worked-notes article { padding: 2px 28px 4px 0; transition: color var(--fast); }
-.worked-notes article + article { padding: 2px 0 4px 28px; border-left: 1px solid var(--line-soft); }
+.worked-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 28px; }
+.worked-notes article { padding: 2px 20px 4px 0; transition: color var(--fast); }
+.worked-notes article + article { padding: 2px 0 4px 20px; border-left: 1px solid var(--line-soft); }
 .worked-notes h3 { font-size: 18px; letter-spacing: -0.025em; }
 .worked-notes p { margin-top: 8px; font-size: 15.5px; line-height: 1.55; }
 .worked-notes article[data-picked='false'] h3 { color: var(--body); }

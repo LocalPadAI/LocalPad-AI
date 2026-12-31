@@ -2,42 +2,42 @@
 
 import { Fragment, useId, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { Icon } from '../Icon';
-import { caretAt, clock, dayIn, DAYS, ORIGINAL, timeIn, TITLES, withDay, withTime, type Found, type NoteId, type Notes } from './NotePadLogic';
+import { caretAt, lockIn, LOCKS, MOST, ORIGINAL, shareIn, TITLES, withLock, withShare, type Found, type NoteId, type Notes } from './NotePadLogic';
 
 type Props = { notes: Notes; onChange: Dispatch<SetStateAction<Notes>>; found: Found | null };
 
-/** Lyra's two notes on one page. The first has quick controls, and both can be typed over. */
+/** Two of Lyra's notes on one page. The first has quick controls, and both can be typed over. */
 export function NotePadPage({ notes, onChange, found }: Props) {
   const name = useId();
   const set = (id: NoteId, next: (body: string) => string) => onChange((n) => ({ ...n, [id]: next(n[id]) }));
-  const day = dayIn(notes.hours);
-  const time = timeIn(notes.hours);
-  const pristine = notes.hours === ORIGINAL.hours && notes.welcome === ORIGINAL.welcome;
+  const share = shareIn(notes.dev);
+  const lock = lockIn(notes.dev);
+  const pristine = notes.dev === ORIGINAL.dev && notes.chat === ORIGINAL.chat;
 
   return (
     <div className="np-page" data-end-page="" data-measure="">
-      <Editor id="hours" body={notes.hours} found={found} onChange={(v) => set('hours', () => v)} resting>
+      <Editor id="dev" body={notes.dev} found={found} onChange={(v) => set('dev', () => v)} resting>
         <button type="button" className="np-reset" aria-disabled={pristine} onClick={() => !pristine && onChange(ORIGINAL)}><Icon name="retry" size={16} />Reset note</button>
       </Editor>
 
       <div className="np-controls">
-        <fieldset className="np-days">
-          <legend className="visually-hidden">Day in the note</legend>
-          {DAYS.map((d) => (
-            <label key={d}>
-              <input type="radio" name={name} value={d} checked={d === day} aria-label={d} onChange={() => set('hours', (b) => withDay(b, d))} />
-              <span aria-hidden="true">{d.slice(0, 3)}</span>
+        <label className="np-share">
+          <span className="visually-hidden">The dev’s share of the supply</span>
+          <input type="range" min={0} max={MOST} value={Math.min(MOST, share ?? 0)} aria-valuetext={share === null ? 'No share in the note' : `${share}%`} onChange={(e) => { const v = Number(e.target.value); set('dev', (b) => withShare(b, v)); }} />
+          <output className="numeric">{share === null ? 'Not set' : `${share}%`}</output>
+        </label>
+        <fieldset className="np-lock">
+          <legend className="visually-hidden">How long it is locked</legend>
+          {LOCKS.map((m) => (
+            <label key={m}>
+              <input type="radio" name={name} value={m} checked={m === lock} aria-label={m ? `${m} months` : 'No lock'} onChange={() => set('dev', (b) => withLock(b, m))} />
+              <span aria-hidden="true">{m ? `${m} mo` : 'No lock'}</span>
             </label>
           ))}
         </fieldset>
-        <label className="np-time">
-          <span className="visually-hidden">Time in the note</span>
-          <input type="range" min={0} max={1410} step={30} value={time ?? 720} aria-valuetext={time === null ? 'No time in the note' : `${clock(time)} UTC`} onChange={(e) => { const v = Number(e.target.value); set('hours', (b) => withTime(b, v)); }} />
-          <output className="numeric">{time === null ? 'Not set' : clock(time)}</output>
-        </label>
       </div>
 
-      <Editor id="welcome" body={notes.welcome} found={found} onChange={(v) => set('welcome', () => v)} />
+      <Editor id="chat" body={notes.chat} found={found} onChange={(v) => set('chat', () => v)} />
     </div>
   );
 }

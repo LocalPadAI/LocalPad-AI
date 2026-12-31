@@ -5,6 +5,8 @@ import type { Agent } from '@/lib/agent';
 import { firstQuestion, useFirstQuestion } from '@/lib/chat/first-question';
 import { engineHost, type EngineState } from '@/lib/engine/host';
 import { DEFAULT_PROFILE, formatBytes, MODELS, type ModelProfile, type Resolved } from '@/lib/engine/profiles';
+import { downloaded, spoken } from '@/lib/engine/spoken';
+import { useOnline } from '@/lib/online';
 import { sendThread } from './flight';
 import { graphicsNeed, ModelPicker } from './ModelPicker';
 import { NotesList } from './Notes';
@@ -12,11 +14,25 @@ import { useEngine } from './Runtime';
 import { ThreadProgress } from './ThreadBand';
 import { useModel, useModelCheck } from './useModel';
 
+type Props = { agent: Agent; children: ReactNode; compact?: boolean; questions?: boolean };
+
+/** Says how the start is going. It stays in place when the conversation takes over, so the end is heard as well. */
+export function RunGate(props: Props) {
+  const engine = useEngine();
+  const { profile, ready } = useModel(props.agent.manifest.runtimeProfile);
+  const name = props.agent.manifest.name;
+  // A model that already ran when this page opened is not news.
+  const [quiet, setQuiet] = useState(ready);
+  if (quiet && !ready) setQuiet(false);
+  const text = quiet ? '' : spoken(ready ? { ...engine, phase: 'ready' } : engine, profile, name);
+  return <><p className="visually-hidden" role="status" data-said="start">{text}</p><Gate {...props} /></>;
+}
+
 /**
  * Everything between "Run locally" and a conversation: what will be downloaded, from where, and how
  * it is going. Nothing large is fetched until the button here is pressed.
  */
-export function RunGate({ agent, children, compact = false, questions = false }: { agent: Agent; children: ReactNode; compact?: boolean; questions?: boolean }) {
+function Gate({ agent, children, compact = false, questions = false }: Props) {
   const engine = useEngine();
   const model = useModel(agent.manifest.runtimeProfile);
   const { profile, ready } = model;
@@ -49,9 +65,10 @@ export function RunGate({ agent, children, compact = false, questions = false }:
   return (
     <div className="run-body" data-compact={compact} data-phase={engine.phase} data-questions={(questions && ASKABLE.has(engine.phase)) || undefined}>
       {engine.kind === 'simulated' && <SimulatedNotice />}
-      <div className="run-stage" aria-live="polite"><div key={engine.phase}><Stage engine={engine} agent={agent} profile={profile} onModels={() => setView('models')} /></div></div>
+      <div className="run-stage"><div key={engine.phase}><Stage engine={engine} agent={agent} profile={profile} onModels={() => setView('models')} /></div></div>
       {!questions && ASKABLE.has(engine.phase) && <WaitingQuestion agent={agent} />}
       <ModelNote {...model} />
+      <Unconnected engine={engine} name={agent.manifest.name} />
       <Actions engine={engine} profile={profile} onNotes={() => setView('notes')} onModels={() => setView('models')} />
       {questions && ASKABLE.has(engine.phase) && <FirstQuestions agent={agent} />}
     </div>
@@ -63,6 +80,15 @@ function ModelNote({ profile, suggested, because }: Resolved) {
   if (because === 'untested') return <p className="field-hint">This agent suggests {suggested.family}. We haven’t tested that model from start to finish, so {profile.family} runs unless you choose it.</p>;
   if (because === 'chosen' && profile !== suggested) return <p className="field-hint">You chose {profile.family}, {profile.label} on this device. This agent suggests {suggested.family}, {suggested.label}.</p>;
   return null;
+}
+
+/** Without a connection a start works only from files that are already here, and it is better to know before pressing. */
+function Unconnected({ engine: { phase, cached }, name }: { engine: EngineState; name: string }) {
+  const online = useOnline();
+  if (online || (phase !== 'consent' && phase !== 'stopped')) return null;
+  return cached
+    ? <p className="field-hint">You’re offline. {name} can still start, because the model is already here.</p>
+    : <p className="notice warn"><strong>You’re offline</strong>The model has to be downloaded once before {name} can run here. Connect first, then press the button.</p>;
 }
 
 const ASKABLE: ReadonlySet<EngineState['phase']> = new Set(['idle', 'checking', 'consent', 'fetching', 'compiling', 'stopped']);
@@ -150,7 +176,7 @@ function Stage({ engine, agent, profile, onModels }: { engine: EngineState; agen
         </>
       );
     case 'fetching': {
-      const done = engine.fraction === null ? null : profile.bytes.total - profile.bytes.weights * (1 - engine.fraction);
+      const done = downloaded(engine, profile);
       return (
         <>
           <h3>Downloading the model</h3>

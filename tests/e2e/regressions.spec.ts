@@ -37,11 +37,11 @@ test('the chat is not called saved after more was asked', async ({ page }) => {
   await page.goto('/examples/lyra');
   await page.getByRole('button', { name: 'Start with cached model' }).click();
   const q = page.getByLabel('Ask Lyra a question');
-  await q.fill('When are office hours?'); await q.press('Enter');
+  await q.fill('How much does the dev hold?'); await q.press('Enter');
   await expect(page.locator('.answer').last()).toHaveAttribute('data-status', 'done');
   await page.getByRole('button', { name: 'Save chat' }).click();
   await expect(page.getByText('This conversation is saved in this browser.')).toBeVisible();
-  await q.fill('What should I bring?'); await q.press('Enter');
+  await q.fill('Who can mint more tokens?'); await q.press('Enter');
   await expect(page.locator('.answer')).toHaveCount(2);
   await expect(page.locator('.answer').last()).toHaveAttribute('data-status', 'done');
   await expect(page.getByText('This conversation is saved in this browser.')).toHaveCount(0, { timeout: 2000 });

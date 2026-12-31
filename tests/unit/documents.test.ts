@@ -65,7 +65,7 @@ describe('room for notes', () => {
   const note = (i: number, body = 'x'): Note => ({ id: `n-${i}`, title: `Note ${i}`, body });
   it('stops at the number of notes and at the size of an agent', () => {
     expect(overLimit(LYRA.manifest, [note(1)])).toBeNull();
-    expect(overLimit(LYRA.manifest, Array.from({ length: 47 }, (_, i) => note(i)))).toBe('There is room for 46 more notes. An agent can hold 48.');
+    expect(overLimit(LYRA.manifest, Array.from({ length: 47 }, (_, i) => note(i)))).toBe('There is room for 45 more notes. An agent can hold 48.');
     expect(overLimit(LYRA.manifest, Array.from({ length: 40 }, (_, i) => note(i, 'x'.repeat(1800))))).toMatch(/the limit is 64 KB/);
   });
 });
@@ -74,9 +74,9 @@ describe('searching a visitor’s own documents', () => {
   const own = splitDocument('a.md', '# Rehearsal room\n\nThe rehearsal room code is 4417.').map((p) => toNote(p, 'own'));
   it('marks what came from them, and finds public notes as before', () => {
     expect(searchBoth(LYRA.manifest, own, 'What is the rehearsal room code?')[0]).toMatchObject({ own: true, title: 'Rehearsal room' });
-    const hours = searchBoth(LYRA.manifest, own, 'When are office hours?');
-    expect(hours[0]).toMatchObject({ noteId: 'hours' });
-    expect(hours[0]!.own).toBeUndefined();
+    const found = searchBoth(LYRA.manifest, own, 'How much does the dev hold?');
+    expect(found[0]).toMatchObject({ noteId: 'dev' });
+    expect(found[0]!.own).toBeUndefined();
   });
   it('leaves the agent’s manifest alone', () => {
     const before = JSON.stringify(LYRA.manifest);

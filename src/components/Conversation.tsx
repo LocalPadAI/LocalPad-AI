@@ -14,6 +14,7 @@ import { Icon } from './Icon';
 import { Inspector } from './Inspector';
 import { AnswerMark } from './LiveMark';
 import { SourceSheet, type SourceTarget } from './Notes';
+import { OfflineLine } from './OfflineLine';
 import { OwnDocuments } from './OwnDocuments';
 import { useRuntime } from './Runtime';
 import { ReadingThreads } from './ThreadBand';
@@ -114,6 +115,7 @@ export function Conversation({ agent, compact = false, footnote }: { agent: Agen
 
   return (
     <div className={compact ? 'chat compact' : 'chat'} ref={chat}>
+      <OfflineLine name={manifest.name} />
       <div
         className="chat-log" ref={log} role="log" aria-label={`Conversation with ${manifest.name}`} aria-live="off" tabIndex={0}
         onScroll={(e) => {
@@ -131,10 +133,11 @@ export function Conversation({ agent, compact = false, footnote }: { agent: Agen
           </div>
         ))}
       </div>
-      <p className="visually-hidden" role="status">{announcement}</p>
-      <Composer agent={agent} busy={busy} onSend={ask} onStop={() => session.stop()} />
+      {/* A new element each time, so the same words twice in a row are read twice. */}
+      <p className="visually-hidden" role="status"><span key={announced}>{announcement}</span></p>
+      <Composer agent={agent} busy={busy} recall={messages.findLast((m) => m.role === 'user')?.text ?? ''} onSend={ask} onStop={() => session.stop()} />
       <div className="chat-foot"><p>{footnote ?? 'Answers are written on this device and can be wrong.'}</p></div>
-      <Inspector agent={agent}>{takesOwn && <OwnDocuments agent={agent} />}</Inspector>
+      <Inspector agent={agent} sessionId={session.id} last={last?.role === 'agent' ? last : null}>{takesOwn && <OwnDocuments agent={agent} />}</Inspector>
       <SourceSheet manifest={manifest} own={documents.flatMap((d) => d.notes)} target={source} onClose={() => setSource(null)} />
     </div>
   );
@@ -224,7 +227,7 @@ function SourceChip({ title, own, onClick }: { title: string; own?: boolean; onC
   return <button type="button" className="chip" data-own={own} onClick={onClick}><Icon name={own ? 'device' : 'source'} size={16} /><span>{title}</span>{own && <small>Yours</small>}<Icon name="arrow-out" size={15} /></button>;
 }
 
-function Composer({ agent, busy, onSend, onStop }: { agent: Agent; busy: boolean; onSend: (text: string, from: Element | null) => void; onStop: () => void }) {
+function Composer({ agent, busy, recall, onSend, onStop }: { agent: Agent; busy: boolean; recall: string; onSend: (text: string, from: Element | null) => void; onStop: () => void }) {
   const [text, setText] = useState('');
   // A question picked earlier shows here for the moment before it is sent.
   const picked = useFirstQuestion(agent.key);
@@ -238,9 +241,12 @@ function Composer({ agent, busy, onSend, onStop }: { agent: Agent; busy: boolean
   }, [text, busy, onSend]);
   const key = (e: KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); }
+    if (e.key === 'Escape' && busy) { e.preventDefault(); onStop(); }
+    // As in a terminal: Up in an empty field brings the last question back to edit.
+    if (e.key === 'ArrowUp' && !text && recall && picked === null) { e.preventDefault(); setText(recall); }
   };
   return (
-    <form className="composer" onSubmit={(e) => { e.preventDefault(); send(); }}>
+    <form className="composer" data-busy={busy || undefined} onSubmit={(e) => { e.preventDefault(); send(); }}>
       <textarea
         ref={field} rows={1} value={text || (picked ?? '')} readOnly={picked !== null} placeholder={label} aria-label={label} maxLength={1200} enterKeyHint="send" onKeyDown={key}
         onChange={(e) => { setText(e.target.value); e.target.style.height = '0'; e.target.style.height = `${Math.min(e.target.scrollHeight, 168)}px`; }}

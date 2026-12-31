@@ -7,6 +7,7 @@ import { shortAddress } from '@/lib/solana/base58';
 import { Icon } from '../Icon';
 import { Rosette } from '../Rosette';
 import { useRuntime } from '../Runtime';
+import { SharedMark, SharedName, useReturnMark } from '../SharedMark';
 import { HairlineThread } from '../ThreadBand';
 
 /** One line of the index. The name links to the page and its hit area covers the row; Run sits above it. */
@@ -14,13 +15,14 @@ export function AgentRow({ agent, place }: { agent: Agent; place: string }) {
   const { openRun } = useRuntime();
   const { manifest } = agent;
   const from = `${place}:${agent.key}`;
+  const home = useReturnMark<HTMLDivElement>(agent.seed);
   const prompt = manifest.starterPrompts[0];
   return (
     <li className="index-row">
-      <div className="index-rosette" data-run-origin={from}><Rosette seed={agent.seed} size={64} /></div>
+      <SharedMark seed={agent.seed}><div className="index-rosette" data-run-origin={from} ref={home}><Rosette seed={agent.seed} size={64} /></div></SharedMark>
       <div className="index-text">
         <div className="index-name">
-          <h3><Link className="index-link" href={agent.href}>{manifest.name}</Link></h3>
+          <SharedName seed={agent.seed}><h3><Link className="index-link" href={agent.href}>{manifest.name}</Link></h3></SharedName>
           <span className="mono">${manifest.symbol}</span>
         </div>
         <div className="index-about">

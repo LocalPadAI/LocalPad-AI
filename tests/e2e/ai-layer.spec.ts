@@ -64,7 +64,7 @@ for (const [size, viewport] of Object.entries({ desktop: { width: 1440, height: 
       await keep(page, COMPACT);
       await page.goto('/examples/lyra');
       await page.getByRole('button', { name: 'Start with cached model' }).click();
-      await ask(page, 'When are office hours?');
+      await ask(page, 'How much does the dev hold?');
       const toggle = page.getByRole('button', { name: 'Simulated engine, nothing to measure' });
       await expect(toggle).toHaveAttribute('aria-expanded', 'false');
       await toggle.press('Enter');
@@ -73,7 +73,9 @@ for (const [size, viewport] of Object.entries({ desktop: { width: 1440, height: 
       await expect(inspector.getByText(COMPACT)).toBeVisible();
       await expect(inspector.getByRole('link', { name: '9b4f0b05b0' })).toHaveAttribute('href', /tree\/9b4f0b05b08c692ea86fe151ea878406ad22f428$/);
       await expect(inspector).not.toContainText(/tokens\/s|\d+ ms/);
-      await toggle.press('Enter');
+      // Beside the chat the same button closes it. On a phone it is a sheet over the chat.
+      if (size === 'phone') await page.keyboard.press('Escape');
+      else await toggle.press('Enter');
       await expect(inspector).toHaveCount(0);
     });
 
@@ -118,7 +120,7 @@ for (const [size, viewport] of Object.entries({ desktop: { width: 1440, height: 
       await answer(page).getByRole('button', { name: /Rehearsal room\s*Yours/ }).click();
       await expect(page.getByRole('dialog', { name: 'Rehearsal room' })).toContainText('From your own document, kept on this device');
       await page.keyboard.press('Escape');
-      await ask(page, 'When are office hours?');
+      await ask(page, 'How much does the dev hold?');
       await expect(answer(page)).toContainText('From the note, word for word');
       const manifest = await (await page.request.get('/api/examples/lyra')).text();
       expect(manifest).not.toContain('4417');

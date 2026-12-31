@@ -8,11 +8,13 @@ const ids = (m: Manifest, q: string) => retrieve(m, q).map((e) => e.noteId);
 
 describe('retrieval', () => {
   it.each([
-    ['lyra', 'When are office hours?', 'hours'],
-    ['lyra', 'What time is writing feedback?', 'hours'],
-    ['lyra', 'How long should my draft be?', 'hours'],
-    ['lyra', 'What should I bring?', 'hours'],
-    ['lyra', 'How do I introduce myself?', 'welcome'],
+    ['lyra', 'How much does the dev hold?', 'dev'],
+    ['lyra', 'Is the dev wallet locked?', 'dev'],
+    ['lyra', 'Can the dev mint more?', 'mint'],
+    ['lyra', 'Who can mint more tokens?', 'mint'],
+    ['lyra', 'How long is it locked?', 'dev'],
+    ['lyra', 'Who can read this chat?', 'chat'],
+    ['lyra', 'Does my chat stay on my device?', 'chat'],
     ['tide', 'What is a mint address?', 'mint-address'],
     ['tide', 'Can two tokens share a ticker?', 'tickers'],
     ['tide', 'What does revoked mint authority mean?', 'authority'],
@@ -27,13 +29,13 @@ describe('retrieval', () => {
   });
 
   it.each([
-    ['lyra', 'What changed this week?'],
+    ['lyra', 'Is there a listing date?'],
     ['lyra', 'Who founded Lyra?'],
     ['lyra', 'What is the price of the token?'],
     ['lyra', 'Which languages are open?'],
-    ['tide', 'When are office hours?'],
-    ['echo', 'When are office hours?'],
-    ['folio', 'When are office hours?'],
+    ['tide', 'How much does the dev hold?'],
+    ['echo', 'How much does the dev hold?'],
+    ['folio', 'How much does the dev hold?'],
     ['folio', 'Will the token go up?'],
     ['echo', 'hello'],
     ['lyra', '???'],
@@ -49,10 +51,10 @@ describe('retrieval', () => {
   });
 
   it('a changed note changes the evidence', () => {
-    const friday: Manifest = { ...lyra, revision: 2, knowledge: lyra.knowledge.map((n) => ({ ...n, body: n.body.replace('Thursdays', 'Fridays') })) };
-    const q = 'When are office hours?';
-    expect(quoteFor(q, retrieve(lyra, q)[0]!)).toBe('Writing feedback takes place on Thursdays at 17:00 UTC.');
-    expect(quoteFor(q, retrieve(friday, q)[0]!)).toBe('Writing feedback takes place on Fridays at 17:00 UTC.');
+    const eight: Manifest = { ...lyra, revision: 2, knowledge: lyra.knowledge.map((n) => ({ ...n, body: n.body.replace('5%', '8%') })) };
+    const q = 'How much does the dev hold?';
+    expect(quoteFor(q, retrieve(lyra, q)[0]!)).toBe('The dev holds 5% of the supply, locked for 12 months.');
+    expect(quoteFor(q, retrieve(eight, q)[0]!)).toBe('The dev holds 8% of the supply, locked for 12 months.');
   });
 
   it('excerpts point at their exact place in the note', () => {
@@ -66,15 +68,15 @@ describe('retrieval', () => {
     expect(sentences('It opens at 9.30 in the hall. Bring 2 pens.').map((s) => s.text)).toEqual(['It opens at 9.30 in the hall.', 'Bring 2 pens.']);
   });
 
-  it('flags days and numbers the notes never stated', () => {
-    const found = retrieve(lyra, 'When are office hours?');
-    expect(unsupportedFacts('Thursday at 17:00 UTC.', found)).toEqual([]);
-    expect(unsupportedFacts('Friday at 18:00 UTC.', found)).toEqual(['friday', '18:00']);
+  it('flags numbers the notes never stated', () => {
+    const found = retrieve(lyra, 'How much does the dev hold?');
+    expect(unsupportedFacts('5%, locked for 12 months.', found)).toEqual([]);
+    expect(unsupportedFacts('7%, locked until Friday.', found)).toEqual(['friday', '7']);
   });
 
   it('notices two notes that disagree', () => {
-    const both: Manifest = { ...lyra, knowledge: [...lyra.knowledge, { id: 'hours-old', title: 'Office hours', body: 'Writing feedback takes place on Mondays at 09:00 UTC.' }] };
-    const q = 'When are office hours?';
+    const both: Manifest = { ...lyra, knowledge: [{ id: 'a', title: 'Listing', body: 'The listing is on Thursday.' }, { id: 'b', title: 'Listing', body: 'The listing is on Monday.' }] };
+    const q = 'When is the listing?';
     expect(conflicting(q, retrieve(both, q))).toBe(true);
     expect(conflicting(q, retrieve(lyra, q))).toBe(false);
   });

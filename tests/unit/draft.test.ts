@@ -67,14 +67,14 @@ describe('manifests made from a draft', () => {
     const m = toPreviewManifest(d, 3);
     expect(m).toMatchObject({ revision: 3, name: 'Your agent', network: 'fixture', mint: null, starterPrompts: ['Hi'], knowledge: [{ id: 'a', title: 'Untitled note', body: 'Open at 9:00.' }] });
   });
-  it('answers Friday only after the note says Friday', () => {
+  it('gives the new number only after the note does', () => {
     const d = lyra();
     const tested = toPreviewManifest(d, 1);
-    const edited = edit(d, { knowledge: d.manifest.knowledge.map((n) => ({ ...n, body: n.body.replace('Thursdays', 'Fridays') })) });
+    const edited = edit(d, { knowledge: d.manifest.knowledge.map((n) => ({ ...n, body: n.body.replace('5%', '8%') })) });
     const now = toPreviewManifest(edited, 2);
     expect(staleReason(tested, now)).toBe('notes');
-    expect(retrieve(tested, 'When are office hours?')[0]!.text).toContain('Thursdays');
-    expect(retrieve(now, 'When are office hours?')[0]!.text).toContain('Fridays');
+    expect(retrieve(tested, 'How much does the dev hold?')[0]!.text).toContain('5%');
+    expect(retrieve(now, 'How much does the dev hold?')[0]!.text).toContain('8%');
   });
   it('knows which edits can change an answer', () => {
     const d = lyra();

@@ -15,7 +15,7 @@ function load(id: FixtureId, job: string, raw: unknown): Fixture {
 
 /** Example agents. They have no mint, live in their own namespace and are never shown as published. */
 export const FIXTURES: readonly Fixture[] = [
-  load('lyra', 'Drafts community updates', lyra),
+  load('lyra', 'Answers what buyers ask', lyra),
   load('tide', 'Explains token mechanics', tide),
   load('echo', 'Answers community questions', echo),
   load('folio', 'Organizes project notes', folio),

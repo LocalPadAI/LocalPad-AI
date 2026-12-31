@@ -9,9 +9,11 @@ import { firstQuestion } from '@/lib/chat/first-question';
 import { Conversation } from './Conversation';
 import { flyMark, restingSpot, spotOf } from './flight';
 import { Icon } from './Icon';
+import { InspectorPlace } from './Inspector';
 import { WindingMark } from './LiveMark';
 import { RunGate } from './RunGate';
 import { useRuntime } from './Runtime';
+import { leaveFromSheet, SharedMark } from './SharedMark';
 
 const EASE = [0.22, 0.7, 0.2, 1] as const;
 const DRAWER = [0.32, 0.72, 0, 1] as const;
@@ -62,6 +64,7 @@ export function RunSheet({ agent, missing, mint, open, onClosed }: { agent: Agen
   const [last, setLast] = useState(agent);
   const mark = useSharedMark(open, origin);
   const opener = useRef<HTMLElement | null>(null);
+  const [place, setPlace] = useState<HTMLElement | null>(null);
   if (agent && agent !== last) setLast(agent);
   const shown = agent ?? (open ? null : last);
 
@@ -84,10 +87,12 @@ export function RunSheet({ agent, missing, mint, open, onClosed }: { agent: Agen
               asChild forceMount aria-describedby={undefined}
               onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}
               onCloseAutoFocus={(e) => { e.preventDefault(); opener.current?.focus(); }}
+              // While an answer is being written, Escape in the field stops it and the sheet stays.
+              onEscapeKeyDown={(e) => { if (e.target instanceof Element && e.target.closest('.composer[data-busy]')) e.preventDefault(); }}
             >
               <motion.div className="sheet run-sheet" data-missing={missing || undefined} tabIndex={-1} initial={from} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ ...from, transition: { duration: phone ? 0.3 : 0.2, ease: phone ? DRAWER : EASE } }} transition={{ duration: phone ? 0.44 : 0.36, ease: phone ? DRAWER : EASE }}>
                 <div className="run-head">
-                  {shown && <div className="run-rosette" data-mark ref={mark} key={shown.key}><WindingMark seed={shown.seed} size={54} /></div>}
+                  {shown && <SharedMark seed={shown.seed} from="sheet" key={shown.key}><div className="run-rosette" data-mark ref={mark}><WindingMark seed={shown.seed} size={54} /></div></SharedMark>}
                   <div className="run-title">
                     <Dialog.Title>{shown ? shown.manifest.name : missing ? 'Agent not found' : 'Opening agent'}</Dialog.Title>
                     {shown && <p><span className="mono">${shown.manifest.symbol}</span>{shown.source === 'example' && <span>Example</span>}</p>}
@@ -96,10 +101,11 @@ export function RunSheet({ agent, missing, mint, open, onClosed }: { agent: Agen
                 </div>
                 {shown && (
                   <RunGate agent={shown} compact>
-                    <Conversation key={shown.key} agent={shown} compact />
-                    <p className="run-foot"><Link className="text-link" href={shown.href}>Open full page</Link></p>
+                    <InspectorPlace value={place}><Conversation key={shown.key} agent={shown} compact /></InspectorPlace>
+                    <p className="run-foot"><Link className="text-link" href={shown.href} onClick={leaveFromSheet}>Open full page</Link></p>
                   </RunGate>
                 )}
+                <div className="inspector-slot" ref={setPlace} />
                 {missing && (
                   <div className="run-body">
                     <p>No agent is registered for that mint. Check the full address, or start a draft if it’s your token.</p>

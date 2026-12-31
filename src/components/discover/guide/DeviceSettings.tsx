@@ -15,7 +15,7 @@ import { forgetOffline, offlinePages } from '@/lib/offline';
 import { onStoreChange, store } from '@/lib/store/db';
 import { ownDocuments } from '@/lib/store/documents';
 import { Icon } from '../../Icon';
-import { ContextLegend, ContextThread, Readings } from '../../Inspector';
+import { ContextLegend, ContextThread, Figures, Readings } from '../../Inspector';
 import { ModelPicker } from '../../ModelPicker';
 import { useEngine, useRuntime } from '../../Runtime';
 import { ThreadProgress } from '../../ThreadBand';
@@ -215,6 +215,9 @@ function ModelFiles({ engine, profile }: Part) {
 /** The full inspector. The same figures sit under every conversation in short form. */
 function RuntimeReport({ engine }: { engine: EngineState }) {
   const now = inspect(engine);
+  // Measured figures stand on their own above. What is missing is listed here, with the reason.
+  const blank = now.answer.filter((r) => r.value === null);
+  const groups = ([['Last answer', blank], ['Model', now.model], ['Graphics', now.graphics]] as const).filter(([, list]) => list.length);
   return (
     <section className="device-report" aria-labelledby="report">
       <div className="device-data-head">
@@ -228,10 +231,13 @@ function RuntimeReport({ engine }: { engine: EngineState }) {
           {now.context ? <ContextLegend context={now.context} /> : <p className="context-legend">The model’s context window. Ask an agent something, and the part it used opens here.</p>}
         </div>
       )}
-      <div className="report-lists">
-        <div><h3>Last answer</h3><Readings list={now.answer} label="Last answer" /><h3>Model</h3><Readings list={now.model} label="Model" /></div>
-        <div><h3>Graphics</h3><Readings list={now.graphics} label="Graphics" /></div>
-      </div>
+      {now.answer.some((r) => r.value !== null) && <Figures list={now.answer} />}
+      {groups.map(([title, list]) => (
+        <div className="report-group" key={title}>
+          <h3>{title}</h3>
+          <Readings list={list} label={title} />
+        </div>
+      ))}
     </section>
   );
 }
@@ -283,7 +289,7 @@ function LocalRecords() {
     { id: 'saved', name: 'Saved agents', about: 'Your bookmarks. The agents themselves are public.', action: 'Erase saved', title: 'Erase your saved agents?', warn: 'This empties the Saved list in Discover. The agents stay where they are.', done: 'Saved agents erased' },
     { id: 'recents', name: 'Recently opened', about: 'The last agents you ran, up to 12.', action: 'Erase recents', title: 'Erase recently opened?', warn: 'This empties the Recently opened list in Discover.', done: 'Recently opened erased' },
     { id: 'chats', name: 'Saved chats', about: 'Only conversations where you pressed Save chat.', action: 'Erase chats', title: 'Erase every saved chat?', warn: 'Saved chats exist only in this browser, so they can’t be brought back.', done: 'Saved chats erased' },
-    { id: 'documents', name: 'Your documents', about: 'Files you added to a chat. No agent’s creator can see them.', action: 'Erase documents', title: 'Erase your documents?', warn: 'The copies LocalPad keeps are deleted. The original files on your computer stay.', done: 'Documents erased' },
+    { id: 'documents', name: 'Your documents', about: 'Files you added to a chat. No agent’s creator can see them.', action: 'Erase documents', title: 'Erase your documents?', warn: 'The copies LocalPad keeps are deleted. The original files on your computer stay. Passages quoted in saved chats stay until you erase those chats.', done: 'Documents erased' },
     { id: 'pages', name: 'Pages kept for offline', about: 'Agents that open without a connection, once their model is here too.', action: 'Erase pages', title: 'Erase the pages kept for offline?', warn: 'These agents need a connection the next time you open them. Chats and models stay.', done: 'Offline pages erased' },
   ] as const;
 

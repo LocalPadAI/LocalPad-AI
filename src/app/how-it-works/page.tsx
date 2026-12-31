@@ -25,7 +25,7 @@ export default function HowItWorksPage() {
         <div className="wrap guide">
           <div className="page-head">
             <h1>Follow <em>one question</em></h1>
-            <p>Lyra is an example agent for a writing club. Here’s what happens when someone asks it something.</p>
+            <p>Lyra is an example agent for a made-up token. Here’s what happens when someone asks it something.</p>
           </div>
 
           <WorkedExample />

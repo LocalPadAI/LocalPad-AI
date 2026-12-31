@@ -7,7 +7,7 @@ import { agentFromFixture } from '@/lib/agent';
 import { Icon } from '../Icon';
 import { Rosette } from '../Rosette';
 import { useRuntime } from '../Runtime';
-import { addLine, answer, FEE, ORIGINAL, QUESTIONS, rewrite, sameFound, type Line, type Notes, type Result } from './NotePadLogic';
+import { addLine, answer, LISTING, LISTING_QUESTION, ORIGINAL, QUESTIONS, rewrite, sameFound, type Line, type Notes, type Result } from './NotePadLogic';
 import { NotePadPage } from './NotePadPage';
 import { ARRIVAL_MS, NoteThreads } from './NotePadThreads';
 
@@ -74,14 +74,14 @@ export function NotePad() {
     <section className="home-section np" aria-labelledby="note-pad-title">
       <div className="np-intro">
         <h2 className="home-title" id="note-pad-title">Change the note, <em>change the answer.</em></h2>
-        <p className="home-lede">This is a real note from Lyra, one of the example agents. Pick another day, drag the time, or type over it.</p>
+        <p className="home-lede">This is a real note from Lyra, one of the example agents. Drag the dev’s share, change the lock, or type over it.</p>
       </div>
 
       <div className="np-surface" ref={surface}>
         <NotePadPage notes={notes} onChange={setNotes} found={result.found} />
         <div className="np-talk" data-end-talk="" data-measure="">
           <p className="np-said" key={question}><span className="visually-hidden">You asked: </span>{question}</p>
-          <Reply shown={shown} leaving={shown.result.question !== question} lifted={origin === 'note-pad'} onAdd={() => setNotes((n) => ({ ...n, hours: addLine(n.hours, FEE) }))} />
+          <Reply shown={shown} leaving={shown.result.question !== question} lifted={origin === 'note-pad'} onAdd={() => setNotes((n) => ({ ...n, dev: addLine(n.dev, LISTING) }))} />
           <div className="np-ask">
             <ul className="np-questions" aria-label="Questions to try">
               {QUESTIONS.map((q) => (
@@ -147,8 +147,8 @@ function Reply({ shown, leaving, lifted, onAdd }: { shown: Shown; leaving: boole
         ) : <p className="np-words np-miss">Lyra’s notes don’t cover that.</p>}
         {found
           ? <p className="np-source">From {found.title}, word for word</p>
-          : question === 'Is there a fee?'
-            ? <button type="button" className="btn btn-small np-add" onClick={() => { line.current?.focus({ preventScroll: true }); onAdd(); }}><Icon name="plus" size={16} />Add “{FEE}” to the note</button>
+          : question === LISTING_QUESTION
+            ? <button type="button" className="btn btn-small np-add" onClick={() => { line.current?.focus({ preventScroll: true }); onAdd(); }}><Icon name="plus" size={16} />Add “{LISTING}” to the note</button>
             : <p className="np-source">Add a line about it to the note and Lyra will have an answer.</p>}
       </div>
     </div>

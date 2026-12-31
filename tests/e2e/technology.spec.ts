@@ -51,8 +51,8 @@ test('the same question runs for real once a model is loaded, and says when noth
   await page.getByRole('dialog').getByRole('button', { name: 'Download & run' }).click();
   await expect(page.getByRole('textbox', { name: 'Ask Lyra a question' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await run.getByRole('button', { name: 'Ask “When are office hours?”' }).click();
-  await expect(run.getByText(/Thursdays at 17:00 UTC/)).toBeVisible();
+  await run.getByRole('button', { name: 'Ask “Who can read this chat?”' }).click();
+  await expect(run.getByText(/Only you can read this chat/)).toBeVisible();
   await expect(run.getByText('Simulated engine. It repeats the notes, and no model runs.')).toBeVisible();
   await expect(run).not.toContainText('tokens/s');
 });
@@ -65,7 +65,7 @@ test.describe('the way of a question', () => {
       await expect(link).toHaveAttribute('href', new RegExp(`^https://(www\\.)?${host.replace('.', '\\.')}`));
     }
     await hood(page).getByText('Read the whole prompt').click();
-    await expect(hood(page).locator('details')).toContainText('Writing feedback takes place on Thursdays at 17:00 UTC.');
+    await expect(hood(page).locator('details')).toContainText('Only you can read this chat, because it stays on your device.');
   });
 
   test('arrow keys take the question through the device and back', async ({ page }) => {
@@ -96,7 +96,7 @@ test.describe('the way of a question', () => {
     await open(page);
     await page.waitForLoadState('networkidle').catch(() => {});
     const sent: string[] = [];
-    page.on('request', (r) => { if (/office|hours/i.test(decodeURIComponent(r.url()) + (r.postData() ?? ''))) sent.push(r.url()); });
+    page.on('request', (r) => { if (/who can read|this chat/i.test(decodeURIComponent(r.url()) + (r.postData() ?? ''))) sent.push(r.url()); });
     await hood(page).getByRole('button', { name: 'Follow the question' }).click();
     await expect(ring(page)).toHaveAttribute('aria-valuetext', 'WebLLM', { timeout: 20_000 });
     await hood(page).getByRole('button', { name: 'Pause' }).click();

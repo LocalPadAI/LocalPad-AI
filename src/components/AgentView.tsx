@@ -7,17 +7,22 @@ import type { Agent } from '@/lib/agent';
 import { formatBytes } from '@/lib/engine/profiles';
 import type { Capability } from '@/lib/manifest';
 import { useKeepOffline } from '@/lib/offline';
+import { usePageAction } from '@/lib/page-actions';
 import { readMint, useMintRead } from '@/lib/mint-read';
 import { shortAddress } from '@/lib/solana/base58';
 import { store } from '@/lib/store/db';
 import { Conversation, useSession, useSessionState } from './Conversation';
 import { Icon } from './Icon';
+import { InspectorPlace } from './Inspector';
 import { WindingMark } from './LiveMark';
 import { SourceSheet, type SourceTarget } from './Notes';
 import { ReportAgent } from './ReportAgent';
+import { LiveBand } from './LiveBand';
 import { RunGate } from './RunGate';
 import { useRuntime } from './Runtime';
-import { StageThreads, ThreadBand } from './ThreadBand';
+import { SharedMark, SharedName, useArrival, useLeaveMark } from './SharedMark';
+import { ShareSheet } from './ShareSheet';
+import { StageThreads } from './ThreadBand';
 import { useModel } from './useModel';
 
 const CAN: Record<Capability, string> = { search_notes: 'Search its public notes', draft_text: 'Draft text', read_mint: 'Read its own mint when you press a button' };
@@ -31,13 +36,12 @@ export function AgentView({ agent }: { agent: Agent }) {
   useKeepOffline(agent.source === 'draft' ? null : agent.href, live);
   const move = { layoutDependency: live, transition: useReducedMotion() ? { duration: 0 } : MOVE };
   const [saved, setSaved] = useState(false);
+  const arrival = useArrival();
+  const mark = useLeaveMark<HTMLDivElement>(agent.seed);
+  const [place, setPlace] = useState<HTMLElement | null>(null);
   useEffect(() => { void store.saved.has(agent.key).then(setSaved).catch(() => {}); }, [agent.key]);
 
-  const share = async () => {
-    const url = `${location.origin}${agent.href}`;
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) return void navigator.share({ title: manifest.name, url }).catch(() => {});
-    await navigator.clipboard.writeText(url).then(() => notify('Link copied. It does not include your chat.'), () => notify('Copying was blocked by the browser'));
-  };
+  const [sharing, setSharing] = useState(false);
   const toggle = async () => {
     const on = await store.saved.toggle(agent.key).catch(() => null);
     if (on === null) return notify('This browser is blocking storage, so nothing was saved');
@@ -45,19 +49,23 @@ export function AgentView({ agent }: { agent: Agent }) {
     notify(on ? `${manifest.name} saved on this device` : `${manifest.name} removed from saved`);
   };
 
+  usePageAction({ id: 'share', label: `Share ${manifest.name}`, icon: 'share', run: () => setSharing(true) });
+  usePageAction({ id: 'save', label: saved ? `Take ${manifest.name} off your saved list` : `Save ${manifest.name} on this device`, icon: 'save', run: () => void toggle() });
+
   return (
     <div className="agent-page">
       <section className="agent-column" data-live={live || undefined}>
         <header className="agent-head">
           {!live && <StageThreads className="stage-threads" />}
-          <motion.div layout {...move} className="agent-mark" data-mark><WindingMark seed={agent.seed} size={176} /></motion.div>
+          <SharedMark seed={agent.seed} from={arrival}><motion.div layout {...move} className="agent-mark" data-mark ref={mark}><WindingMark seed={agent.seed} size={176} /></motion.div></SharedMark>
           <div className="agent-id" data-length={manifest.name.length > 22 ? 'long' : manifest.name.length > 11 ? 'medium' : undefined}>
-            <motion.h1 layout {...move}>{manifest.name}</motion.h1>
+            <SharedName seed={agent.seed} from={arrival}><motion.h1 layout {...move}>{manifest.name}</motion.h1></SharedName>
             <motion.p layout="position" {...move}><span className="mono">${manifest.symbol}</span><span>{agent.source === 'example' ? 'Example agent' : manifest.role}</span></motion.p>
           </div>
           <div className="agent-tools">
             <button type="button" className="icon-btn" aria-label={saved ? 'Remove from saved' : 'Save agent'} aria-pressed={saved} onClick={toggle}><Icon name="save" className={saved ? 'filled' : undefined} /></button>
-            <button type="button" className="icon-btn" aria-label="Share link" onClick={share}><Icon name="share" /></button>
+            <button type="button" className="icon-btn" aria-label={`Share ${manifest.name}`} aria-haspopup="dialog" onClick={() => setSharing(true)}><Icon name="share" /></button>
+            <ShareSheet agent={agent} open={sharing} onOpenChange={setSharing} />
             <Dialog.Root>
               <Dialog.Trigger className="btn btn-small details-toggle"><Icon name="sliders" />Details</Dialog.Trigger>
               <Dialog.Portal>
@@ -70,10 +78,13 @@ export function AgentView({ agent }: { agent: Agent }) {
             </Dialog.Root>
           </div>
         </header>
-        {live && <ThreadBand className="agent-band" seed={agent.seed} />}
-        <RunGate agent={agent} questions><Conversation agent={agent} /></RunGate>
+        {live && <LiveBand className="agent-band" agent={agent} />}
+        <RunGate agent={agent} questions><InspectorPlace value={place}><Conversation agent={agent} /></InspectorPlace></RunGate>
       </section>
-      <aside className="agent-details" aria-label={`About ${manifest.name}`}><Details agent={agent} /></aside>
+      <div className="agent-side">
+        <div className="inspector-slot" ref={setPlace} />
+        <aside className="agent-details" aria-label={`About ${manifest.name}`}><Details agent={agent} /></aside>
+      </div>
     </div>
   );
 }

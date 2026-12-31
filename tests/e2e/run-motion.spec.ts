@@ -21,7 +21,7 @@ test('arrow keys and a swipe change the agent in the strip', async ({ page }) =>
   await page.mouse.move(strip.x + 90, y, { steps: 6 });
   await page.mouse.up();
   await expect(page.getByRole('button', { name: 'Try Lyra' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Example agents' }).getByRole('status')).toHaveText('Lyra. Drafts community updates.');
+  await expect(page.getByRole('region', { name: 'Example agents' }).getByRole('status')).toHaveText('Lyra. Answers what buyers ask.');
 });
 
 test('a question in the strip is asked once, after consent', async ({ page }) => {
@@ -48,7 +48,7 @@ test('closing before consent forgets the question', async ({ page }) => {
   await cached(page);
   await page.goto('/discover');
   await page.getByRole('link', { name: 'Lyra' }).focus();
-  await page.getByRole('button', { name: 'Start with “Draft a welcome post”' }).click();
+  await page.getByRole('button', { name: 'Start with “Who can read this chat?”' }).click();
   await expect(page.getByText('Lyra answers this once the model is ready.')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -77,12 +77,12 @@ test('an answer is written into space that is already there', async ({ page }) =
   await cached(page);
   await page.goto('/examples/lyra');
   await page.getByRole('button', { name: 'Start with cached model' }).click();
-  await page.getByRole('button', { name: 'When are office hours?' }).click();
+  await page.getByRole('button', { name: 'How much does the dev hold?' }).click();
   const log = page.getByRole('log');
   await expect(page.locator('.answer')).toHaveAttribute('data-status', 'done');
   expect(await log.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
 
-  await page.getByLabel('Ask Lyra a question').fill('When are office hours again?');
+  await page.getByLabel('Ask Lyra a question').fill('How much does the dev hold again?');
   await page.keyboard.press('Enter');
   await expect(page.locator('.answer').last()).toHaveAttribute('data-status', 'done');
   const [said, top] = await log.evaluate((el) => [[...el.querySelectorAll('.said')].at(-1)!.getBoundingClientRect().top, el.getBoundingClientRect().top + parseFloat(getComputedStyle(el).paddingTop)]);
@@ -100,9 +100,9 @@ test('with reduced motion nothing travels, and everything still arrives', async 
   });
   await page.getByRole('button', { name: 'Run Lyra locally' }).click();
   await page.getByRole('button', { name: 'Start with cached model' }).click();
-  await page.getByRole('button', { name: 'When are office hours?' }).click();
+  await page.getByRole('button', { name: 'How much does the dev hold?' }).click();
   const answer = page.locator('.answer');
-  await expect(answer.getByRole('button', { name: 'Office hours' })).toBeVisible();
+  await expect(answer.getByRole('button', { name: 'Dev wallet' })).toBeVisible();
   await expect(answer.locator('blockquote')).toHaveCSS('opacity', '1');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);

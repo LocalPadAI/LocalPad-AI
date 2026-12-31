@@ -76,7 +76,7 @@ export class SimulatedEngine implements LocalEngine {
     const user = messages.at(-1)?.content ?? '';
     const note = /\[1\] [^:]+: ([^\n]+)/.exec(messages.find((m) => m.role === 'user')?.content ?? '')?.[1];
     const reply = /Write the text now/.test(user)
-      ? 'Welcome in. This is a small writing club, and everyone starts the same way: with one sentence they wish they had written. Share yours, then read two others and tell their authors what stayed with you.'
+      ? 'Welcome in. New here? Start with the notes: they say what the dev holds and for how long. Ask me anything about them, and check the line I quote before you trust me.'
       : note ?? 'The notes don’t say.';
     for (const word of reply.split(/(?<= )/)) {
       await wait(script().slow ? 160 : 14);

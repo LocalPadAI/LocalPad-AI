@@ -129,7 +129,15 @@ textarea.input { display: block; resize: vertical; min-height: 130px; }
 .notice.warn { border-color: rgba(240, 192, 138, 0.45); }
 .notice.warn strong { color: var(--warn); }
 
+/* From page to page an agent's mark and name travel, and the rest changes behind them. */
+::view-transition { pointer-events: none; }
+::view-transition-group(root) { animation-duration: 260ms; }
+::view-transition-group(.mark), ::view-transition-group(.mark-name) { animation-duration: 520ms; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+::view-transition-old(.mark), ::view-transition-new(.mark) { height: 100%; animation-duration: 300ms; }
+::view-transition-old(.mark-name), ::view-transition-new(.mark-name) { height: 100%; width: auto; animation-duration: 220ms; }
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 @media (max-width: 640px) { body { font-size: 16px; } }

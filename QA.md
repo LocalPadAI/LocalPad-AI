@@ -37,8 +37,8 @@ The raw log and pictures of the run with the network blocked are in [docs/real-r
 | Suite | Result |
 | --- | --- |
 | Lint, types, production build | Clean |
-| Unit and server tests, `npm test` | 249 of 249 pass. The registry tests also passed on PostgreSQL 16. |
-| Browser tests against the production build, `npm run test:e2e` | 123 of 123 pass in Chromium 153 |
+| Unit and server tests, `npm test` | 269 of 269 pass. The registry tests also passed on PostgreSQL 16. |
+| Browser tests against the production build, `npm run test:e2e` | 143 of 143 pass in Chromium 153 |
 | Publishing with a pretend wallet and a pretend Solana, `npm run test:publish` | 8 of 8 pass |
 
 The browser tests cover consent before any download, stop and resume, a lost graphics device, no WebGPU, a full browser store, sources, missing notes, switching projects, saved chats, focus and Back, keyboard use, long names, reduced motion, and sideways scroll from 320 to 1920 pixels. They also check that neither a question, draft text nor a document appears in any request.

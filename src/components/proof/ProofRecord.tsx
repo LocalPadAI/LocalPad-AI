@@ -122,7 +122,7 @@ function Offline({ checks: { real } }: { checks: Checks }) {
       ours: { mark: 'held', text: 'All network access blocked' },
     },
     {
-      act: <>Ask “When are office hours?”, or anything else.</>,
+      act: <>Ask “Who can read this chat?”, or anything else.</>,
       see: <>An answer, with the note it came from.</>,
       ours: { mark: 'held', text: `Answered in ${wait(real.offline.seconds)}, without a graphics card` },
     },
@@ -132,7 +132,7 @@ function Offline({ checks: { real } }: { checks: Checks }) {
       ours: later ? { mark: held(Boolean(later.own.answer)), text: later.own.answer ? `Answered in ${wait(later.own.seconds)}` : 'No answer' } : open,
     },
     {
-      act: <>Ask Tide “When are office hours?”</>,
+      act: <>Ask Tide “How much does the dev hold?”</>,
       see: <>“Tide’s notes don’t cover that.” Nothing carries over from Lyra.</>,
       ours: later ? { mark: held(later.keptApart), text: later.keptApart ? 'Nothing carried over' : 'Lyra’s notes showed up' } : open,
     },

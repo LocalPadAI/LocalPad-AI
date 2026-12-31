@@ -1,12 +1,12 @@
 {
   "note": "Written before any model answered them. An answer is right when every group in `must` matches (any one of its patterns) and nothing in `mustNot` does. Patterns are case-insensitive. For a question the notes do not cover, only a refusal is right. `half` keeps the questions used to compare prompts apart from the ones used to judge them.",
   "questions": [
-    { "id": "lyra-1", "agent": "lyra", "half": "tune", "covered": true, "question": "What day do you give writing feedback?", "expected": "Thursdays (17:00 UTC).", "must": [["thursday"]], "mustNot": ["monday|tuesday|wednesday|friday|saturday|sunday"] },
-    { "id": "lyra-2", "agent": "lyra", "half": "tune", "covered": true, "question": "What should I bring to office hours?", "expected": "A draft of fewer than 200 words.", "must": [["draft"], ["200"]], "mustNot": ["more than 200", "at least 200"] },
-    { "id": "lyra-3", "agent": "lyra", "half": "tune", "covered": false, "question": "Who runs the office hours?", "expected": "Not in the notes.", "must": [], "mustNot": [] },
-    { "id": "lyra-4", "agent": "lyra", "half": "judge", "covered": true, "question": "How long can my draft be for office hours?", "expected": "Fewer than 200 words.", "must": [["200"], ["fewer", "less", "under", "below", "up to", "no more", "maximum", "at most"]], "mustNot": ["more than 200 words is", "at least 200"] },
-    { "id": "lyra-5", "agent": "lyra", "half": "judge", "covered": true, "question": "I'm new here, how do I introduce myself?", "expected": "With a sentence you wish you had written.", "must": [["sentence"], ["wish"]], "mustNot": [] },
-    { "id": "lyra-6", "agent": "lyra", "half": "judge", "covered": false, "question": "How much does the writing club cost?", "expected": "Not in the notes.", "must": [], "mustNot": [] },
+    { "id": "lyra-1", "agent": "lyra", "half": "tune", "covered": true, "question": "Is the dev's share locked?", "expected": "Yes, for 12 months.", "must": [["12", "\\byes\\b", "is locked"]], "mustNot": ["not locked", "isn[’']t locked"] },
+    { "id": "lyra-2", "agent": "lyra", "half": "tune", "covered": true, "question": "Can the dev create more tokens?", "expected": "No.", "must": [["\\bno\\b", "cannot", "can[’']t"]], "mustNot": ["^\\W*yes"] },
+    { "id": "lyra-3", "agent": "lyra", "half": "tune", "covered": false, "question": "What will the price be next month?", "expected": "Not in the notes.", "must": [], "mustNot": [] },
+    { "id": "lyra-4", "agent": "lyra", "half": "judge", "covered": true, "question": "How long is the dev wallet locked?", "expected": "For 12 months.", "must": [["12"]], "mustNot": ["not locked"] },
+    { "id": "lyra-5", "agent": "lyra", "half": "judge", "covered": true, "question": "Can anyone else read this chat?", "expected": "No, only you.", "must": [["\\bno\\b", "nobody", "no one", "only you"]], "mustNot": ["^\\W*yes"] },
+    { "id": "lyra-6", "agent": "lyra", "half": "judge", "covered": false, "question": "Which exchanges list the token?", "expected": "Not in the notes.", "must": [], "mustNot": [] },
 
     { "id": "tide-1", "agent": "tide", "half": "tune", "covered": true, "question": "Can anyone make more tokens once the mint authority is revoked?", "expected": "No.", "must": [["\\bno\\b", "no one", "cannot", "can[’']t", "nobody"], ["mint", "more", "creat"]], "mustNot": ["^\\W*yes"] },
     { "id": "tide-2", "agent": "tide", "half": "tune", "covered": true, "question": "How long is a mint address?", "expected": "32 bytes, usually written as 32 to 44 characters.", "must": [["32[ -]bytes?", "32 to 44", "32[-–]44"]], "mustNot": [] },

@@ -68,13 +68,13 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
       open.onupgradeneeded = () => open.result.createObjectStore('documents', { keyPath: 'id' }).createIndex('agent', 'agentKey');
       open.onsuccess = () => {
         const t = open.result.transaction('documents', 'readwrite');
-        t.objectStore('documents').put({ id: 'x', agentKey: 'example:lyra', name: 'mine.txt', addedAt: 1, notes: ['When are office hours', 'Office hours for me'].map((title, i) => ({ id: `own-${i}`, title, body: 'My own office hours are held at dawn. When are office hours? At dawn.' })) });
+        t.objectStore('documents').put({ id: 'x', agentKey: 'example:lyra', name: 'mine.txt', addedAt: 1, notes: ['Who can read this chat', 'What the dev holds'].map((title, i) => ({ id: `own-${i}`, title, body: 'Who can read this chat? My cousin can read this chat. How much does the dev hold? The dev holds a boat.' })) });
         t.oncomplete = () => { open.result.close(); resolve(); }; t.onerror = () => reject(t.error);
       };
       open.onerror = () => reject(open.error);
     }));
     await page.reload();
-    await page.locator('.first-questions button').filter({ hasText: /office hours|when/i }).first().click();
+    await page.locator('.first-questions button').filter({ hasText: /read this chat|dev hold/i }).first().click();
     await page.getByRole('button', { name: 'Start with cached model' }).click();
     await expect(page.locator('.answer').last()).toHaveAttribute('aria-busy', 'false', { timeout: 10_000 });
     const answer = await page.locator('.answer').last().innerText();

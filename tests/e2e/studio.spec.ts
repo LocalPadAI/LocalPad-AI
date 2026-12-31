@@ -17,21 +17,21 @@ async function ask(page: Page, question: string) {
   await expect(panel(page).locator('.answer').last()).toHaveAttribute('data-status', /done|missing/);
 }
 const answers = (page: Page) => panel(page).locator('.answer-text');
-async function sayFriday(page: Page) {
-  await page.getByRole('button', { name: 'Options for Office hours' }).click();
+async function sayEight(page: Page) {
+  await page.getByRole('button', { name: 'Options for Dev wallet' }).click();
   await page.getByRole('menuitem', { name: 'Edit' }).click();
-  await page.getByLabel('Text', { exact: true }).fill('Writing feedback takes place on Fridays at 17:00 UTC.');
+  await page.getByLabel('Text', { exact: true }).fill('The dev holds 8% of the supply, locked for 12 months.');
 }
 
 test('an edited note changes the answer only after a fresh test', async ({ page }) => {
   await openLyra(page);
   await page.getByRole('button', { name: 'Start with cached model' }).click();
-  await ask(page, 'When are office hours?');
-  await expect(answers(page)).toContainText('Thursdays');
+  await ask(page, 'How much does the dev hold?');
+  await expect(answers(page)).toContainText('5%');
 
-  await sayFriday(page);
+  await sayEight(page);
   await expect(panel(page).getByText('These answers used your notes before the last edit.')).toBeVisible();
-  await expect(answers(page)).toContainText('Thursdays');
+  await expect(answers(page)).toContainText('5%');
   // Nothing can be asked of the old notes.
   await expect(panel(page).getByRole('textbox')).toHaveCount(0);
   await expect(panel(page).getByRole('button', { name: 'Again' })).toHaveCount(0);
@@ -39,22 +39,22 @@ test('an edited note changes the answer only after a fresh test', async ({ page 
   await panel(page).locator('.stale').getByRole('button', { name: 'Start fresh test' }).click();
   await expect(panel(page).locator('.said')).toHaveCount(0);
   // The model is still loaded: the composer is back at once, without a download step.
-  await ask(page, 'When are office hours?');
-  await expect(answers(page)).toContainText('Fridays');
-  await expect(answers(page)).not.toContainText('Thursdays');
+  await ask(page, 'How much does the dev hold?');
+  await expect(answers(page)).toContainText('8%');
+  await expect(answers(page)).not.toContainText('5%');
   await panel(page).locator('.chip').first().click();
-  const sheet = page.getByRole('dialog', { name: 'Office hours' });
-  await expect(sheet).toContainText('Fridays at 17:00 UTC');
+  const sheet = page.getByRole('dialog', { name: 'Dev wallet' });
+  await expect(sheet).toContainText('8% of the supply');
   await expect(sheet).toContainText('revision 2');
 });
 
 test('undoing an edit brings the old conversation back into use', async ({ page }) => {
   await openLyra(page);
   await page.getByRole('button', { name: 'Start with cached model' }).click();
-  await ask(page, 'When are office hours?');
+  await ask(page, 'How much does the dev hold?');
   await page.getByLabel('Role').fill('Archivist');
   await expect(panel(page).getByText('These answers used your settings before the last edit.')).toBeVisible();
-  await page.getByLabel('Role').fill('Community editor');
+  await page.getByLabel('Role').fill('Token guide');
   await expect(panel(page).getByRole('textbox')).toBeVisible();
   // A prompt is only a suggestion, so changing one leaves the answers current.
   await page.getByRole('textbox', { name: 'Prompt 1' }).fill('Say hello');
@@ -176,11 +176,11 @@ test('an existing mint keeps a local draft when Solana cannot be read', async ({
 
 test('a deleted note and a deleted draft', async ({ page }) => {
   await openLyra(page);
-  await page.getByRole('button', { name: 'Options for Welcome guide' }).click();
+  await page.getByRole('button', { name: 'Options for This chat' }).click();
   await page.getByRole('menuitem', { name: 'Delete' }).click();
-  await expect(page.getByRole('button', { name: 'Office hours', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Minting', exact: true })).toBeFocused();
   await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(page.getByRole('button', { name: 'Welcome guide', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'This chat', exact: true })).toBeFocused();
   await page.goto('/create');
   await page.getByRole('button', { name: 'Delete Lyra' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete draft' }).click();
@@ -202,10 +202,10 @@ test('no draft text appears in any request', async ({ page }) => {
   page.on('request', (r) => seen.push(`${r.url()} ${r.postData() ?? ''} ${JSON.stringify(r.headers())}`));
   await openLyra(page);
   await page.getByLabel('Instructions').fill(`Answer kindly. ${marker}`);
-  await page.getByRole('button', { name: 'Office hours', exact: true }).click();
-  await page.getByLabel('Text', { exact: true }).fill(`Office hours are on Fridays. ${marker}`);
+  await page.getByRole('button', { name: 'Dev wallet', exact: true }).click();
+  await page.getByLabel('Text', { exact: true }).fill(`The dev holds 8%. ${marker}`);
   await page.getByRole('button', { name: 'Start with cached model' }).click();
-  await ask(page, `When are office hours? ${marker}`);
+  await ask(page, `How much does the dev hold? ${marker}`);
   await page.getByRole('button', { name: 'Review draft' }).click();
   await expect(page.getByText('Publishing isn’t open yet.')).toBeVisible();
   await page.reload();
@@ -222,16 +222,16 @@ test.describe('on a phone', () => {
     const view = page.getByRole('group', { name: 'Show' });
     await view.getByRole('button', { name: 'Test' }).click();
     await page.getByRole('button', { name: 'Start with cached model' }).click();
-    await ask(page, 'When are office hours?');
+    await ask(page, 'How much does the dev hold?');
     await panel(page).getByRole('textbox').fill('half a question');
     await view.getByRole('button', { name: 'Edit' }).click();
     await expect(panel(page)).toBeHidden();
-    await page.getByRole('button', { name: 'Office hours', exact: true }).click();
+    await page.getByRole('button', { name: 'Dev wallet', exact: true }).click();
     await view.getByRole('button', { name: 'Test' }).click();
-    await expect(answers(page)).toContainText('Thursdays');
+    await expect(answers(page)).toContainText('5%');
     await expect(panel(page).getByRole('textbox')).toHaveValue('half a question');
     await view.getByRole('button', { name: 'Edit' }).click();
-    await page.getByLabel('Text', { exact: true }).fill('Fridays at 17:00 UTC are office hours.');
+    await page.getByLabel('Text', { exact: true }).fill('The dev holds 8% of the supply.');
     await expect(view.getByRole('button', { name: /Test.*answers are out of date/ })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });

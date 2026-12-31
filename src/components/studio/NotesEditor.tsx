@@ -123,7 +123,7 @@ function NoteRow({ note, first, last, full, problem, onEdit, onDuplicate, onMove
 function NoteForm({ note, shown, onChange, onDone, onDelete }: { note: Note; shown: Shown; onChange: (patch: Partial<Note>) => void; onDone: () => void; onDelete: () => void }) {
   return (
     <div className="note-form" onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onDone(); } }}>
-      <TextField id={noteField(note.id, 'title')} label="Title" value={note.title} max={LIMITS.noteTitle} count shown={shown} onChange={(title) => onChange({ title })} placeholder="Office hours" />
+      <TextField id={noteField(note.id, 'title')} label="Title" value={note.title} max={LIMITS.noteTitle} count shown={shown} onChange={(title) => onChange({ title })} placeholder="Dev wallet" />
       <TextField id={noteField(note.id, 'body')} label="Text" value={note.body} max={LIMITS.noteBody} count multiline rows={4} shown={shown} onChange={(body) => onChange({ body })} hint="Anyone can read this once it is published. Leave out anything private." />
       <div className="note-actions">
         <button type="button" className="btn btn-small" onClick={onDone}>Done</button>

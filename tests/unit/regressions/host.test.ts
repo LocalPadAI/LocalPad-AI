@@ -47,7 +47,7 @@ describe('stop', () => {
   it('stops an answer that is stopped while the model is still being cleared', async () => {
     const { engine, host } = await make({ resetMs: 30 });
     const s = new ChatSession(lyra, host);
-    const done = s.ask('When are office hours?');
+    const done = s.ask('How much does the dev hold?');
     await wait(10);
     s.stop();
     await done;
@@ -57,9 +57,9 @@ describe('stop', () => {
     const { engine, host } = await make({ tokens: 40, endMs: 30 }); // the word being computed is finished first
     const one = new ChatSession(lyra, host);
     const two = new ChatSession(lyra, host);
-    const a = one.ask('When are office hours?');
+    const a = one.ask('How much does the dev hold?');
     await wait(10);
-    const b = two.ask('When are office hours?');
+    const b = two.ask('How much does the dev hold?');
     await wait(5);
     two.stop();
     await a; const before = engine.produced;
@@ -121,7 +121,7 @@ describe('a graphics device lost between two answers', () => {
     // What the worker posts back: WebLLM unloaded itself, and getTokenizer throws. See index.js 476, 18428, 19181 and 19437.
     engine.countError = 'ModelNotLoadedError: Model not loaded before trying to complete tokenize. Please ensure you have called MLCEngine.reload(model) to load the model before initiating APIs, or initialize your engine using CreateMLCEngine() with a valid model configuration.';
     const s = new ChatSession(lyra, host);
-    await s.ask('When are office hours?');
+    await s.ask('How much does the dev hold?');
     const answer = s.getState().messages.at(-1) as AgentMessage;
     expect({ phase: host.getState().phase, code: answer.error?.code }).toEqual({ phase: 'error', code: 'device-lost' });
   });

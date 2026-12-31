@@ -1,7 +1,7 @@
 import { LYRA } from '@/fixtures';
 import { quoteFor, retrieve, sentences, terms } from '@/lib/retrieval';
 
-export type NoteId = 'hours' | 'welcome';
+export type NoteId = 'dev' | 'chat';
 export type Notes = Record<NoteId, string>;
 /** `mark` is a span of the note body, `line` the quoted sentence it belongs to. */
 export type Found = { noteId: NoteId; title: string; line: string; mark: Span; lineMark: Span };
@@ -10,10 +10,12 @@ export type Span = readonly [start: number, end: number];
 
 const { manifest } = LYRA;
 const note = (id: NoteId) => manifest.knowledge.find((n) => n.id === id)!;
-export const TITLES: Record<NoteId, string> = { hours: note('hours').title, welcome: note('welcome').title };
-export const ORIGINAL: Notes = { hours: note('hours').body, welcome: note('welcome').body };
-export const FEE = 'There is no fee to join.';
-export const QUESTIONS = ['When are office hours?', 'How long can a draft be?', 'How do I introduce myself?', 'Is there a fee?'] as const;
+export const TITLES: Record<NoteId, string> = { dev: note('dev').title, chat: note('chat').title };
+export const ORIGINAL: Notes = { dev: note('dev').body, chat: note('chat').body };
+export const LISTING_QUESTION = 'Is there a listing date?';
+/** The line that answers it, offered when no note does. */
+export const LISTING = 'There is no listing date.';
+export const QUESTIONS = ['How much does the dev hold?', 'How long is the dev wallet locked?', 'Who can read this chat?', LISTING_QUESTION] as const;
 
 /** The same lookup every agent page uses, over Lyra's manifest with the visitor's text in it. */
 export function answer(notes: Notes, question: string): Result {
@@ -26,8 +28,8 @@ export function answer(notes: Notes, question: string): Result {
   return { question, found: { noteId: best.noteId as NoteId, title: best.title, line, lineMark: [from, to], mark: [at + from, at + to] } };
 }
 
-const DAY = /\b(mon|tues|wednes|thurs|fri|satur|sun)day(s?)\b/i;
-const TIME = /\b(\d{1,2}):(\d{2})\b(?:\s?(am|pm)\b)?|\b(\d{1,2})\s?(am|pm)\b/i;
+const SHARE = /\b(\d{1,3})(?:\.\d+)?\s?%/;
+const LOCK = /\bnot locked\b|\blocked for (\d{1,3}) months?\b/i;
 /** Days, times and amounts, each with the unit that follows it. */
 const FACT = /\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b|\b\d{1,2}:\d{2}(?:\s?(?:am|pm))?(?:\s[A-Z]{3,4}\b)?|\b\d[\d,.]*(?:\s?[\p{L}%]+)?/giu;
 
@@ -37,34 +39,31 @@ export function keyWords(question: string, line: string): Span {
   if (!facts.length) return [0, line.replace(/[.!?\s]+$/, '').length];
   const asked = new Set(terms(question));
   const near = [...line.matchAll(/[\p{L}\p{N}]+/gu)].filter((w) => terms(w[0]).some((t) => asked.has(t)));
-  // "draft of fewer than 200 words" reads as one phrase; "Writing feedback ... 17:00" does not.
+  // "dev holds 5% of the supply" reads as one phrase; a word far from the number does not belong to it.
   const lead = near.filter((w) => w.index < facts[0]!.index && facts[0]!.index - w.index < 26).map((w) => w.index);
   const last = facts.at(-1)!;
   return [Math.min(facts[0]!.index, ...lead), last.index + last[0].replace(/[.,]+$/, '').length];
 }
 
-export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
+/** The locks on offer, in months. 0 is no lock. */
+export const LOCKS = [0, 3, 6, 12, 24] as const;
+export const MOST = 50;
 
-export function dayIn(body: string): string | null {
-  const stem = body.match(DAY)?.[1]?.toLowerCase();
-  return DAYS.find((d) => stem !== undefined && d.toLowerCase() === `${stem}day`) ?? null;
+/** The first percentage in the note, or null when it names none. */
+export function shareIn(body: string): number | null {
+  const n = Number(body.match(SHARE)?.[1] ?? NaN);
+  return n <= 100 ? n : null;
 }
-export function withDay(body: string, day: string): string {
-  return DAY.test(body) ? body.replace(DAY, (_, __, plural: string) => day + plural) : addLine(body, `Office hours are on ${day}s.`);
-}
+export const withShare = (body: string, share: number): string =>
+  SHARE.test(body) ? body.replace(SHARE, `${share}%`) : addLine(body, `The dev holds ${share}% of the supply.`);
 
-/** Minutes after midnight, or null when the note names no time. */
-export function timeIn(body: string): number | null {
-  const m = body.match(TIME);
-  if (!m) return null;
-  const half = (m[3] ?? m[5])?.toLowerCase();
-  const hour = Number(m[1] ?? m[4]);
-  const total = (half ? (hour % 12) + (half === 'pm' ? 12 : 0) : hour) * 60 + Number(m[2] ?? 0);
-  return total < 1440 ? total : null;
+export function lockIn(body: string): number | null {
+  const m = body.match(LOCK);
+  return m ? Number(m[1] ?? 0) : null;
 }
-export const clock = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-export function withTime(body: string, minutes: number): string {
-  return TIME.test(body) ? body.replace(TIME, clock(minutes)) : addLine(body, `Office hours start at ${clock(minutes)} UTC.`);
+export function withLock(body: string, months: number): string {
+  const words = months ? `locked for ${months} months` : 'not locked';
+  return LOCK.test(body) ? body.replace(LOCK, words) : addLine(body, `The dev’s share is ${words}.`);
 }
 export const addLine = (body: string, line: string) => (body.trim() ? `${body.trimEnd()} ${line}` : line);
 

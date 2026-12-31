@@ -30,7 +30,10 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const found = await resolve(props);
   if (!found || found === 'unavailable' || 'withdrawn' in found) return { title: 'Agent' };
   const { manifest } = found.agent;
-  return { title: `${manifest.name} ($${manifest.symbol})`, description: `${manifest.role}. An agent for a Solana token that runs in your browser.` };
+  const title = `${manifest.name} ($${manifest.symbol})`;
+  const description = `${manifest.role}. An agent for a Solana token that runs in your browser.`;
+  const image = { url: `/agent/${manifest.mint}/card${manifest.network === 'devnet' ? '?network=devnet' : ''}`, width: 1200, height: 630, alt: `The engraved mark of ${manifest.name}, drawn from its mint` };
+  return { title, description, openGraph: { siteName: 'LocalPad', type: 'website', images: [image] } };
 }
 
 export default async function AgentPage(props: Props) {

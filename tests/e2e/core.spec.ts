@@ -110,7 +110,7 @@ test.describe('run', () => {
     await withModel(page);
     await startLyra(page);
     await page.evaluate(() => { (globalThis as unknown as { __localpadSim: unknown }).__localpadSim = { fail: 'device-lost' }; });
-    await page.getByRole('button', { name: 'When are office hours?' }).click();
+    await page.getByRole('button', { name: 'How much does the dev hold?' }).click();
     await expect(page.getByRole('heading', { name: 'The model stopped running' }).or(page.locator('.answer[data-status=error]'))).toBeVisible();
     await page.evaluate(() => { (globalThis as unknown as { __localpadSim: unknown }).__localpadSim = {}; });
     await page.getByRole('button', { name: /Try again|Start with cached model/ }).first().click();
@@ -122,7 +122,7 @@ test.describe('run', () => {
     await page.goto('/examples/lyra');
     await expect(page.getByRole('heading', { name: 'This browser can’t run Lyra' })).toBeVisible();
     await page.getByRole('button', { name: 'Read project notes' }).click();
-    await expect(page.getByText('Writing feedback takes place on Thursdays at 17:00 UTC.')).toBeVisible();
+    await expect(page.getByText('The dev holds 5% of the supply, locked for 12 months.')).toBeVisible();
   });
 });
 
@@ -130,14 +130,14 @@ test.describe('conversation', () => {
   test('answers cite the note and open the exact excerpt', async ({ page }) => {
     await withModel(page);
     await startLyra(page);
-    await page.getByRole('button', { name: 'When are office hours?' }).click();
+    await page.getByRole('button', { name: 'How much does the dev hold?' }).click();
     const answer = page.locator('.answer').last();
     await expect(answer).toHaveAttribute('data-status', 'done');
-    await expect(answer).toContainText('Thursdays at 17:00 UTC');
-    await answer.getByRole('button', { name: 'Office hours' }).click();
-    await expect(page.getByRole('dialog').locator('mark')).toContainText('Thursdays at 17:00 UTC');
+    await expect(answer).toContainText('5% of the supply');
+    await answer.getByRole('button', { name: 'Dev wallet' }).click();
+    await expect(page.getByRole('dialog').locator('mark')).toContainText('5% of the supply');
     await page.keyboard.press('Escape');
-    await expect(answer.getByRole('button', { name: 'Office hours' })).toBeFocused();
+    await expect(answer.getByRole('button', { name: 'Dev wallet' })).toBeFocused();
   });
 
   test('says when the notes do not cover something', async ({ page }) => {
@@ -152,7 +152,7 @@ test.describe('conversation', () => {
     await withModel(page);
     await startLyra(page);
     await page.evaluate(() => { (globalThis as unknown as { __localpadSim: unknown }).__localpadSim = { slow: true }; });
-    await page.getByRole('button', { name: 'When are office hours?' }).click();
+    await page.getByRole('button', { name: 'How much does the dev hold?' }).click();
     await page.getByRole('button', { name: 'Stop' }).click();
     await expect(page.locator('.answer').last()).toHaveAttribute('data-status', 'stopped');
     await page.evaluate(() => { (globalThis as unknown as { __localpadSim: unknown }).__localpadSim = {}; });
@@ -164,16 +164,16 @@ test.describe('conversation', () => {
   test('switching project keeps the model and carries nothing over', async ({ page }) => {
     await withModel(page);
     await startLyra(page);
-    await page.getByRole('button', { name: 'When are office hours?' }).click();
+    await page.getByRole('button', { name: 'How much does the dev hold?' }).click();
     await expect(page.locator('.answer').last()).toHaveAttribute('data-status', 'done');
     await page.evaluate(() => history.pushState(null, '', '?run=tide'));
     const sheet = page.getByRole('dialog');
     await expect(sheet.getByLabel('Ask Tide a question')).toBeVisible();
     await expect(sheet.locator('.answer')).toHaveCount(0);
-    await sheet.getByLabel('Ask Tide a question').fill('When are office hours?');
+    await sheet.getByLabel('Ask Tide a question').fill('How much does the dev hold?');
     await page.keyboard.press('Enter');
     await expect(sheet.locator('.answer').last()).toHaveAttribute('data-status', 'missing');
-    await expect(sheet.locator('.answer').last()).not.toContainText(/Thursday|17:00/);
+    await expect(sheet.locator('.answer').last()).not.toContainText(/5%|12 months/);
   });
 
   test('a question never leaves the browser', async ({ page }) => {
@@ -182,7 +182,7 @@ test.describe('conversation', () => {
     page.on('request', (r) => seen.push(r.url() + (r.postData() ?? '')));
     await withModel(page);
     await startLyra(page);
-    await page.getByLabel('Ask Lyra a question').fill(`When are office hours? ${marker}`);
+    await page.getByLabel('Ask Lyra a question').fill(`How much does the dev hold? ${marker}`);
     await page.keyboard.press('Enter');
     await expect(page.locator('.answer').last()).toHaveAttribute('data-status', /done|missing/);
     expect(seen.filter((s) => s.includes(marker))).toEqual([]);
@@ -193,13 +193,13 @@ test.describe('conversation', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await withModel(page);
     await startLyra(page);
-    await page.getByRole('button', { name: 'When are office hours?' }).click();
+    await page.getByRole('button', { name: 'How much does the dev hold?' }).click();
     await expect(page.locator('.answer').last()).toHaveAttribute('data-status', 'done');
     await page.getByRole('button', { name: 'Save chat' }).click();
     await expect(page.getByText('This conversation is saved in this browser.')).toBeVisible();
     await page.reload();
     await page.getByRole('button', { name: 'Start with cached model' }).click();
-    await expect(page.locator('.said')).toHaveText('When are office hours?');
+    await expect(page.locator('.said')).toHaveText('How much does the dev hold?');
     await page.getByRole('button', { name: 'Erase chat' }).click();
     await expect(page.locator('.said')).toHaveCount(0);
   });

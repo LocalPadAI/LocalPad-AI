@@ -23,9 +23,9 @@ test('an agent page reloads and answers with the network off', async ({ page, co
   await page.reload();
   await page.getByRole('button', { name: 'Start with cached model' }).click();
   const field = page.getByRole('textbox', { name: 'Ask Lyra a question' });
-  await field.fill('When are office hours?');
+  await field.fill('How much does the dev hold?');
   await field.press('Enter');
-  await expect(page.locator('.answer').last()).toContainText('17:00 UTC');
+  await expect(page.locator('.answer').last()).toContainText('5% of the supply');
   await expect(page.locator('.answer').last()).toHaveAttribute('aria-busy', 'false');
   await page.getByRole('button', { name: 'Simulated engine, nothing to measure' }).click();
   await expect(page.getByText('Yes, this page and its code are kept')).toBeVisible();
@@ -47,7 +47,7 @@ test('a page that is not kept lists the agents that are', async ({ page, context
 test('no question, answer or API reply is ever kept, and online pages come from the server', async ({ page }) => {
   await startLyra(page);
   const field = page.getByRole('textbox', { name: 'Ask Lyra a question' });
-  await field.fill('When are zebra hours held?');
+  await field.fill('How much does the zebra dev hold?');
   await field.press('Enter');
   await untilKept(page);
   const all = await page.evaluate(async () => {

@@ -1,15 +1,19 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { INSPECT_EVENT } from '@/lib/page-actions';
 import { PALETTE_EVENT } from './discover/search';
 import { late } from './late';
 import { useRuntime } from './Runtime';
 
 const { useLate: usePalette } = late(() => import('./discover/PaletteDialog').then((m) => m.PaletteDialog));
 
-/** Only the shortcut is loaded with the page. The menu itself arrives the first time it is opened. */
+export type PaletteView = 'menu' | 'keys';
+
+/** Only the shortcuts are loaded with the page. The menu itself arrives the first time it is opened. */
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
+  const [view, setView] = useState<PaletteView>('menu');
   const [used, setUsed] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   const { notify } = useRuntime();
@@ -24,13 +28,21 @@ export function CommandPalette() {
       if (!active?.closest('[data-palette]')) opener.current = active instanceof HTMLElement && active !== document.body ? active : null;
       setUsed(true);
     };
-    const key = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() !== 'k' || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.isComposing) return;
-      e.preventDefault();
+    const flip = (to: PaletteView) => {
       show();
+      setView(to);
       setOpen((is) => !is);
     };
-    const event = () => { show(); setOpen(true); };
+    const key = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.isComposing || e.repeat) return;
+      const k = e.key.toLowerCase();
+      if (k === 'k' && !e.shiftKey) flip('menu');
+      else if (k === '/') flip('keys'); // Shift is part of typing a slash on many keyboards
+      else if (k === '.' && !e.shiftKey && document.querySelector('.inspector-toggle')) window.dispatchEvent(new Event(INSPECT_EVENT));
+      else return;
+      e.preventDefault();
+    };
+    const event = () => { show(); setView('menu'); setOpen(true); };
     window.addEventListener('keydown', key);
     window.addEventListener(PALETTE_EVENT, event);
     return () => {
@@ -40,5 +52,5 @@ export function CommandPalette() {
   }, []);
 
   if (!used || !PaletteDialog) return null;
-  return <PaletteDialog open={open} onOpenChange={setOpen} opener={opener} />;
+  return <PaletteDialog view={view} onView={setView} open={open} onOpenChange={setOpen} opener={opener} />;
 }

@@ -42,30 +42,30 @@ html[data-busy] .np-caret::after, html[data-hidden] .np-caret::after { animation
 .np-reset[aria-disabled='true']:focus-visible { opacity: 0.55; }
 
 .np-controls { position: relative; z-index: 2; display: grid; gap: 4px; margin: 14px 0 26px; }
-.np-days { display: grid; grid-template-columns: repeat(7, 1fr); min-width: 0; margin: 0 -11px; padding: 0; border: 0; }
-.np-days label { position: relative; display: grid; place-items: center; height: 44px; cursor: pointer; font-size: 15px; color: var(--paper-soft); transition: color var(--fast); }
-.np-days input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.np-days span { position: relative; display: grid; place-items: center; width: 100%; max-width: 52px; height: 34px; border-radius: 10px; transition: background-color var(--fast), color var(--fast), scale var(--fast) var(--ease); }
-.np-days label:active span { scale: 0.94; }
-.np-days :checked + span { background: var(--paper-ink); color: var(--ivory); }
-.np-days :focus-visible + span { outline: 2px solid var(--paper-ink); outline-offset: 2px; }
-@media (hover: hover) { .np-days label:hover :not(:checked) + span { background: rgba(66, 43, 64, 0.1); color: var(--paper-ink); } }
+.np-lock { display: grid; grid-template-columns: repeat(5, 1fr); min-width: 0; margin: 0 -11px; padding: 0; border: 0; }
+.np-lock label { position: relative; display: grid; place-items: center; height: 44px; cursor: pointer; font-size: 15px; color: var(--paper-soft); transition: color var(--fast); }
+.np-lock input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.np-lock span { position: relative; display: grid; place-items: center; width: 100%; max-width: 76px; height: 34px; border-radius: 10px; transition: background-color var(--fast), color var(--fast), scale var(--fast) var(--ease); }
+.np-lock label:active span { scale: 0.94; }
+.np-lock :checked + span { background: var(--paper-ink); color: var(--ivory); }
+.np-lock :focus-visible + span { outline: 2px solid var(--paper-ink); outline-offset: 2px; }
+@media (hover: hover) { .np-lock label:hover :not(:checked) + span { background: rgba(66, 43, 64, 0.1); color: var(--paper-ink); } }
 
-.np-time { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; }
-.np-time output { min-width: 3.1em; font-size: 16px; font-weight: 500; text-align: right; }
-/* A ruler: one tick an hour, a taller one every six. The ends line up with the thumb's travel. */
-.np-time input { appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: ew-resize; touch-action: pan-y;
+.np-share { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; }
+.np-share output { min-width: 3.1em; font-size: 16px; font-weight: 500; text-align: right; }
+/* A ruler: one tick for every 2%, a taller one every 10%. The ends line up with the thumb's travel. */
+.np-share input { appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: ew-resize; touch-action: pan-y;
   background:
-    repeating-linear-gradient(90deg, rgba(66, 43, 64, 0.85) 0 1px, transparent 1px calc((100% - 14px) / 23.5 * 6)) 7px 50% / calc(100% - 14px) 18px no-repeat,
-    repeating-linear-gradient(90deg, rgba(66, 43, 64, 0.42) 0 1px, transparent 1px calc((100% - 14px) / 23.5)) 7px 50% / calc(100% - 14px) 9px no-repeat; }
-.np-time input::-webkit-slider-thumb { appearance: none; width: 14px; height: 32px; border: 0; border-radius: 7px; background: var(--paper-ink); box-shadow: 0 0 0 4px #f7e4d0; transition: scale var(--fast) var(--ease); }
-.np-time input::-moz-range-thumb { width: 14px; height: 32px; border: 0; border-radius: 7px; background: var(--paper-ink); box-shadow: 0 0 0 4px #f7e4d0; }
-.np-time input:active::-webkit-slider-thumb { scale: 1 1.12; }
-.np-time input:focus-visible { outline-offset: 0; border-radius: 10px; }
+    repeating-linear-gradient(90deg, rgba(66, 43, 64, 0.85) 0 1px, transparent 1px calc((100% - 14px) / 5)) 7px 50% / calc(100% - 14px) 18px no-repeat,
+    repeating-linear-gradient(90deg, rgba(66, 43, 64, 0.42) 0 1px, transparent 1px calc((100% - 14px) / 25)) 7px 50% / calc(100% - 14px) 9px no-repeat; }
+.np-share input::-webkit-slider-thumb { appearance: none; width: 14px; height: 32px; border: 0; border-radius: 7px; background: var(--paper-ink); box-shadow: 0 0 0 4px #f7e4d0; transition: scale var(--fast) var(--ease); }
+.np-share input::-moz-range-thumb { width: 14px; height: 32px; border: 0; border-radius: 7px; background: var(--paper-ink); box-shadow: 0 0 0 4px #f7e4d0; }
+.np-share input:active::-webkit-slider-thumb { scale: 1 1.12; }
+.np-share input:focus-visible { outline-offset: 0; border-radius: 10px; }
 
-.np-note[data-note='welcome'] { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(66, 43, 64, 0.2); }
-.np-note[data-note='welcome'] .np-editor { font-size: 19px; line-height: 1.5; letter-spacing: -0.02em; }
-.np-note[data-note='welcome']::after { margin-top: 8px; }
+.np-note[data-note='chat'] { margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(66, 43, 64, 0.2); }
+.np-note[data-note='chat'] .np-editor { font-size: 19px; line-height: 1.5; letter-spacing: -0.02em; }
+.np-note[data-note='chat']::after { margin-top: 8px; }
 
 /* The conversation */
 .np-talk { position: relative; z-index: 2; grid-column: 3; display: flex; flex-direction: column; min-width: 0; padding: var(--pad) var(--pad) var(--pad) 0; }
@@ -109,7 +109,7 @@ html[data-busy] .np-caret::after, html[data-hidden] .np-caret::after { animation
   .np-page, .np-talk { grid-column: 1; }
   .np-page { padding: 14px 30px 26px; reading-flow: flex-visual; }
   /* The note with the controls sits next to the answer, so both are on screen together. */
-  .np-note[data-note='welcome'] { order: -1; margin: 0 0 8px; padding: 0 0 6px; border-top: 0; border-bottom: 1px solid rgba(66, 43, 64, 0.2); }
+  .np-note[data-note='chat'] { order: -1; margin: 0 0 8px; padding: 0 0 6px; border-top: 0; border-bottom: 1px solid rgba(66, 43, 64, 0.2); }
   .np-controls { margin-bottom: 0; }
   .np-talk { padding: 176px 30px 26px; }
   .np-editor, .np-words { font-size: clamp(27px, 4.6vw, 40px); }
@@ -119,12 +119,12 @@ html[data-busy] .np-caret::after, html[data-hidden] .np-caret::after { animation
 @media (max-width: 640px) {
   .np-intro .home-title { font-size: 11vw; }
   .np-page { padding: 8px 24px 14px; }
-  .np-note[data-note='welcome'] .np-editor { font-size: 17px; }
+  .np-note[data-note='chat'] .np-editor { font-size: 17px; }
   .np-talk { padding: 156px 20px 20px 24px; }
   .np-editor, .np-words { font-size: 27px; }
   .np-line { outline: 0; min-height: 152px; }
-  .np-days { margin: 0 -16px; }
-  .np-days label { font-size: 14.5px; }
+  .np-lock { margin: 0 -16px; }
+  .np-lock label { font-size: 14.5px; }
   .np-run { flex-direction: column; align-items: stretch; }
 }
 @media (max-width: 350px) { .np-surface { margin-inline: -11px; } }

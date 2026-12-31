@@ -14,8 +14,8 @@ const agent = agentFromFixture(LYRA);
 const { manifest } = agent;
 /** The written answer is ours. The note, the match and the quote come from the code every agent uses. */
 const QUESTIONS = [
-  { text: 'When are office hours?', answer: 'Thursdays at 17:00 UTC. Bring a draft of fewer than 200 words for feedback.' },
-  { text: 'What changed this week?', answer: null },
+  { text: 'Who can read this chat?', answer: 'Only you, because it stays on your device.' },
+  { text: 'Is there a listing date?', answer: null },
 ] as const;
 
 export function WorkedExample() {
@@ -51,8 +51,8 @@ export function WorkedExample() {
         <li className="worked-step">
           <div className="worked-text">
             <h2>The browser looks through the notes</h2>
-            <p>Lyra has two public notes. Ordinary code compares their words with the question before any AI runs.</p>
-            <p className="worked-result" aria-live="polite">{hit ? <>It picks “{hit.title}”.</> : 'Neither note covers this one.'}</p>
+            <p>Lyra has three public notes. Ordinary code compares their words with the question before any AI runs.</p>
+            <p className="worked-result" aria-live="polite">{hit ? <>It picks “{hit.title}”.</> : 'No note covers this one.'}</p>
           </div>
           <div className="worked-stage">
             <ThreadBand className="worked-band" />

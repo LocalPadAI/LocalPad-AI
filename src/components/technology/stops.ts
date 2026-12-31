@@ -3,17 +3,18 @@ import data from '@/lib/engine/architecture.json';
 import { quoteFor, retrieve } from '@/lib/retrieval';
 import { STACK, type Tech } from '@/lib/stack';
 
-export const QUESTION = 'When are office hours?';
+export const QUESTION = 'Who can read this chat?';
 
 /**
  * The question as Qwen3 reads it inside LocalPad's prompt, where it follows "Question: ".
  * Encoded with the tokenizer.json pinned in model-lock.json; check again if that commit changes.
  */
 export const TOKENS = [
-  { word: 'When', id: 3197 },
-  { word: ' are', id: 525 },
-  { word: ' office', id: 5163 },
-  { word: ' hours', id: 4115 },
+  { word: 'Who', id: 10479 },
+  { word: ' can', id: 646 },
+  { word: ' read', id: 1349 },
+  { word: ' this', id: 419 },
+  { word: ' chat', id: 6236 },
   { word: '?', id: 30 },
 ] as const;
 export const LAYERS = data['Qwen3-0.6B'].layers;

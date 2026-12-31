@@ -150,6 +150,15 @@ kbd { display: inline-grid; place-items: center; min-width: 26px; height: 26px; 
 .palette [cmdk-item][data-selected='true'] .palette-verb { display: inline-flex; }
 .palette-icon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; color: var(--rose); }
 .palette-status { flex: none; padding: 20px 22px; color: var(--ivory); font-size: 16px; overflow-wrap: anywhere; }
+.keys-head { display: flex; align-items: center; justify-content: space-between; height: 66px; padding: 0 12px 0 24px; border-bottom: 1px solid var(--line); }
+.keys-head h2 { font-size: 20px; }
+.keys-list { max-height: calc(100dvh - min(16vh, 150px) - 90px); padding: 4px 24px 24px; overflow-y: auto; }
+.keys-list h3 { margin: 20px 0 4px; font-size: 14px; font-weight: 400; color: var(--body); }
+.keys-list dl > div { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 48px; border-top: 1px solid var(--line-soft); }
+.keys-list dl > div:first-child { border-top: 0; }
+.keys-list dt { color: var(--ivory); font-size: 16px; }
+.keys-list dd { display: flex; flex: none; gap: 5px; }
+.keys-list kbd { color: var(--ivory); }
 .palette-keys { display: flex; flex: none; align-items: center; gap: 22px; min-height: 50px; padding: 0 22px; border-top: 1px solid var(--line); font-size: 13.5px; }
 .palette-keys span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; }
 .palette-keys span + span:last-child { margin-left: auto; }

@@ -62,8 +62,8 @@ describe('export', () => {
 describe('retrieval', () => {
   const lyra = getFixture('lyra')!.manifest;
   it('answers a question made of the words in the token name', () => {
-    const m = { ...lyra, name: 'Office Hours', symbol: 'HOURS' };
-    expect(retrieve(m, 'When are office hours?').map((e) => e.noteId)).toEqual(['hours']);
+    const m = { ...lyra, name: 'Dev Hold', symbol: 'DEV' };
+    expect(retrieve(m, 'How much does the dev hold?').map((e) => e.noteId)).toEqual(['dev']);
   });
   it('finds a Chinese or Japanese note', () => {
     const m = { ...lyra, name: 'Zhu', symbol: 'ZHU', knowledge: [{ id: 'a', title: '开放时间', body: '开放时间是每周四下午五点。' }, { id: 'b', title: '规则', body: '请保持友善。' }] };

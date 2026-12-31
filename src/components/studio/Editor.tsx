@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useSession, useSessionState } from '@/components/Conversation';
 import { Icon } from '@/components/Icon';
+import { InspectorPlace } from '@/components/Inspector';
 import type { Agent } from '@/lib/agent';
 import { cleanManifest, draftSeed, staleReason, toPreviewManifest, validateDraft } from '@/lib/draft';
 import { canonicalize, normalizeText } from '@/lib/manifest';
@@ -26,6 +27,7 @@ export function Editor({ draft, update, step, onStep }: Props) {
   const [submitted, setSubmitted] = useState<ReadonlySet<Step>>(new Set());
   const [view, setView] = useState<'edit' | 'test'>('edit');
   const [target, setTarget] = useState<string | null>(null);
+  const [place, setPlace] = useState<HTMLElement | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const editedAt = useRef(0);
@@ -88,9 +90,10 @@ export function Editor({ draft, update, step, onStep }: Props) {
           {step === 3 && <ReviewDetails draft={draft} manifest={manifest} problems={problems} onGo={go} />}
         </div>
       </div>
+      {step === 2 && <div className="inspector-slot" ref={setPlace} />}
       <div className="studio-side">
         {step === 1 && <TokenPanel draft={draft} seed={seed} update={update} />}
-        {step === 2 && <TestPanel agent={test.agent} stale={test.stale} onFresh={test.fresh} />}
+        {step === 2 && <InspectorPlace value={place}><TestPanel agent={test.agent} stale={test.stale} onFresh={test.fresh} /></InspectorPlace>}
         {step === 3 && <ReviewPanel draft={draft} seed={seed} manifest={manifest} problems={problems} onGo={go} />}
       </div>
       {step !== 3 && (

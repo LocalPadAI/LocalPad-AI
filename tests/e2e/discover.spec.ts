@@ -193,12 +193,12 @@ test('the command menu offers a draft for an unknown mint', async ({ page }) => 
 
 test('the worked example runs the real note search', async ({ page }) => {
   await page.goto('/how-it-works');
-  await expect(page.getByText('It picks “Office hours”.')).toBeVisible();
-  await page.getByRole('button', { name: 'Office hours', exact: true }).click();
-  const note = page.getByRole('dialog', { name: 'Office hours' });
-  await expect(note.locator('mark')).toContainText('Thursdays at 17:00 UTC');
+  await expect(page.getByText('It picks “This chat”.')).toBeVisible();
+  await page.getByRole('button', { name: 'This chat', exact: true }).click();
+  const note = page.getByRole('dialog', { name: 'This chat' });
+  await expect(note.locator('mark')).toContainText('Only you can read this chat');
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'What changed this week?' }).click();
+  await page.getByRole('button', { name: 'Is there a listing date?' }).click();
   await expect(page.getByText('Lyra’s notes don’t cover that. They do cover:')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open Lyra’s public manifest' })).toHaveAttribute('href', '/api/examples/lyra');
 });

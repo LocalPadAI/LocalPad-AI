@@ -33,7 +33,7 @@ for (const view of VIEWS) {
     await page.getByRole('menuitemradio', { name: new RegExp(label) }).click();
   };
   await go('Token');
-  await page.getByLabel('Description').fill('Turns rough community notes into short, clear announcements.');
+  await page.getByLabel('Description').fill('Answers what holders and newcomers ask about the token.');
   for (const [key, label] of STEPS) {
     if (key !== 'token') await go(label);
     if (key === 'agent' && view.name === 'desktop') await page.getByRole('button', { name: 'Download & run' }).waitFor();

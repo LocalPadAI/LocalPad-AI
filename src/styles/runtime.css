@@ -40,20 +40,80 @@ g.context-reply path { stroke: #ffe0ae; }
 .context-legend .context-prompt::before { color: #e0a3b4; }
 .context-legend .context-reply::before { color: #ffe0ae; }
 
-/* Under a conversation */
+/* Under a conversation: one live line. It opens beside the chat, or as a sheet where nothing is beside it. */
 .inspector { flex: none; padding: 0 4px; }
 .inspector-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 13.5px; }
 .inspector-toggle { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 44px; color: var(--body); font-size: 13.5px; text-align: left; transition: color var(--fast); }
 .inspector-toggle:hover, .inspector[data-open] .inspector-toggle { color: var(--ivory); }
 .inspector-toggle:focus-visible { outline-offset: -3px; border-radius: 12px; }
 .inspector-toggle span { min-width: 0; line-height: 1.35; }
-.inspector-arrow { rotate: 180deg; transition: rotate var(--fast); }
-.inspector[data-open] .inspector-arrow { rotate: 0deg; }
-.inspector-panel { max-height: min(340px, 42dvh); padding: 14px 0 18px; border-top: 1px solid var(--line-soft); overflow: auto; overscroll-behavior: contain; animation: fade-in 180ms var(--ease); }
-.inspector-panel h3 { margin: 20px 0 8px; font-size: 16px; letter-spacing: -0.02em; }
-.inspector-panel h3:first-child { margin-top: 4px; }
-.inspector-panel .context-legend { margin: 4px 0 12px; }
-.inspector-panel > .field-hint { padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.inspector-toggle .context-thread { width: 46px; height: 20px; }
+.inspector-arrow { transition: translate var(--fast) var(--ease); }
+.inspector-toggle:hover .inspector-arrow, .inspector[data-open] .inspector-arrow { translate: 3px 0; }
+
+.inspector-slot { display: none; }
+.inspector-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex: none; }
+.inspector-head h2 { font-size: 24px; }
+.inspector-panel { flex: 1; min-height: 0; padding-bottom: 20px; overflow: auto; overscroll-behavior: contain; outline-offset: -2px; }
+.inspector-panel h3 { margin: 28px 0 10px; font-size: 16px; letter-spacing: -0.02em; }
+.inspector-panel h3:first-child { margin-top: 0; }
+.inspector-panel .context-thread { margin-top: 10px; }
+.inspector-panel .context-legend { margin: 6px 0 14px; }
+.inspector-panel > .field-hint { padding-top: 14px; border-top: 1px solid var(--line-soft); }
+.inspector-side { display: flex; flex-direction: column; min-width: 0; }
+@media (prefers-reduced-motion: no-preference) { .inspector-side { animation: beside-in 340ms var(--ease); } }
+@keyframes beside-in { from { opacity: 0; transform: translateX(-18px); } }
+
+/* On an agent's page it takes the place of the details. */
+@media (min-width: 1121px) {
+  .agent-side .inspector-slot { display: block; }
+  .agent-side:has(> .inspector-slot > *) > .agent-details { display: none; }
+  .agent-side .inspector-side { height: clamp(600px, 100dvh - 160px, 880px); margin-left: -28px; padding: 22px 0 0 28px; border: 1px solid var(--line-field); border-radius: 30px; background: rgba(25, 15, 27, 0.82); overflow: hidden; }
+  .agent-side .inspector-head { padding-right: 20px; }
+  .agent-side .inspector-panel { margin-top: 20px; padding-right: 28px; }
+  .agent-side .readings > div { grid-template-columns: minmax(0, 1fr); }
+}
+/* The run sheet grows to the right by the width of the panel, which is uncovered at the same pace. The chat keeps its own width all the way. */
+@keyframes beside-reveal { from { clip-path: inset(0 0 0 100%); } }
+@media (min-width: 1080px) {
+  .run-sheet { transition: width 360ms cubic-bezier(0.32, 0.72, 0, 1), padding-right 360ms cubic-bezier(0.32, 0.72, 0, 1); }
+  .run-sheet:has(> .inspector-slot > *) { width: 1000px; padding-right: 380px; }
+  .run-sheet > .inspector-slot { display: block; position: absolute; inset: 0 0 0 auto; width: 380px; pointer-events: none; }
+  .run-sheet .inspector-side { height: 100%; padding: 27px 0 0 28px; border-left: 1px solid var(--line); background: var(--recessed); pointer-events: auto; }
+  .run-sheet .inspector-head { padding-right: 22px; }
+  .run-sheet .inspector-panel { margin-top: 24px; padding-right: 26px; }
+  .run-sheet .readings > div { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1080px) and (prefers-reduced-motion: no-preference) { .run-sheet .inspector-side { animation: beside-reveal 360ms cubic-bezier(0.32, 0.72, 0, 1); } }
+/* In Studio it lies over the fields, which come back as they were. */
+@media (min-width: 900px) {
+  .studio > .inspector-slot { display: block; grid-area: 1 / 1; align-self: start; position: sticky; z-index: 4; top: 24px; margin-top: 11px; pointer-events: none; }
+  .studio:has(> .inspector-slot > *) > :is(.studio-edit, .studio-foot) { visibility: hidden; }
+  .studio .inspector-side { height: clamp(520px, 100dvh - 187px, 692px); padding: 28px 0 0 32px; border: 1px solid var(--line-field); border-radius: 30px; background: var(--recessed); overflow: hidden; pointer-events: auto; }
+  .studio .inspector-head { padding-right: 24px; }
+  .studio .inspector-panel { margin-top: 22px; padding-right: 32px; }
+}
+.inspector-veil { background: rgba(12, 6, 14, 0.42); }
+/* Where nothing is beside the chat it comes up from the edge, and the last answer stays in sight above it. */
+.sheet.inspector-sheet {
+  display: flex; flex-direction: column; top: auto; bottom: 0; translate: -50% 0; width: min(760px, 100vw); max-height: 47dvh; overflow: hidden;
+  border-width: 1px 1px 0; border-radius: 28px 28px 0 0; animation-name: inspector-up;
+}
+.inspector-sheet .inspector-head { padding: 20px 20px 12px 28px; }
+.inspector-sheet .inspector-panel { padding: 6px 28px 28px; }
+@keyframes inspector-up { from { opacity: 0; transform: translateY(40px); } }
+@media (max-width: 1120px) { .agent-column:has(.inspector[data-open]) .agent-band { display: none; } }
+@media (max-width: 640px) {
+  .sheet.inspector-sheet { translate: none; width: 100%; max-height: 52dvh; border-width: 1px 0 0; border-radius: 24px 24px 0 0; }
+  .inspector-sheet .inspector-head { padding: 16px 16px 10px 20px; }
+  .inspector-sheet .inspector-panel { padding: 4px 20px 24px; }
+}
+
+/* Large measured figures */
+.figures { display: flex; flex-wrap: wrap; gap: 14px 36px; }
+.figures dt { font-size: 14px; }
+.figures dd { color: var(--ivory); font-size: 40px; line-height: 1.1; letter-spacing: -0.045em; white-space: nowrap; font-variant-numeric: proportional-nums; }
+.figures dd span { margin-left: 5px; color: var(--body); font-size: 15px; letter-spacing: -0.011em; }
 .chat.compact .inspector { margin: 0 22px 6px; }
 .agent-column .inspector { margin: 0 30px 6px; }
 .agent-column .chat .chat-foot { padding-bottom: 0; }
@@ -63,7 +123,6 @@ g.context-reply path { stroke: #ffe0ae; }
 .test-panel .inspector-row { justify-content: center; }
 .sheet .chat.compact .chat-foot { padding-bottom: 0; }
 .test-panel .inspector { margin: 0 30px 8px; }
-.test-panel .inspector-panel { max-height: 260px; }
 .test-panel[data-stale] .inspector { display: none; }
 
 /* Documents */
@@ -108,13 +167,20 @@ g.context-reply path { stroke: #ffe0ae; }
 .device-report .sim-notice { margin-bottom: 28px; }
 .device-report .context-thread { height: 92px; }
 .device-report .context-legend { margin-top: 12px; }
-.report-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 72px; margin-top: 48px; }
-.report-lists h3 { margin-bottom: 12px; font-size: 20px; letter-spacing: -0.03em; }
-.report-lists .readings + h3 { margin-top: 40px; }
-.report-lists .readings { font-size: 15px; }
+.device-report .figures { justify-content: space-between; gap: 28px 48px; margin-top: 44px; }
+.device-report .figures dt { font-size: 15px; }
+.device-report .figures dd { font-size: clamp(44px, 5vw, 76px); letter-spacing: -0.055em; }
+.device-report .figures dd span { font-size: 17px; }
+/* Each group is one row: its name, then its readings two by two. A short group is a short row. */
+.report-group { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 12px 48px; margin-top: 40px; padding-top: 26px; border-top: 1px solid var(--line); }
+.report-group h3 { font-size: 22px; letter-spacing: -0.03em; }
+.report-group .readings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 48px; font-size: 15px; }
+.report-group .readings > div { display: block; padding: 0; border: 0; }
+.report-group .readings dd { margin-top: 3px; }
+.report-group .readings dt { font-size: 14px; }
 
 @media (max-width: 1080px) { .device > .device-model { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 860px) { .report-lists { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .report-group { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {
   .chat.compact .inspector { margin-inline: 16px; }
   .agent-column .inspector { margin-inline: calc(5.6vw - 4px); }
@@ -129,6 +195,7 @@ g.context-reply path { stroke: #ffe0ae; }
   .import-list { padding-inline: 20px; }
   .import-foot { flex-direction: column; align-items: stretch; }
   .device-report .context-thread { height: 60px; }
+  .report-group .readings { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 @media (max-width: 370px) {
   .inspector-row { flex-wrap: wrap; gap: 0; }

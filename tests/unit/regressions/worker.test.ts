@@ -36,7 +36,7 @@ describe('unloading while the worker owes an answer', () => {
       expect(host.getState().phase).toBe('ready');
       silent = new Set([kind]);
       const s = new ChatSession(lyra, host);
-      void s.ask('When are office hours?');
+      void s.ask('How much does the dev hold?');
       await wait(20);
       await host.unload();
       await wait(20);

@@ -24,6 +24,12 @@
 [data-live] .agent-tools { align-self: center; padding: 0; }
 .agent-band { display: block; flex: none; height: 84px; margin: 4px 32px 0; width: calc(100% - 64px); }
 @media (prefers-reduced-motion: no-preference) { .agent-band { animation: fade-in 700ms 200ms backwards; } }
+/* Lights that pass along the agent's threads while the model writes, one for each piece of the answer. */
+.live-band { position: relative; overflow: hidden; }
+.live-band > svg { display: block; width: 100%; height: 100%; }
+.band-light { position: absolute; inset: 0 auto 0 0; width: 20%; overflow: hidden; visibility: hidden; mask-image: linear-gradient(90deg, transparent, #000 65%, transparent); }
+.band-light svg { width: 500%; height: 100%; }
+.band-light g { stroke: #ffe7c2; opacity: 0.95; }
 .icon-btn .filled { fill: currentColor; }
 .details-toggle { display: none; }
 .agent-column > .run-body { flex: 1; display: grid; grid-template: auto auto auto 1fr / minmax(0, 1fr); align-items: start; padding: 22px 36px 36px; }
@@ -50,6 +56,7 @@
 .first-questions button[aria-pressed='true']::before { scale: 1 1; }
 .first-questions button[aria-pressed='true'] span { translate: 18px 0; }
 .first-questions .field-hint { min-height: 21px; margin-top: 10px; }
+.agent-side { min-width: 0; }
 .agent-details { font-size: 15px; padding-top: 6px; }
 .details-job { color: var(--ivory); font-size: 18px; line-height: 1.4; margin-bottom: 14px; }
 .agent-details h3, .drawer h3 { margin: 30px 0 10px; font-size: 15px; letter-spacing: -0.015em; }
@@ -91,7 +98,7 @@
 }
 @media (max-width: 1120px) {
   .agent-page { grid-template-columns: minmax(0, 880px); justify-content: center; }
-  .agent-details { display: none; }
+  .agent-side { display: none; }
   .details-toggle { display: inline-flex; }
 }
 @media (max-width: 800px) {
@@ -148,3 +155,24 @@
 .changes del { color: var(--body); }
 .changes ins { color: var(--ivory); text-decoration: none; }
 @media (max-width: 480px) { .wallet-step .publish-actions .btn { flex: 1 1 auto; } }
+
+/* Share: the card itself, and what can be done with it. */
+.sheet.share-sheet { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 36px; width: min(800px, calc(100vw - 32px)); padding: 24px; }
+.share-card { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--ground); }
+.share-card canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 260ms var(--ease); }
+.share-card[data-ready] canvas { opacity: 1; }
+.share-card .notice { position: absolute; inset: auto 16px 16px; }
+.share-side { display: flex; flex-direction: column; min-width: 0; padding: 4px 4px 0 0; }
+.share-side .source-head { margin: 0; }
+.share-side > p:first-of-type { margin-top: 14px; font-size: 16px; }
+.share-address { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line-soft); color: var(--ivory); font-size: 12.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.share-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.share-side > .field-hint { margin-top: auto; padding-top: 24px; }
+@media (max-width: 760px) {
+  .sheet.share-sheet { grid-template-columns: minmax(0, 1fr); gap: 20px; width: min(440px, calc(100vw - 32px)); padding: 20px; }
+  .share-card { width: min(100%, calc((100dvh - 430px) * 0.8)); min-width: 180px; margin-inline: auto; }
+  .share-side { padding: 0; }
+  .share-side > .field-hint { padding-top: 18px; }
+  .share-actions .btn { flex: 1 1 auto; }
+}
+@media (max-width: 640px) { .sheet.share-sheet { width: 100%; padding-bottom: calc(20px + env(safe-area-inset-bottom)); } }

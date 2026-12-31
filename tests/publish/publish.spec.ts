@@ -39,13 +39,17 @@ test('a creator publishes from a draft, and anyone can find and run the agent', 
 
   await panel(page).getByRole('link', { name: 'Open Lyra' }).click();
   await expect(page).toHaveURL(`/agent/${mint}?network=devnet`);
+  // The picture of its link, on the network it was published on and nowhere else.
+  const picture = await page.request.get(`/agent/${mint}/card?network=devnet`);
+  expect([picture.status(), picture.headers()['content-type']]).toEqual([200, 'image/png']);
+  expect((await page.request.get(`/agent/${mint}/card`)).status()).toBe(404);
   await page.getByRole('button', { name: 'Start with cached model' }).click();
   const question = page.getByLabel('Ask Lyra a question');
-  await question.fill('When are office hours?');
+  await question.fill('How much does the dev hold?');
   await question.press('Enter');
   await expect(page.locator('.answer').last()).toHaveAttribute('data-status', 'done');
-  await expect(page.locator('.answer-text')).toContainText('Thursdays');
-  await expect(page.locator('.answer').getByRole('button', { name: 'Office hours' })).toBeVisible();
+  await expect(page.locator('.answer-text')).toContainText('5%');
+  await expect(page.locator('.answer').getByRole('button', { name: 'Dev wallet' })).toBeVisible();
   await shot('05-agent');
 
   await page.goto('/discover');
@@ -66,16 +70,16 @@ test('a second revision shows what changed before it is approved', async ({ page
   await published(page);
 
   await panel(page).getByRole('button', { name: 'Keep editing' }).click();
-  await page.getByRole('button', { name: 'Options for Office hours' }).click();
+  await page.getByRole('button', { name: 'Options for Dev wallet' }).click();
   await page.getByRole('menuitem', { name: 'Edit' }).click();
-  await page.getByLabel('Text', { exact: true }).fill('Writing feedback takes place on Fridays at 17:00 UTC.');
+  await page.getByLabel('Text', { exact: true }).fill('The dev holds 8% of the supply, locked for 12 months.');
   await page.getByRole('button', { name: 'Review draft' }).click();
   await connect(page);
   await expect(panel(page).getByText('Publish revision 2')).toBeVisible();
   const changes = panel(page).locator('.changes');
   await expect(changes).toContainText('One change since revision 1');
-  await expect(changes.locator('del')).toContainText('Thursdays');
-  await expect(changes.locator('ins')).toContainText('Fridays');
+  await expect(changes.locator('del')).toContainText('5%');
+  await expect(changes.locator('ins')).toContainText('8%');
   await shot('06-changes');
   await approve(page);
   await published(page);

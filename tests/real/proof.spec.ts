@@ -74,11 +74,10 @@ test('answers from the notes with the network blocked, and keeps projects apart'
   await context.route('**/*', (route) => route.abort());
   await context.setOffline(true);
 
-  const first = await ask(page, 'Lyra', 'When are office hours?');
+  const first = await ask(page, 'Lyra', 'Who can read this chat?');
   log.lyra = { ...first, answer: undefined };
-  expect(first.text).toMatch(/Thursday/);
-  expect(first.text).toContain('17:00');
-  await expect(first.answer.locator('.chip')).toContainText('Office hours');
+  expect(first.text).toMatch(/only you/i);
+  await expect(first.answer.locator('.chip')).toContainText('This chat');
   await page.screenshot({ path: `${OUT}/lyra-offline.png` });
 
   // Client-side switch to another project: same loaded model, nothing of Lyra's.
@@ -86,15 +85,15 @@ test('answers from the notes with the network blocked, and keeps projects apart'
   const sheet = page.getByRole('dialog');
   await expect(sheet.getByLabel('Ask Tide a question')).toBeVisible();
   await expect(sheet.locator('.answer')).toHaveCount(0);
-  const foreign = await ask(page, 'Tide', 'When are office hours?');
+  const foreign = await ask(page, 'Tide', 'How much does the dev hold?');
   log.tideAskedAboutLyra = { ...foreign, answer: undefined };
   expect(foreign.status).toBe('missing');
-  await expect(foreign.answer).not.toContainText(/Thursday|17:00/);
-  const own = await ask(page, 'Tide', process.env.TIDE_QUESTION ?? 'What is the total supply?');
+  await expect(foreign.answer).not.toContainText(/5%|12 months/);
+  const own = await ask(page, 'Tide', process.env.TIDE_QUESTION ?? 'Can two tokens share a ticker?');
   log.tide = { ...own, answer: undefined };
   await page.screenshot({ path: `${OUT}/tide-offline.png` });
 
-  const words = /office.{0,3}hours|ticker/i;
+  const words = /can.{0,3}read.{0,3}this|dev.{0,3}hold|ticker/i;
   const leaked = requests.filter((r) => words.test(r.url + r.body)).map((r) => r.url);
   const after = requests.filter((r) => r.afterBlock && !r.url.startsWith('blob:') && !r.url.startsWith('data:'));
   log.requestsAfterBlocking = after.map((r) => r.url);

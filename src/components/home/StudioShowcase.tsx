@@ -7,7 +7,7 @@ import { Icon } from '@/components/Icon';
 /** Pictures come from scripts/capture-studio.mjs, which photographs /create. */
 const STEPS = [
   { key: 'token', name: 'Token', does: 'Name a new token, or attach an agent to one you created.', alt: 'The Token step: name Lyra, symbol LYRA, a description, and a place for the token image.' },
-  { key: 'agent', name: 'Agent', does: 'Write its instructions and notes, then test it beside them.', alt: 'The Agent step: a role, instructions and two notes on the left, and a test panel that offers to download the model on the right.' },
+  { key: 'agent', name: 'Agent', does: 'Write its instructions and notes, then test it beside them.', alt: 'The Agent step: a role, instructions and notes on the left, and a test panel that offers to download the model on the right.' },
   { key: 'review', name: 'Review', does: 'Read everything that becomes public.', alt: 'The Review step: every public field of the Lyra draft, with its size and SHA-256 digest.' },
 ] as const;
 const DESKTOP = { width: 1440, height: 772 };

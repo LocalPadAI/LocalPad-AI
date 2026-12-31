@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Icon } from './Icon';
 import { NavLinks } from './NavLinks';
+import { SearchButton } from './SearchButton';
 
 export function Brand() {
   return (
@@ -15,7 +16,7 @@ export function SiteHeader({ ruled = false, end }: { ruled?: boolean; end?: Reac
     <header className={ruled ? 'site-header ruled' : 'site-header'}>
       <Brand />
       <nav className="site-nav" aria-label="Main"><NavLinks /></nav>
-      <div className="header-end">{end ?? <Link href="/create" className="btn btn-small"><Icon name="plus" />Create agent</Link>}</div>
+      <div className="header-end"><SearchButton />{end ?? <Link href="/create" className="btn btn-small"><Icon name="plus" /><span>Create agent</span></Link>}</div>
     </header>
   );
 }

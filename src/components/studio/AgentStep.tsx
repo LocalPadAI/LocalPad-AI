@@ -32,7 +32,7 @@ export function AgentStep({ manifest, name, onChange, shown, openNote }: { manif
         <p className="field-hint">Visitors can tap one of these to start.</p>
         {prompts.map((p, i) => (
           <TextField
-            key={i} id={`prompt-${i}`} label={`Prompt ${i + 1}`} hideLabel value={p} max={LIMITS.prompt} shown={shown} onChange={(v) => setPrompt(i, v)} placeholder="When are office hours?"
+            key={i} id={`prompt-${i}`} label={`Prompt ${i + 1}`} hideLabel value={p} max={LIMITS.prompt} shown={shown} onChange={(v) => setPrompt(i, v)} placeholder="How much does the dev hold?"
             end={prompts.length > 1 && <button type="button" className="icon-btn bare" aria-label={`Remove prompt ${i + 1}`} onClick={() => { onChange({ starterPrompts: prompts.filter((_, at) => at !== i) }); requestAnimationFrame(() => document.getElementById(`prompt-${Math.max(0, i - 1)}`)?.focus()); }}><Icon name="close" size={16} /></button>}
           />
         ))}
