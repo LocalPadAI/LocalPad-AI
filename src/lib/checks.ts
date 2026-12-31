@@ -26,7 +26,7 @@ export type Checks = {
     readySeconds: number;
     cachedStartSeconds: number;
     offline: { question: string; answer: string; source: string; seconds: number };
-    /** A later run of the same question that went wrong. Remove it only when a new run replaces both. */
+    /** An earlier run that went wrong, and what changed since. */
     failed: { how: string; answer: string; since: string } | null;
     /** null while the run is in progress. */
     offlineSwitch: OfflineSwitch | null;
@@ -50,19 +50,22 @@ export const CHECKS: Checks = {
     cachedStartSeconds: 6,
     offline: {
       question: 'When are office hours?',
-      answer: 'The office hours are on Thursdays at 17:00 UTC, and you should bring a draft of fewer than 200 words.',
+      answer: 'Office hours are on Thursdays at 17:00 UTC.',
       source: 'Office hours',
-      seconds: 741,
+      seconds: 513,
     },
     failed: {
-      how: 'In a second run we added a random word to the question. The model then said',
+      how: 'An earlier run failed. We had added a random word to the question, and the model said',
       answer: 'The notes don’t say.',
-      since: 'It repeated that until it ran out of room. LocalPad now stops a repeating answer and shows the closest line of the notes instead. In a third run we turned the network off and reloaded the page. The model started again from the browser’s own storage and gave the right day and time, after first repeating the question.',
+      since: 'It repeated that until it ran out of room. We have changed the prompt since, and LocalPad now stops a repeating answer and shows the closest line of the notes. Odd wording can still make this small model refuse a question it could answer.',
     },
-    offlineSwitch: null,
+    offlineSwitch: {
+      ranOn: '31 December 2026', passed: true, keptApart: true, requestsWithQuestion: 0,
+      own: { question: 'Can two tokens share a ticker?', answer: 'Can two tokens share a ticker? Yes.', seconds: 546 },
+    },
   },
   standIn: [
-    { name: 'Unit and server tests', covers: 'Sign-in, signatures, reused and expired approvals, interrupted publications, note search', passed: 247, total: 247 },
+    { name: 'Unit and server tests', covers: 'Sign-in, signatures, reused and expired approvals, interrupted publications, note search', passed: 249, total: 249 },
     { name: 'Browser tests', covers: 'Consent before a download, stop and resume, sources, saved chats, keyboard use, screens from 320 to 1920 pixels, and a search of every request for the question', passed: 123, total: 123 },
     { name: 'Publishing tests', covers: 'The whole publishing path with a pretend wallet and a pretend Solana', passed: 8, total: 8 },
   ],

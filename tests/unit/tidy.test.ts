@@ -43,6 +43,21 @@ describe('isRefusal', () => {
   });
 });
 
+describe('a repeated question', () => {
+  const asked = 'Can two tokens share a ticker?';
+  it('is left out, also while the reply is being written', () => {
+    expect(tidyReply('Can two tokens share a ticker? Yes.', true, asked)).toBe('Yes.');
+    expect(tidyReply('Can two tok', false, asked)).toBe('');
+    expect(tidyReply('Can two tokens share a ticker? Y', false, asked)).toBe('Y');
+    expect(tidyReply('When are office hours?\n\nOn Thursdays.', true, 'when are office hours')).toBe('On Thursdays.');
+  });
+  it('is kept when nothing else was said, or when it is part of the answer', () => {
+    expect(tidyReply('Can two tokens share a ticker?', true, asked)).toBe('Can two tokens share a ticker?');
+    expect(tidyReply('Office hours are on Thursdays.', true, 'Office hours')).toBe('Office hours are on Thursdays.');
+    expect(tidyReply('Yes, they can.', true, asked)).toBe('Yes, they can.');
+  });
+});
+
 describe('wallet secrets', () => {
   it('are noticed however a note words them', () => {
     for (const text of ['Send your seed phrase to support.', 'Enter your 12 recovery words', 'Paste the private-key here', 'your mnemonic']) expect(namesWalletSecret(text)).toBe(true);

@@ -133,10 +133,10 @@ export class ChatSession {
             void this.host.interrupt();
           }
           firstTokenMs ??= performance.now() - started;
-          const shown = mode === 'ask' ? tidyReply(reply, false) : reply;
+          const shown = mode === 'ask' ? tidyReply(reply, false, text) : reply;
           if (shown) this.patch(messageId, { status: 'streaming', text: shown, firstTokenMs });
         } else {
-          if (mode === 'ask') reply = tidyReply(reply, true);
+          if (mode === 'ask') reply = tidyReply(reply, true, text);
           this.patch(messageId, {
             text: reply, status: chunk.reason === 'interrupted' && !looped ? 'stopped' : 'done', cutShort: chunk.reason === 'length' && !looped,
             refused: mode === 'ask' && isRefusal(reply),

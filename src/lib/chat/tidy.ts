@@ -6,12 +6,30 @@ const REFUSAL = /\s*the notes (?:don[’']t|do not) say\.?\s*$/i;
  * Small models echo the prompt's "Notes:" label, and sometimes add the refusal line after a real
  * answer. Both are removed. A reply that is only the refusal is kept as it is.
  */
-export function tidyReply(reply: string, finished: boolean): string {
+export function tidyReply(reply: string, finished: boolean, question = ''): string {
   if (!finished && LABEL_START.test(reply)) return '';
-  const text = reply.replace(LABEL, '');
+  const unlabelled = reply.replace(LABEL, '');
+  const rest = afterEcho(unlabelled, question);
+  if (!finished && rest === '') return ''; // so far it only repeats the question
+  const text = rest || unlabelled;
   if (!finished) return text;
   const answer = text.replace(REFUSAL, '').trimEnd();
   return answer || text.trim() || reply.trim();
+}
+
+/** What follows a question the model repeated word for word, or the whole reply when it did not. */
+function afterEcho(reply: string, question: string): string {
+  const letters = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+  const asked = letters(question);
+  const said = letters(reply);
+  if (!asked || !said) return reply;
+  if (asked.startsWith(said)) return '';
+  if (!said.startsWith(asked)) return reply;
+  let end = 0;
+  for (let seen = ''; seen.length < asked.length; end++) seen += letters(reply[end]!);
+  // Only a repeat that ends like a sentence. "Office hours are on Thursdays" answers "Office hours".
+  const tail = /^[^\p{L}\p{N}]*[?:.\n][^\p{L}\p{N}]*/u.exec(reply.slice(end));
+  return tail ? reply.slice(end + tail[0].length) : reply;
 }
 
 /** True when the whole reply is the refusal. The note that matched best may still hold the answer. */

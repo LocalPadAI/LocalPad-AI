@@ -1,13 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** There is no graphics card here, and the page refuses to draw live in software. This lets it. */
-const allowSoftwareGL = (page: Page) => page.addInitScript(() => {
+/** There is no graphics card here, and the page refuses to draw live in software. This lets it, with more time, because a slow machine needs it. */
+const allowSoftwareGL = (page: Page) => { test.slow(); return page.addInitScript(letSoftwareDraw); };
+const letSoftwareDraw = () => {
   localStorage.setItem('localpad-gl', 'always');
   const original = HTMLCanvasElement.prototype.getContext as (type: string, options?: Record<string, unknown>) => unknown;
   HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, options?: Record<string, unknown>) {
     return original.call(this, type, options && { ...options, failIfMajorPerformanceCaveat: false });
   } as typeof HTMLCanvasElement.prototype.getContext;
-});
+};
 
 test.use({ viewport: { width: 700, height: 660 } });
 

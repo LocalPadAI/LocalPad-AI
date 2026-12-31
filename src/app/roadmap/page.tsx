@@ -33,7 +33,7 @@ const STATES: readonly { id: string; title: string; items: readonly Item[] }[] =
     id: 'next', title: 'Next', items: [
       { title: 'Publishing agents', text: 'This is built and switched off. It passes its tests with a pretend wallet and a pretend Solana. It still needs a database, file storage and a full run on devnet, Solana’s test network, with a real wallet.' },
       { title: 'Two more models', text: `You can already choose ${half.family} in 16-bit and ${larger.family}, a ${formatBytes(larger.bytes.total).replace(' ', '\u00a0')} download, if your browser offers what they need. We haven’t run either from start to finish, so both are marked as untested.` },
-      { title: 'Tests on real phones and laptops', text: 'So far the real model has only run on a cloud machine without a graphics card. Its speed on your device is unknown. Safari, Firefox, Edge, Android and iPhone are untested. So is switching to a second agent while offline.' },
+      { title: 'Tests on real phones and laptops', text: 'So far the real model has only run on a cloud machine without a graphics card. Its speed on your device is unknown. Safari, Firefox, Edge, Android and iPhone are untested.' },
     ],
   },
   {
