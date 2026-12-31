@@ -42,7 +42,7 @@ export function DocumentImport({ room, fits, onAdd }: { room: number; fits: (add
   return (
     <>
       <input ref={input} type="file" id={id} className="visually-hidden file-input" accept={DOCUMENT.accept} disabled={!room || busy} aria-label="Add notes from a PDF, text or Markdown file" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void read(file); }} />
-      <label htmlFor={id} className="add" data-disabled={!room || busy || undefined}><Icon name="upload" size={15} />{busy ? 'Reading the file' : 'Add from a file'}</label>
+      <label htmlFor={id} className="add" data-disabled={!room || busy || undefined}><Icon name="upload" size={16} />{busy ? 'Reading the file' : 'Add from a file'}</label>
       {problem && <p className="field-error file-problem" role="alert">{problem}</p>}
       <Dialog.Root open={review !== null} onOpenChange={(open) => !open && setReview(null)}>
         <Dialog.Portal>

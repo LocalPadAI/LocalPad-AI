@@ -219,12 +219,12 @@ function Actions({ engine, profile, onNotes, onModels }: { engine: EngineState; 
   const other = (phase === 'unsupported' || phase === 'error') && MODELS.some((m) => m !== profile && !engine.models?.[m.profile].problem && engine.models);
   return (
     <div className="run-actions">
-      {phase === 'consent' && <button type="button" className="btn btn-primary" onClick={start}>{cached ? 'Start with cached model' : 'Download & run'}</button>}
+      {phase === 'consent' && <button type="button" className="btn btn-primary" onClick={start}>{cached ? 'Start on this device' : 'Download & run'}</button>}
       {loading && <button type="button" className="btn" onClick={() => engineHost().stop()}>Stop</button>}
-      {phase === 'stopped' && <button type="button" className="btn btn-primary" onClick={start}>{cached ? 'Start with cached model' : 'Resume download'}</button>}
+      {phase === 'stopped' && <button type="button" className="btn btn-primary" onClick={start}>{cached ? 'Start on this device' : 'Resume download'}</button>}
       {phase === 'error' && <button type="button" className="btn btn-primary" onClick={start}>Try again</button>}
       {other && <button type="button" className={phase === 'unsupported' ? 'btn btn-primary' : 'btn'} onClick={onModels}>Choose another model</button>}
-      <button type="button" className={phase === 'unsupported' && !other ? 'btn btn-primary' : 'btn btn-quiet'} onClick={onNotes}>Read project notes</button>
+      <button type="button" className={phase === 'unsupported' && !other ? 'btn btn-primary' : 'btn btn-quiet'} onClick={onNotes}>Read the notes</button>
     </div>
   );
 }

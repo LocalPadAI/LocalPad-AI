@@ -19,9 +19,9 @@ import { StepMenu, type Step } from './StepMenu';
 import { TestPanel } from './TestPanel';
 import { TokenFields, TokenPanel } from './TokenStep';
 
-type Props = { draft: Draft; update: (change: (d: Draft) => Draft) => void; step: Step; onStep: (step: Step) => void };
+type Props = { publishOpen: boolean; draft: Draft; update: (change: (d: Draft) => Draft) => void; step: Step; onStep: (step: Step) => void };
 
-export function Editor({ draft, update, step, onStep }: Props) {
+export function Editor({ publishOpen, draft, update, step, onStep }: Props) {
   const seed = draftSeed(draft.id);
   const problems = useMemo(() => validateDraft(draft), [draft]);
   const manifest = useMemo(() => cleanManifest(draft), [draft]);
@@ -88,9 +88,9 @@ export function Editor({ draft, update, step, onStep }: Props) {
       )}
       <div className="studio-edit" onBlur={(e) => leave((e.target as HTMLElement).id)}>
         <StepMenu step={step} problems={problems} onGo={go} />
-        <h1 ref={heading} tabIndex={-1}>{step === 1 ? <>Choose the <em>token.</em></> : <>{step === 2 ? 'Teach' : 'Review'} <em>{name || 'your agent'}.</em></>}</h1>
+        <h1 ref={heading} tabIndex={-1}>{step === 1 ? <>Name the <em>token.</em></> : <>{step === 2 ? 'Teach' : 'Review'} <em>{name || 'your agent'}.</em></>}</h1>
         <p className="studio-intro">
-          {step === 1 ? 'Start a new one, or attach an agent to a token you created.' : step === 2 ? 'Give your agent a job and a few sources it can rely on.' : 'This is everything that becomes public when you publish.'}
+          {step === 1 ? 'Your agent speaks for one token. This only fills in a draft, nothing is created.' : step === 2 ? 'Give your agent a job and a few sources it can rely on.' : publishOpen ? 'This is everything that becomes public when you publish.' : 'This is what would become public. Publishing isn’t open yet.'}
         </p>
         <div className="studio-fields">
           {step === 1 && <TokenFields draft={draft} update={update} shown={shown} />}
@@ -108,8 +108,8 @@ export function Editor({ draft, update, step, onStep }: Props) {
         <div className="studio-foot">
           {step === 1
             ? <span className="field-hint foot-hint">You can change this later.</span>
-            : <button type="button" className="btn btn-quiet" onClick={() => go(1)}><Icon name="arrow-left" size={16} />Token</button>}
-          <button type="button" className="btn btn-primary" onClick={() => (step === 1 ? toAgent() : go(3))}>{step === 1 ? 'Teach the agent' : 'Review draft'}<Icon name="arrow" size={17} /></button>
+            : <button type="button" className="btn btn-quiet" onClick={() => go(1)}><Icon name="arrow-left" size={16} />Back to token</button>}
+          <button type="button" className="btn btn-primary" onClick={() => (step === 1 ? toAgent() : go(3))}>{step === 1 ? 'Teach the agent' : 'Review draft'}<Icon name="arrow" size={16} /></button>
         </div>
       )}
     </div>

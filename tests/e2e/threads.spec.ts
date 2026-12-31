@@ -49,25 +49,13 @@ test('reduced motion gets the still threads, and following the setting needs no 
   await expect(page.locator('.threads')).toHaveAttribute('data-renderer', 'gl');
 });
 
-test('the closing knot can be held and let go, and its actions work', async ({ page }) => {
-  await allowSoftwareGL(page);
+test('the closing row opens the agents and the Studio', async ({ page }) => {
   await page.goto('/');
   const closing = page.locator('.closing');
-  await closing.scrollIntoViewIfNeeded();
-  await expect(closing.locator('.closing-threads')).toHaveAttribute('data-renderer', 'gl');
-  await expect(closing.getByRole('heading', { level: 2 })).toHaveText(/Your token could\s*answer back\./);
+  await expect(closing.getByRole('heading', { level: 2 })).toHaveText('Yours is next.');
+  await expect(closing.getByRole('link', { name: 'Lyra' })).toHaveAttribute('href', '/examples/lyra');
+  await expect(closing.getByRole('link', { name: 'Yours' })).toHaveAttribute('href', '/create');
   await expect(closing.getByRole('link', { name: 'Browse agents' })).toHaveAttribute('href', '/discover');
-
-  const grip = closing.locator('.knot-grip');
-  await grip.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  const box = (await grip.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await expect(grip).toHaveAttribute('data-held', 'true');
-  await page.mouse.move(box.x + 120, box.y - 60, { steps: 4 });
-  await page.mouse.up();
-  await expect(grip).not.toHaveAttribute('data-held', /.*/);
-
   await closing.getByRole('link', { name: 'Create an agent' }).click();
   await expect(page).toHaveURL(/\/create$/);
 });

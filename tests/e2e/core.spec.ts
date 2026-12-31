@@ -7,7 +7,7 @@ const sim = (page: Page, value: Sim) => page.addInitScript((v) => { (globalThis 
 
 async function startLyra(page: Page) {
   await page.goto('/examples/lyra');
-  await page.getByRole('button', { name: 'Start with cached model' }).click();
+  await page.getByRole('button', { name: 'Start on this device' }).click();
   await expect(page.getByLabel('Ask Lyra a question')).toBeVisible();
 }
 
@@ -113,7 +113,7 @@ test.describe('run', () => {
     await page.getByRole('button', { name: 'How much does the dev hold?' }).click();
     await expect(page.getByRole('heading', { name: 'The model stopped running' }).or(page.locator('.answer[data-status=error]'))).toBeVisible();
     await page.evaluate(() => { (globalThis as unknown as { __localpadSim: unknown }).__localpadSim = {}; });
-    await page.getByRole('button', { name: /Try again|Start with cached model/ }).first().click();
+    await page.getByRole('button', { name: /Try again|Start on this device/ }).first().click();
     await expect(page.getByLabel('Ask Lyra a question')).toBeVisible();
   });
 
@@ -121,7 +121,7 @@ test.describe('run', () => {
     await sim(page, { unsupported: true });
     await page.goto('/examples/lyra');
     await expect(page.getByRole('heading', { name: 'This browser can’t run Lyra' })).toBeVisible();
-    await page.getByRole('button', { name: 'Read project notes' }).click();
+    await page.getByRole('button', { name: 'Read the notes' }).click();
     await expect(page.getByText('The dev holds 5% of the supply, locked for 12 months.')).toBeVisible();
   });
 });
@@ -198,7 +198,7 @@ test.describe('conversation', () => {
     await page.getByRole('button', { name: 'Save chat' }).click();
     await expect(page.getByText('This conversation is saved in this browser.')).toBeVisible();
     await page.reload();
-    await page.getByRole('button', { name: 'Start with cached model' }).click();
+    await page.getByRole('button', { name: 'Start on this device' }).click();
     await expect(page.locator('.said')).toHaveText('How much does the dev hold?');
     await page.getByRole('button', { name: 'Erase chat' }).click();
     await expect(page.locator('.said')).toHaveCount(0);

@@ -11,6 +11,7 @@ import { inspect, seconds, type Inspection, type Reading } from '@/lib/engine/in
 import { useMintRead } from '@/lib/mint-read';
 import { INSPECT_EVENT, usePageAction } from '@/lib/page-actions';
 import { useOffline, type OfflineState } from '@/lib/offline';
+import { Fine } from './Fine';
 import { Icon } from './Icon';
 import { useEngine } from './Runtime';
 
@@ -45,19 +46,19 @@ export function ContextThread({ context }: { context: Inspection['context'] }) {
     const w = Math.max(4, (tokens / context.window) * W);
     return (
       <g className={className}>
-        {Array.from({ length: 14 }, (_, i) => {
-          const y = (i / 13) * 2 - 1;
-          return <path key={i} vectorEffect="non-scaling-stroke" d={`M${a.toFixed(1)} ${H / 2}C${(a + w * 0.3).toFixed(1)} ${(H / 2 + y * H * 0.62).toFixed(1)} ${(a + w * 0.7).toFixed(1)} ${(H / 2 + y * H * 0.62).toFixed(1)} ${(a + w).toFixed(1)} ${H / 2}`} />;
+        {Array.from({ length: 9 }, (_, i) => {
+          const y = (i / 8) * 2 - 1;
+          return <path key={i} vectorEffect="non-scaling-stroke" d={`M${a.toFixed(2)} ${H / 2}C${(a + w * 0.3).toFixed(2)} ${(H / 2 + y * H * 0.62).toFixed(2)} ${(a + w * 0.7).toFixed(2)} ${(H / 2 + y * H * 0.62).toFixed(2)} ${(a + w).toFixed(2)} ${H / 2}`} />;
         })}
       </g>
     );
   };
   return (
-    <svg className="context-thread" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+    <Fine className="context-thread" viewBox={`0 0 ${W} ${H}`}>
       <path className="context-free" d={`M0 ${H / 2}H${W}`} vectorEffect="non-scaling-stroke" />
       {context && lens(Math.max(0, context.used - context.prompt - context.reply), context.prompt, 'context-prompt')}
       {context && lens(context.used - context.reply, context.reply, 'context-reply')}
-    </svg>
+    </Fine>
   );
 }
 
@@ -138,7 +139,7 @@ export function Inspector({ agent, sessionId, last, children }: { agent: Agent; 
     <div className="inspector" data-open={open || undefined} ref={root}>
       <div className="inspector-row">
         <button type="button" className="inspector-toggle" ref={toggle} aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
-          {now.context ? <ContextThread context={now.context} /> : <Icon name="device" size={16} />}<span className="numeric">{live}</span><Icon name="right" size={14} className="inspector-arrow" />
+          {now.context ? <ContextThread context={now.context} /> : <Icon name="device" size={16} />}<span className="numeric">{live}</span><Icon name="right" size={16} className="inspector-arrow" />
         </button>
         {children}
       </div>

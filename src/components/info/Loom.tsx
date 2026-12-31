@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { fineRatio, plainRatio } from '@/lib/fine';
 import { PITCH, drawCloth, drawLoose, type LoomPlan, type Push } from './loom';
 
 const FRAME = 1000 / 40;
@@ -49,25 +50,27 @@ export function Loom({ children }: { children: ReactNode }) {
       const next = el.querySelector("[data-state='next']");
       const later = el.querySelector("[data-state='later']");
       if (!next || !later || !box.height) return;
-      const width = parseFloat(style.getPropertyValue('--cloth')) / 100 * box.width || 0;
+      const width = Math.round(parseFloat(style.getPropertyValue('--cloth')) / 100 * box.width || 0);
       const reach = parseFloat(style.getPropertyValue('--reach')) || 0;
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
       const now: LoomPlan = { width, reach, bands: all('done'), woven: Math.floor(top(next) / PITCH) * PITCH, loose: all('next'), thin: top(later), end: Math.round(box.height) };
+      // The cloth is drawn once, so it can be finer than the threads that move.
+      const ratio = plainRatio();
+      const fine = fineRatio(width + reach, now.woven);
       const margin = Math.min(56, Math.floor(box.left));
-      const key = JSON.stringify([now, ratio, margin]);
+      const key = JSON.stringify([now, ratio, fine, margin]);
       if (key === measured) return;
       measured = key;
       plan = now;
       scale = ratio;
       bleed = margin;
-      for (const [canvas, from, height] of [[cloth, 0, now.woven], [loose, now.woven, now.end - now.woven]] as const) {
-        canvas.width = Math.round((bleed + width + reach) * scale);
-        canvas.height = Math.round(height * scale);
+      for (const [canvas, from, height, dense] of [[cloth, 0, now.woven, fine], [loose, now.woven, now.end - now.woven, ratio]] as const) {
+        canvas.width = Math.round((bleed + width + reach) * dense);
+        canvas.height = Math.round(height * dense);
         canvas.style.cssText = `left:${-bleed}px;top:${from}px;width:${bleed + width + reach}px;height:${height}px`;
       }
       const g = cloth.getContext('2d');
       if (!g) return;
-      g.setTransform(scale, 0, 0, scale, scale * bleed, 0);
+      g.setTransform(fine, 0, 0, fine, fine * bleed, 0);
       drawCloth(g, now);
       paint();
       el.dataset.ready = 'true';

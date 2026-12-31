@@ -39,7 +39,7 @@ function arc(from: Point, to: Point, bow: number): Point[] {
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
-const STRANDS = 7;
+const STRANDS = 5;
 
 /** A small bundle of threads that runs along the points and is drawn in at the far end, `short` of the last one. */
 function threadAlong(points: Point[], duration: number, spread: number, short = 0) {
@@ -59,9 +59,9 @@ function threadAlong(points: Point[], duration: number, spread: number, short = 
     for (let i = 1; i < line.length; i++) reach.push(reach[i - 1]! + Math.hypot(line[i]!.x - line[i - 1]!.x, line[i]!.y - line[i - 1]!.y));
     const total = reach.at(-1)! + 1;
     const path = document.createElementNS(SVG, 'path');
-    path.setAttribute('d', `M${line.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}`);
+    path.setAttribute('d', `M${line.map((p) => `${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join('L')}`);
     svg.append(path);
-    const lag = [9, 6, 11, 7, 12, 8, 10][s]!; // uneven ends, like cut thread
+    const lag = [9, 6, 11, 7, 10][s]!; // uneven ends, like cut thread
     const frames = [];
     for (let i = 0; i <= STEPS + 12; i++) {
       const end = Math.max(0, total - 1 - short);
@@ -75,7 +75,7 @@ function threadAlong(points: Point[], duration: number, spread: number, short = 
   document.body.append(svg);
 }
 
-export function sendThread(from: Point, to: Point, { duration = 620, bow = 0.16, spread = 5 } = {}) {
+export function sendThread(from: Point, to: Point, { duration = 620, bow = 0.16, spread = 7 } = {}) {
   if (!still()) threadAlong(arc(from, to, bow), duration, spread);
 }
 
@@ -94,7 +94,7 @@ export function flyMark(mark: Element, from: Spot, to: Spot, onLand: () => void,
   copy.append(mark.cloneNode(true));
   const points = arc(start, to, to.y < start.y ? 0.16 : -0.16);
   const turn = mark instanceof HTMLImageElement ? 0 : to.x < start.x ? -360 : 360;
-  if (!document.documentElement.hasAttribute('data-busy')) threadAlong(points, duration, 4, to.size / 2 + 1);
+  if (!document.documentElement.hasAttribute('data-busy')) threadAlong(points, duration, 6, to.size / 2 + 1);
   document.body.append(copy);
   const move = copy.animate(
     points.map((p, i) => {

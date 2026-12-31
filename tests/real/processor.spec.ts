@@ -44,7 +44,7 @@ test('runs on the processor, answers from the notes with the network blocked, an
 
   await page.goto(`${BASE}/examples/lyra`);
   log.isolated = await page.evaluate(() => crossOriginIsolated); // without it the model gets one thread
-  const start = page.getByRole('button', { name: /Download & run|Start with cached model|Resume download/ });
+  const start = page.getByRole('button', { name: /Download & run|Start on this device|Resume download/ });
   await start.waitFor({ timeout: 60_000 });
   log.browser = `Chromium ${context.browser()?.version() ?? (await page.evaluate(() => navigator.userAgent)).match(/Chrome\/([\d.]+)/)?.[1]}, headless`;
   log.adapter = await page.evaluate(async () => Boolean(await (navigator as unknown as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu?.requestAdapter()));
@@ -84,9 +84,9 @@ test('runs on the processor, answers from the notes with the network blocked, an
   await page.close();
   page = await context.newPage();
   await page.goto(`${BASE}/examples/lyra`);
-  await page.getByRole('button', { name: 'Start with cached model' }).waitFor({ timeout: 60_000 });
+  await page.getByRole('button', { name: 'Start on this device' }).waitFor({ timeout: 60_000 });
   loading = Date.now();
-  await page.getByRole('button', { name: 'Start with cached model' }).click();
+  await page.getByRole('button', { name: 'Start on this device' }).click();
   await page.getByLabel('Ask Lyra a question').waitFor({ timeout: 10 * 60_000 });
   log.cachedLoadMs = Date.now() - loading;
   log.modelRequests = { firstLoad: afterLoad, cachedReload: downloads().length - afterLoad };

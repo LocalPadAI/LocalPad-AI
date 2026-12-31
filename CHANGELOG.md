@@ -5,6 +5,11 @@
 Preview. Publishing agents and launching tokens are switched off.
 
 - The whole site is black on white, with the new black mark.
+- One design system: twelve steps of space, five corners, eight text sizes, two icon sizes. It is written down in `DESIGN.md`.
+- The home page ends with the four example agents and an open place for yours. The logo is smaller, with bolder letters.
+- Headings use one font, lighter and smaller. The italic is kept for lines quoted from a note.
+- Thin lines are redrawn and stay sharp on ordinary screens.
+- Studio: Undo is in view after you delete a note or an answer, and the first step says that nothing is created.
 - Four example agents that answer from their notes with Qwen3 0.6B in the browser, through WebLLM and WebGPU.
 - Agents also run on the processor, through wllama, where the browser offers no graphics chip.
 - On the processor the model uses several threads, and reads the rules and the matching notes while a question is typed.

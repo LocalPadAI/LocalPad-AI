@@ -67,7 +67,7 @@ export function AgentView({ agent }: { agent: Agent }) {
             <button type="button" className="icon-btn" aria-label={`Share ${manifest.name}`} aria-haspopup="dialog" onClick={() => setSharing(true)}><Icon name="share" /></button>
             <ShareSheet agent={agent} open={sharing} onOpenChange={setSharing} />
             <Dialog.Root>
-              <Dialog.Trigger className="btn btn-small details-toggle"><Icon name="sliders" />Details</Dialog.Trigger>
+              <Dialog.Trigger className="btn btn-small details-toggle"><Icon name="note" />Details</Dialog.Trigger>
               <Dialog.Portal>
                 <Dialog.Overlay className="overlay fade" />
                 <Dialog.Content className="drawer slide" aria-describedby={undefined}>
@@ -100,11 +100,11 @@ function Details({ agent }: { agent: Agent }) {
       <p className="details-job">{agent.source === 'example' ? agent.job : manifest.role}.</p>
       <dl className="facts">
         {manifest.mint
-          ? <div className="stacked"><dt>Mint</dt><dd><button type="button" className="copy-line mono" onClick={() => copy(manifest.mint!, 'Mint')}>{manifest.mint}<Icon name="copy" size={15} /></button></dd></div>
+          ? <div className="stacked"><dt>Mint</dt><dd><button type="button" className="copy-line mono" onClick={() => copy(manifest.mint!, 'Mint')}>{manifest.mint}<Icon name="copy" size={16} /></button></dd></div>
           : <div><dt>Mint</dt><dd>None, this is an example</dd></div>}
-        {manifest.creator && <div><dt>Creator</dt><dd><button type="button" className="copy-line mono" title={manifest.creator} onClick={() => copy(manifest.creator!, 'Creator address')}>{shortAddress(manifest.creator, 6)}<Icon name="copy" size={15} /></button></dd></div>}
+        {manifest.creator && <div><dt>Creator</dt><dd><button type="button" className="copy-line mono" title={manifest.creator} onClick={() => copy(manifest.creator!, 'Creator address')}>{shortAddress(manifest.creator, 6)}<Icon name="copy" size={16} /></button></dd></div>}
         {manifest.mint && <div><dt>Network</dt><dd>{manifest.network === 'devnet' ? 'Solana devnet' : 'Solana'}</dd></div>}
-        <div><dt>Revision</dt><dd className="numeric">{manifest.revision}{agent.publishedAt ? `, ${new Date(agent.publishedAt).toLocaleDateString()}` : ''}</dd></div>
+        <div><dt>Version</dt><dd className="numeric">{manifest.revision}{agent.publishedAt ? `, ${new Date(agent.publishedAt).toLocaleDateString()}` : ''}</dd></div>
         <div><dt>Model</dt><dd>{profile.family}, {formatBytes(profile.bytes.total)}</dd></div>
       </dl>
       {manifest.mint && <p className="field-hint">The creator signed this configuration. That shows who wrote it, not that LocalPad endorses it.</p>}
@@ -112,12 +112,12 @@ function Details({ agent }: { agent: Agent }) {
       <ul className="can-list">{manifest.capabilities.map((c) => <li key={c}><Icon name="check" size={16} />{CAN[c]}</li>)}</ul>
       <p className="field-hint">It cannot browse, post, hold keys or ask your wallet for anything.</p>
       {manifest.mint && manifest.capabilities.includes('read_mint') && <MintReader network={manifest.network} mint={manifest.mint} />}
-      <h3>Sources</h3>
-      <ul className="source-list">{passages(manifest).map((n) => <li key={n.id}><button type="button" onClick={() => setSource({ noteId: n.id })}>{n.title}<Icon name="arrow-out" size={15} /></button></li>)}</ul>
+      <h3>Public notes</h3>
+      <ul className="source-list">{passages(manifest).map((n) => <li key={n.id}><button type="button" onClick={() => setSource({ noteId: n.id })}>{n.title}<Icon name="right" size={16} /></button></li>)}</ul>
       <h3>On this device</h3>
       <LocalData agent={agent} />
       <p className="details-links">
-        {agent.manifestHref && <a className="text-link" href={agent.manifestHref} target="_blank" rel="noreferrer">Public manifest</a>}
+        {agent.manifestHref && <a className="text-link" href={agent.manifestHref} target="_blank" rel="noreferrer">Public file (JSON)<Icon name="arrow-out" size={16} /></a>}
         {agent.source === 'published' && <ReportAgent agent={agent} />}
       </p>
       <SourceSheet manifest={manifest} target={source} onClose={() => setSource(null)} />

@@ -29,7 +29,7 @@ export function AgentStep({ manifest, name, onChange, shown, openNote, openAnswe
       <div className="field" role="group" aria-labelledby="prompts-label">
         <div className="field-top">
           <span className="field-label" id="prompts-label">Welcome prompts</span>
-          <button type="button" className="add" disabled={prompts.length >= LIMITS.prompts} onClick={() => onChange({ starterPrompts: [...prompts, ''] })}><Icon name="plus" size={15} />Add prompt</button>
+          <button type="button" className="add" disabled={prompts.length >= LIMITS.prompts} onClick={() => onChange({ starterPrompts: [...prompts, ''] })}><Icon name="plus" size={16} />Add prompt</button>
         </div>
         <p className="field-hint">Visitors can tap one of these to start.</p>
         {prompts.map((p, i) => (

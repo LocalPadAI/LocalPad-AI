@@ -31,7 +31,7 @@ export function MarkAddress({ text, twin, twinShown, onText, onFocus, onTwin }: 
     <form className="mark-address" onSubmit={submit}>
       <label htmlFor="mark-mint">Draw the mark for any mint</label>
       <div className="mark-field">
-        <span className="mark-coin" aria-hidden="true">{text && <Rosette seed={text} size={34} />}</span>
+        <span className="mark-coin" aria-hidden="true">{text && <Rosette seed={text} size={28} />}</span>
         <input
           id="mark-mint" className="input mono" type="text" value={text} placeholder="Paste a mint address" aria-describedby="mark-status"
           autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="search"

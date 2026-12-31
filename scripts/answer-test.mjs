@@ -50,7 +50,7 @@ async function ask(q) {
   const page = await context.newPage();
   try {
     await page.goto(`${BASE}/examples/${q.agent}`);
-    const start = page.getByRole('button', { name: /Download & run|Start with cached model/ });
+    const start = page.getByRole('button', { name: /Download & run|Start on this device/ });
     await start.waitFor({ timeout: 60_000 });
     const simulated = await page.evaluate(() => document.documentElement.dataset.engine === 'simulated');
     if (simulated && !process.env.OUT) throw Object.assign(new Error('This server runs the simulated engine. Set OUT to rehearse.'), { fatal: true });

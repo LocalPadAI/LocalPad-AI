@@ -32,7 +32,7 @@ async function visit(width, height, { cached = false, live = false, reduced = fa
 }
 const conversation = async ({ page, shot, go }) => {
   await go('/examples/lyra');
-  await page.getByRole('button', { name: 'Start with cached model' }).click();
+  await page.getByRole('button', { name: 'Start on this device' }).click();
   await page.getByRole('button', { name: 'How much does the dev hold?' }).last().click();
   await page.getByRole('button', { name: 'Again' }).waitFor();
   await shot('conversation');

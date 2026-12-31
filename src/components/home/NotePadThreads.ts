@@ -1,3 +1,4 @@
+import { fineRatio, Pace, plainRatio } from '@/lib/fine';
 import { seededRandom } from '@/lib/rosette';
 
 /**
@@ -37,6 +38,7 @@ export class NoteThreads {
   private running = false;
   /** A running average of the frame time, and when the strands were last drawn at rest. */
   private pace = 16;
+  private frames = new Pace();
   private rested = 0;
   private last = 0;
   private clock = 0;
@@ -115,7 +117,7 @@ export class NoteThreads {
       lane: page.right - box.left - 9, inlet: talk.left - box.left + 9,
     };
     this.lay = lay;
-    if (!this.strands.length) this.weave(stacked ? 110 : 190, stacked ? 320 : 760);
+    if (!this.strands.length) this.weave(stacked ? 90 : 150, stacked ? 200 : 420);
     const rects = (end: string): Box[] => [...this.root.querySelectorAll(`[data-end="${end}"]`)].flatMap((m) => [...m.getClientRects()])
       .filter((r) => r.width > 2).map((r) => ({ left: r.left - box.left, right: r.right - box.left, bottom: r.bottom - box.top }));
     const from = rects('note');
@@ -157,11 +159,11 @@ export class NoteThreads {
     this.strands = Array.from({ length: count }, (_, i) => {
       const a = r();
       return {
-        u: ((i * 0.618034) % 1) * 0.985 + 0.01, v: r() * 2 - 1, alpha: 0.08 + a * a * 0.62, width: 0.5 + r() * 0.55, phase: r() * 6.28, pull: 0.75 + r() * 0.6, loose: r(), fall: r(), lit: i % 2 === 0, late: r(),
+        u: ((i * 0.618034) % 1) * 0.985 + 0.01, v: r() * 2 - 1, alpha: 0.1 + a * a * 0.6, width: 0.85 + r() * 0.4, phase: r() * 6.28, pull: 0.75 + r() * 0.6, loose: r(), fall: r(), lit: i % 2 === 0, late: r(),
         at: new Float64Array(5), to: new Float64Array(5), speed: new Float64Array(5),
       };
     });
-    this.loose = Array.from({ length: loose }, () => { const a = r(); return { along: r(), v: r() * 2 - 1, alpha: 0.04 + a * a * 0.46, width: 0.4 + r() * 0.45, reach: r() }; });
+    this.loose = Array.from({ length: loose }, () => { const a = r(); return { along: r(), v: r() * 2 - 1, alpha: 0.05 + a * a * 0.4, width: 0.8 + r() * 0.35, reach: r() }; });
   }
 
   private settle() {
@@ -231,6 +233,7 @@ export class NoteThreads {
     this.tremor *= Math.exp(-dt * 2.6);
     this.pulses = this.pulses.filter((p) => this.clock - p < LIGHT_MS * 1.3);
     this.pace += (dt * 1000 - this.pace) * 0.05;
+    this.frames.late(dt * 1000);
     const resting = !this.pulses.length && this.tremor < 0.02 && speed < 3 && Math.abs(this.slackTo - this.slack) < 0.01;
     // At rest only a slow sway is left: half the frames are enough, and a slow device can hold still.
     if (!resting || now - this.rested > 30) {
@@ -242,7 +245,7 @@ export class NoteThreads {
   };
 
   private context(canvas: HTMLCanvasElement, lay: Layout) {
-    const scale = Math.min(devicePixelRatio || 1, 2);
+    const scale = this.frames.slow ? plainRatio() : fineRatio(lay.w, lay.h);
     const w = Math.round(lay.w * scale);
     const h = Math.round(lay.h * scale);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; this.drawnBack = ''; }

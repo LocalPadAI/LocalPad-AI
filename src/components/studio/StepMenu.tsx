@@ -13,7 +13,7 @@ export function StepMenu({ step, problems, onGo }: { step: Step; problems: Probl
     <nav aria-label="Steps" className="step-nav">
       <DropdownMenu.Root modal={false}>
         <DropdownMenu.Trigger className="step-marker" aria-label={`Step ${step} of 3, ${STEPS[step]}. Go to another step`}>
-          <span className="numeric">0{step}</span><span>/</span><span className="numeric">03</span><span className="dot">•</span><span>{STEPS[step]}</span><Icon name="down" size={13} />
+          <span className="numeric">Step {step} of 3: {STEPS[step]}</span><Icon name="down" size={16} />
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content className="menu rise step-list" align="start" sideOffset={4} collisionPadding={12}>

@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { Fine } from '@/components/Fine';
 import { TechMark } from '@/components/TechMark';
+import { fineRatio } from '@/lib/fine';
 import type { Tech } from '@/lib/stack';
 import { LAST, LAYERS, NOTE, OUTSIDE, SEES, STATIONS, STOPS, TOKENS } from './stops';
 import { RouteThreads, type RouteLayout } from './RouteThreads';
@@ -34,13 +36,13 @@ function State({ stop, prompt, recorded }: { stop: number; prompt: Prompt; recor
       <p className="hood-words">{TOKENS.map((t) => <span key={t.id}><b>{t.word}</b><i>{t.id}</i></span>)}</p>
       <p className="hood-note"><span>{NOTE.text}</span></p>
       <p className="hood-prompt"><span>{prompt.rules}<b>{prompt.asked}</b></span></p>
-      <svg className="hood-layers" viewBox={`0 0 ${LAYERS * 20} 60`} preserveAspectRatio="none">
+      <Fine className="hood-layers" viewBox={`0 0 ${LAYERS * 20} 60`}>
         {Array.from({ length: LAYERS }, (_, n) => (
           <g key={n} style={{ '--n': n } as React.CSSProperties}>
             {[-1, -0.6, -0.2, 0.2, 0.6, 1].map((y) => <path key={y} vectorEffect="non-scaling-stroke" d={`M${n * 20} 30Q${n * 20 + 10} ${30 + y * 58} ${n * 20 + 20} 30`} />)}
           </g>
         ))}
-      </svg>
+      </Fine>
       <p className="hood-answer">{stop >= LAST ? recorded : <>{start} <i /></>}</p>
     </div>
   );
@@ -84,7 +86,7 @@ export function RouteFigure({ prompt, recorded }: { prompt: Prompt; recorded: st
         return [{ x: b.x + b.w / 2, from: b.y - 14, to: device.y + device.h }];
       });
       const [start, end] = [...box.querySelectorAll('.hood-end i')].map(middle) as [readonly [number, number], readonly [number, number]];
-      draw.resize({ width: base.width, height: base.height, vertical, start, end, eyes: [...box.querySelectorAll('.hood-eye')].map(rect), feeds }, Math.min(devicePixelRatio || 1, 2));
+      draw.resize({ width: base.width, height: base.height, vertical, start, end, eyes: [...box.querySelectorAll('.hood-eye')].map(rect), feeds }, fineRatio(base.width, base.height));
       box.dataset.drawn = 'true';
     };
     const size = new ResizeObserver(measure);

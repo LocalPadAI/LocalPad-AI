@@ -1,3 +1,4 @@
+import { Pace, plainRatio } from '@/lib/fine';
 import { seededRandom } from '@/lib/rosette';
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -15,20 +16,20 @@ export type RouteLayout = {
 type Strand = { reach: number; power: number; lean: number; phase: number; level: number };
 
 /** One question goes in, and more and more is computed from it. */
-const STRANDS = [18, 28, 40, 60, 92, 128] as const;
-const SEGMENTS = 34;
-const LEVELS = [0.15, 0.28, 0.5] as const;
+const STRANDS = [8, 10, 12, 16, 20, 26] as const;
+const SEGMENTS = 48;
+const LEVELS = [0.4, 0.58, 0.8] as const;
 /** The share of an opening that stays clear for the mark. */
 const CLEAR = 0.66;
 /** The bead follows this line through the threads. */
 const BEAD = 0.84;
-const FEED = 34;
+const FEED = 20;
 
 const make = (seed: number, n: number): Strand[] => {
   const random = seededRandom(seed);
   return Array.from({ length: n }, (_, i) => ({
-    reach: CLEAR + (1 - CLEAR) * ((Math.floor(i / 2) + random() * 0.8) / Math.ceil(n / 2)),
-    power: 1.1 + random() * 0.55, lean: (random() - 0.5) * 0.16, phase: random() * Math.PI * 2, level: Math.floor(random() ** 1.3 * 3),
+    reach: CLEAR + (1 - CLEAR) * ((Math.floor(i / 2) + 0.3 + random() * 0.4) / Math.ceil(n / 2)),
+    power: 1.25 + random() * 0.2, lean: (random() - 0.5) * 0.05, phase: random() * Math.PI * 2, level: Math.floor(random() ** 1.3 * 3),
   }));
 };
 const LENSES = STRANDS.map((n, i) => make(701 + i, n));
@@ -40,6 +41,7 @@ export class RouteThreads {
   private readonly g: CanvasRenderingContext2D;
   private layout: RouteLayout | null = null;
   private ratio = 1;
+  private pace = new Pace();
   private frame = 0;
   private last = 0;
   private time = 0;
@@ -58,13 +60,16 @@ export class RouteThreads {
   resize(layout: RouteLayout, ratio: number) {
     const share = this.layout ? (this.at - this.first()) / (this.final() - this.first() || 1) : 0;
     this.layout = layout;
-    this.ratio = ratio;
-    this.canvas.width = Math.round(layout.width * ratio);
-    this.canvas.height = Math.round(layout.height * ratio);
+    this.sharpen(this.pace.slow ? plainRatio() : ratio);
     this.at = this.aim === null ? this.first() + share * (this.final() - this.first()) : this.place(this.aim);
     this.goal = this.at;
     this.speed = 0;
     this.draw();
+  }
+  private sharpen(ratio: number) {
+    this.ratio = ratio;
+    this.canvas.width = Math.round(this.layout!.width * ratio);
+    this.canvas.height = Math.round(this.layout!.height * ratio);
   }
   /** Travels to one of the stops, or appears there when nothing may move. */
   to(stop: number) {
@@ -108,6 +113,7 @@ export class RouteThreads {
   private tick = (now: number) => {
     this.frame = 0;
     if (!this.moving) return;
+    if (this.pace.late(now - this.last)) this.sharpen(plainRatio());
     const dt = Math.min(0.034, (now - this.last) / 1000);
     this.last = now;
     this.time += dt;
@@ -180,8 +186,8 @@ export class RouteThreads {
               to(a, middle + side * off(a, t, half * 0.97, s), k === 0);
             }
           });
-          g.strokeStyle = passed ? trail(alpha + 0.2) : `rgba(219, 219, 219, ${alpha})`;
-          g.lineWidth = passed ? 1.15 : 0.9;
+          g.strokeStyle = passed ? trail(Math.min(1, alpha + 0.2)) : `rgba(219, 219, 219, ${alpha})`;
+          g.lineWidth = passed ? 1.25 : 1;
           g.stroke();
         });
       });
@@ -231,9 +237,9 @@ export class RouteThreads {
     const { g } = this;
     const tall = from - to;
     const shade = g.createLinearGradient(0, from, 0, to);
-    shade.addColorStop(0, 'rgba(10, 10, 10, 0.1)');
-    shade.addColorStop(0.42, 'rgba(10, 10, 10, 0.75)');
-    shade.addColorStop(1, 'rgba(76, 76, 76, 0.42)');
+    shade.addColorStop(0, 'rgba(10, 10, 10, 0)');
+    shade.addColorStop(0.36, 'rgba(10, 10, 10, 0.7)');
+    shade.addColorStop(1, 'rgba(76, 76, 76, 0.5)');
     const reach = Math.min(92, this.layout!.width * 0.066);
     // It stays clear of the device's rounded corner.
     const middle = Math.max(x, 26 + reach * 1.03);
@@ -250,7 +256,7 @@ export class RouteThreads {
     g.beginPath();
     strands.forEach(line);
     g.strokeStyle = shade;
-    g.lineWidth = 0.8;
+    g.lineWidth = 1;
     g.stroke();
     // Light runs up some of the threads, the way the files go.
     if (!this.moving) return;
@@ -259,7 +265,7 @@ export class RouteThreads {
     g.strokeStyle = 'rgba(3, 3, 3, 0.6)';
     g.lineWidth = 1.2;
     strands.forEach((s, n) => {
-      if (n % 3) return;
+      if (n % 2) return;
       g.lineDashOffset = -this.time * (44 + s.reach * 26) - s.phase * 40;
       g.beginPath();
       line(s, n);

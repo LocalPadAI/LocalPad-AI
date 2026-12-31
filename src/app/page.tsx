@@ -21,7 +21,7 @@ export default function Home() {
         <main id="main" className="hero-main"><HomeHero /></main>
         <div className="hero-foot">
           <p className="mono">LocalPad <span aria-hidden="true">/</span> Solana</p>
-          <Link href="/device">Browser compatibility<Icon name="arrow-out" size={14} /></Link>
+          <Link href="/device">Browser compatibility<Icon name="arrow" size={16} /></Link>
         </div>
       </div>
       <section className="hero-more" aria-label="What it does">

@@ -17,7 +17,7 @@ export type LoomPlan = {
 export type Push = { x: number; y: number; force: number };
 
 /** One row of the weave. The cloth always ends on a full row. */
-export const PITCH = 5.5;
+export const PITCH = 6;
 const WARP = [10, 10, 10] as const;
 const WEFT = [87, 87, 87] as const;
 const LOOSE = '#363636';
@@ -35,13 +35,14 @@ const WEAVES: readonly ((i: number, j: number) => boolean)[] = [
 const rgba = ([r, g, b]: readonly [number, number, number], a: number) => `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
 const smooth = (t: number) => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u); };
 const warps = (width: number) => Math.max(5, Math.floor(width / PITCH));
+/** The cloth hangs from its right edge on whole pixels, so every thread is as sharp as the next. */
+const column = (width: number, i: number) => Math.round(width) - (warps(width) - i - 0.5) * PITCH;
 
 /** The finished part. It never moves. */
 export function drawCloth(g: CanvasRenderingContext2D, plan: LoomPlan): void {
   const { width, reach, bands, woven } = plan;
   const count = warps(width);
   const rows = Math.round(woven / PITCH);
-  const step = width / count;
   const random = seededRandom(hashSeed('cloth'));
   const tone = Array.from({ length: Math.max(count, rows) }, () => 0.55 + 0.45 * random());
   const weaveAt = (j: number) => {
@@ -57,23 +58,23 @@ export function drawCloth(g: CanvasRenderingContext2D, plan: LoomPlan): void {
     const over = weaveAt(j);
     const y = (j + 0.5) * PITCH;
     for (let i = 0; i < count; i++) {
-      const x = (i + 0.5) * step;
+      const x = column(width, i);
       const weft = over(i, j);
       const shine = light(x, y) * tone[weft ? j : i]!;
       g.strokeStyle = rgba(weft ? WEFT : WARP, shine);
-      g.lineWidth = 1.15;
+      g.lineWidth = 1.2;
       g.beginPath();
-      if (weft) { g.moveTo(x - step * 0.58, y); g.lineTo(x + step * 0.58, y); }
+      if (weft) { g.moveTo(x - PITCH * 0.58, y); g.lineTo(x + PITCH * 0.58, y); }
       else { g.moveTo(x, y - PITCH * 0.58); g.lineTo(x, y + PITCH * 0.58); }
       g.stroke();
     }
   }
   // At the start of each finished thing a few weft threads leave the cloth and become the rule above its text.
   g.strokeStyle = LOOSE;
-  g.lineWidth = 0.7;
+  g.lineWidth = 1;
   for (const top of bands) {
-    for (let k = 0; k < 7; k++) {
-      const y = top + 0.5 + (k - 3) * PITCH;
+    for (let k = 0; k < 5; k++) {
+      const y = top + 0.5 + (k - 2) * PITCH;
       if (y < 0) continue;
       g.globalAlpha = 0.6;
       g.beginPath();
@@ -89,12 +90,11 @@ export function drawCloth(g: CanvasRenderingContext2D, plan: LoomPlan): void {
 export function drawLoose(g: CanvasRenderingContext2D, plan: LoomPlan, time: number, push: Push): void {
   const { width, reach, woven, thin, end } = plan;
   const count = warps(width);
-  const step = width / count;
   const random = seededRandom(hashSeed('loose'));
   const slack = Math.min(1, width / 260);
   const last = end - woven;
   const thinAt = thin - woven;
-  g.lineWidth = 1;
+  g.lineWidth = 1.1;
   g.lineCap = 'round';
   for (let i = 0; i < count; i++) {
     const phase = random() * Math.PI * 2;
@@ -102,7 +102,7 @@ export function drawLoose(g: CanvasRenderingContext2D, plan: LoomPlan, time: num
     const tone = 0.34 + 0.5 * random();
     // Threads run out one by one through the last part.
     const stop = thinAt + (last - thinAt) * (0.06 + 0.94 * random() ** 0.8);
-    const home = (i + 0.5) * step;
+    const home = column(width, i);
     const middle = width / 2;
     const fade = g.createLinearGradient(0, 0, 0, stop);
     fade.addColorStop(0, rgba(WARP, tone));
@@ -130,7 +130,7 @@ export function drawLoose(g: CanvasRenderingContext2D, plan: LoomPlan, time: num
   }
   // Threads that were started for the next things. They hang from the text and are not woven in.
   g.strokeStyle = LOOSE;
-  g.lineWidth = 0.8;
+  g.lineWidth = 1;
   for (const [n, top] of plan.loose.entries()) {
     const y = top - woven + 0.5;
     for (let k = 0; k < 6; k++) {

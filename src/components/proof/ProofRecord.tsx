@@ -43,7 +43,7 @@ export function ProofRecord({ checks, answers, origin }: { checks: Checks; answe
         <h1>Check it <em>yourself</em></h1>
         <div>
           <p>LocalPad answers your questions inside your browser. It never sends them to us or to an agent’s creator. Here are three checks you can run, and our own results.</p>
-          <p><a className="text-link" href="#gaps">What we haven’t tested</a></p>
+          <p className="proof-jump"><a className="text-link" href="#contact">Who this page talks to</a><a className="text-link" href="#offline">Turn off the network</a><a className="text-link" href="#gaps">What we haven’t tested</a></p>
         </div>
       </header>
 
@@ -281,7 +281,7 @@ function Parts() {
             {STACK.filter((t) => t.where === where).map((t) => (
               <li key={t.id}>
                 <span className="parts-mark">{t.mark && <TechMark name={t.mark} size={20} />}</span>
-                <a className="parts-name" href={t.href} target="_blank" rel="noreferrer">{t.name}<Icon name="arrow-out" size={14} /></a>
+                <a className="parts-name" href={t.href} target="_blank" rel="noreferrer">{t.name}<Icon name="arrow-out" size={16} /></a>
                 <span className="parts-version">{t.version}</span>
                 <span className="parts-does">{t.does}</span>
               </li>

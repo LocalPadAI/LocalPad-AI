@@ -27,7 +27,7 @@ test('answers from the notes with the network blocked, and keeps projects apart'
 
   const log: Record<string, unknown> = { date: new Date().toISOString() };
   await page.goto(`${BASE}/examples/lyra`);
-  const start = page.getByRole('button', { name: /Download & run|Start with cached model/ });
+  const start = page.getByRole('button', { name: /Download & run|Start on this device/ });
   await start.waitFor({ timeout: 60_000 });
   log.cachedAtStart = (await start.textContent())?.includes('cached');
   log.adapter = await page.evaluate(async () => {
@@ -44,7 +44,7 @@ test('answers from the notes with the network blocked, and keeps projects apart'
   const weightsAfterLoad = weightRequests();
   // Fetch the second project's page code while online, so that only the model is under test offline.
   await page.goto(`${BASE}/examples/lyra`);
-  await page.getByRole('button', { name: 'Start with cached model' }).click({ timeout: 60_000 });
+  await page.getByRole('button', { name: 'Start on this device' }).click({ timeout: 60_000 });
   await page.getByLabel('Ask Lyra a question').waitFor({ timeout: 10 * 60_000 });
   const weightsAfterReload = weightRequests();
   log.weightRequests = { firstLoad: weightsAfterLoad, cachedReload: weightsAfterReload - weightsAfterLoad };

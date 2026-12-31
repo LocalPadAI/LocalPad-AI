@@ -71,8 +71,9 @@ export function NotesEditor({ notes, fits, onChange, shown, initialOpen }: { not
       <div className="field-top">
         <span className="field-label" id="notes-label">Public notes{notes.length > 1 && <span className="count numeric">{notes.length}</span>}</span>
         <DocumentImport room={LIMITS.notes - notes.length} fits={fits} onAdd={add} />
-        <button type="button" className="add" id="add-note" disabled={full} aria-describedby={error ? 'add-note-error' : undefined} onClick={() => insert(newNote(), notes.length, true)}><Icon name="plus" size={15} />Add note</button>
+        <button type="button" className="add" id="add-note" disabled={full} aria-describedby={error ? 'add-note-error' : undefined} onClick={() => insert(newNote(), notes.length, true)}><Icon name="plus" size={16} />Add note</button>
       </div>
+      <p className="undo" role="status">{removed && <><span>{removed.note.title.trim() || 'Note'} deleted.</span> <button type="button" onClick={() => { focusNext.current = `note-open-${removed.note.id}`; insert(removed.note, Math.min(removed.at, notes.length), false); }}>Undo</button></>}</p>
       {notes.length === 0
         ? <p className="note-box empty-notes">Answers come from notes. Add one with a fact people ask about, such as event times or where to get help.</p>
         : (
@@ -87,10 +88,9 @@ export function NotesEditor({ notes, fits, onChange, shown, initialOpen }: { not
             ))}
           </ul>
         )}
-      {!all && notes.length > FIRST && <button type="button" className="add show-all" onClick={() => setAll(true)}>Show all {notes.length} notes<Icon name="down" size={15} /></button>}
+      {!all && notes.length > FIRST && <button type="button" className="add show-all" onClick={() => setAll(true)}>Show all {notes.length} notes<Icon name="down" size={16} /></button>}
       {error && <p className="field-error" id="add-note-error">{error}</p>}
       {full && !error && <p className="field-hint">That is all {LIMITS.notes} notes an agent can hold.</p>}
-      <p className="undo" role="status">{removed && <><span>{removed.note.title.trim() || 'Note'} deleted.</span> <button type="button" onClick={() => { focusNext.current = `note-open-${removed.note.id}`; insert(removed.note, Math.min(removed.at, notes.length), false); }}>Undo</button></>}</p>
     </div>
   );
 }
@@ -104,7 +104,7 @@ function NoteRow({ note, first, last, full, problem, onEdit, onDuplicate, onMove
     <div className="note-row">
       <button type="button" className="note-open" id={`note-open-${note.id}`} aria-expanded={false} onClick={onEdit}><span>{title}</span>{problem && <span className="field-error">{problem}</span>}</button>
       <DropdownMenu.Root modal={false}>
-        <DropdownMenu.Trigger className="icon-btn bare" aria-label={`Options for ${title}`}><Icon name="more" size={23} /></DropdownMenu.Trigger>
+        <DropdownMenu.Trigger className="icon-btn bare" aria-label={`Options for ${title}`}><Icon name="more" size={20} /></DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content className="menu rise" align="end" sideOffset={4} collisionPadding={12} onCloseAutoFocus={(e) => { if (keepFocus.current) e.preventDefault(); keepFocus.current = false; }}>
             <DropdownMenu.Item onSelect={() => { keepFocus.current = true; onEdit(); }}>Edit</DropdownMenu.Item>

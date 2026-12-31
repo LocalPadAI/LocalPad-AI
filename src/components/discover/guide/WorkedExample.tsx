@@ -35,7 +35,7 @@ export function WorkedExample() {
             <p>They opened Lyra from a link. The question is typed in their tab and stays there.</p>
             <div className="worked-pick" role="group" aria-label="Question to follow">
               {QUESTIONS.map((q, i) => (
-                <button key={q.text} type="button" aria-pressed={i === picked} onClick={() => setPicked(i)}><i>{i === picked && <Icon name="check" size={17} />}</i>{q.text}</button>
+                <button key={q.text} type="button" aria-pressed={i === picked} onClick={() => setPicked(i)}><i>{i === picked && <Icon name="check" size={16} />}</i>{q.text}</button>
               ))}
             </div>
           </div>
@@ -92,7 +92,7 @@ export function WorkedExample() {
       </ol>
       <div className="worked-foot">
         <p>{hit ? 'We wrote this answer for the page. The note search ran in your browser just now. Lyra’s own wording will differ.' : 'The note search ran in your browser just now. This is the reply Lyra gives when it finds nothing.'}</p>
-        <button type="button" className="btn btn-primary" onClick={() => openRun(agent)}><Icon name="play" size={15} />Run Lyra yourself</button>
+        <button type="button" className="btn btn-primary" onClick={() => openRun(agent)}><Icon name="play" size={16} />Run Lyra yourself</button>
       </div>
       <SourceSheet manifest={manifest} target={source} onClose={() => setSource(null)} />
     </section>
@@ -110,7 +110,7 @@ function Found({ excerpt, question, answer, onSource }: { excerpt: Excerpt; ques
 }
 
 function Chip({ title, onClick }: { title: string; onClick: () => void }) {
-  return <button type="button" className="chip" onClick={onClick}><Icon name="source" size={16} /><span>{title}</span><Icon name="arrow-out" size={15} /></button>;
+  return <button type="button" className="chip" onClick={onClick}><Icon name="source" size={16} /><span>{title}</span></button>;
 }
 
 /** Marks the words the search matched, using the search's own word forms. */

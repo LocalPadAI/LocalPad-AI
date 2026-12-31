@@ -117,7 +117,7 @@ test('saved and recently opened start empty, then fill from what was saved and r
 
   const run = page.getByRole('button', { name: 'Run Lyra locally' });
   await run.click();
-  await page.getByRole('button', { name: 'Start with cached model' }).click();
+  await page.getByRole('button', { name: 'Start on this device' }).click();
   await expect(page.getByRole('textbox', { name: 'Ask Lyra a question' })).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
   await expect(run).toBeFocused();

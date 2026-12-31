@@ -6,7 +6,7 @@ test.use({ serviceWorkers: 'allow' });
 const cacheNames = (page: Page) => page.evaluate(async () => (await caches.keys()).filter((n) => n.startsWith('localpad-offline-')));
 async function startLyra(page: Page) {
   await page.goto('/examples/lyra');
-  await page.getByRole('button', { name: /^(Download & run|Start with cached model)$/ }).first().click();
+  await page.getByRole('button', { name: /^(Download & run|Start on this device)$/ }).first().click();
   await expect(page.getByRole('textbox', { name: 'Ask Lyra a question' })).toBeVisible();
 }
 async function untilKept(page: Page) {
@@ -21,7 +21,7 @@ test('an agent page reloads and answers with the network off', async ({ page, co
   await context.setOffline(true);
   page.on('console', (m) => { if (/Content Security Policy|Refused to/i.test(m.text())) errors.push(m.text()); });
   await page.reload();
-  await page.getByRole('button', { name: 'Start with cached model' }).click();
+  await page.getByRole('button', { name: 'Start on this device' }).click();
   const field = page.getByRole('textbox', { name: 'Ask Lyra a question' });
   await field.fill('How much does the dev hold?');
   await field.press('Enter');

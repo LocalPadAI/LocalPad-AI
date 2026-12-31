@@ -1,13 +1,12 @@
 /* Marks: one large picture, the agents it belongs to, and an address to draw instead. */
 .marks {
   display: grid; grid-template-columns: minmax(0, 560fr) minmax(0, 620fr); grid-template-rows: auto 1fr auto;
-  grid-template-areas: 'stage head' 'stage agents' 'address agents'; column-gap: clamp(48px, 7vw, 104px); overflow-x: clip;
+  grid-template-areas: 'stage head' 'stage agents' 'address agents'; column-gap: clamp(var(--s-12), 7vw, var(--s-24)); overflow-x: clip;
 }
 .marks-head, .marks-agents, .mark-address { position: relative; z-index: 1; }
 .marks-head { grid-area: head; }
-.marks-head .home-title { font-size: clamp(44px, 5.6vw, 82px); }
 .marks-head .home-title em { white-space: nowrap; }
-.marks-head .home-lede { margin-top: 26px; max-width: 470px; }
+.marks-head .home-lede { margin-top: var(--s-6); max-width: 470px; }
 
 .mark-stage { grid-area: stage; isolation: isolate; align-self: start; position: relative; width: 100%; max-width: 560px; aspect-ratio: 1; touch-action: pan-y; --travel: 50%; }
 .mark-stage::before { content: ''; position: absolute; inset: -34%; z-index: -1; background: none; }
@@ -31,52 +30,49 @@
 @keyframes mark-land { from { opacity: 1; } to { opacity: 0; } }
 .mark-stage[data-away] :is(canvas, .mark-plain, .mark-wheel) { opacity: 0; transition-duration: 60ms; }
 
-.marks-agents { grid-area: agents; align-self: end; margin-top: 56px; }
-.marks-agents li { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.marks-name { flex: none; padding: 2px 0 10px; color: #8d8d8d; font-size: clamp(56px, 6.5vw, 100px); font-weight: 500; line-height: 0.96; letter-spacing: -0.058em; text-align: left; transition: color var(--fast); }
+.marks-agents { grid-area: agents; align-self: end; margin-top: var(--s-12); }
+.marks-agents li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-6); }
+.marks-name { flex: none; padding: 2px 0 var(--s-2); color: #8d8d8d; font-size: var(--t-48); font-weight: 400; line-height: 0.96; letter-spacing: -0.035em; text-align: left; transition: color var(--fast); }
 .marks-agents li[data-on='true'] .marks-name { color: var(--text); }
-.marks-detail { display: flex; align-items: center; gap: 24px; min-width: 0; }
-.marks-detail p { display: grid; gap: 2px; width: 212px; font-size: 15px; line-height: 1.4; }
-.marks-detail .mono { font-size: 13px; letter-spacing: 0.03em; }
-.marks-detail .btn { --h: 44px; opacity: 0; }
+.marks-detail { display: flex; align-items: center; gap: var(--s-6); min-width: 0; }
+.marks-detail p { display: grid; gap: 2px; width: 212px; font-size: var(--t-15); line-height: 1.4; }
+.marks-detail .mono { font-size: var(--t-13); letter-spacing: 0.03em; }
+.marks-detail .btn { opacity: 0; }
 .marks-agents li[data-on='true'] .btn, .marks-agents li:focus-within .btn { opacity: 1; }
 
-.mark-address { grid-area: address; max-width: 560px; margin-top: 76px; }
-.mark-address label { color: var(--text); font-size: 16px; }
-.mark-field { position: relative; margin-top: 12px; }
-.mark-field .input { height: 58px; padding: 0 54px 0 60px; font-size: 16px; text-overflow: ellipsis; }
+.mark-address { grid-area: address; max-width: 560px; margin-top: var(--s-16); }
+.mark-address label { color: var(--text); font-size: var(--t-17); }
+.mark-field { position: relative; margin-top: var(--s-2); }
+.mark-field .input { padding-block: 0; padding-inline: calc(var(--s-3) + 28px + var(--s-3)) calc(var(--h-control) + var(--s-2)); height: var(--h-field); font-size: var(--t-17); text-overflow: ellipsis; }
 .mark-field .input:placeholder-shown { font-family: var(--sans); letter-spacing: -0.011em; }
-.mark-coin { position: absolute; left: 12px; top: 12px; width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-field); pointer-events: none; }
-.mark-field .icon-btn { position: absolute; right: 7px; top: 7px; }
-.mark-status { margin-top: 12px; font-size: 15px; line-height: 1.45; }
-.mark-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; min-height: 44px; margin-top: 14px; }
-.mark-actions .btn { --h: 44px; }
-.mark-actions .btn-quiet { padding-inline: 2px; }
-.mark-twin { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-left: auto; color: var(--text); font-size: 14px; font-weight: 500; }
+.mark-coin { position: absolute; left: var(--s-3); top: var(--s-3); width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+.mark-field .icon-btn { position: absolute; right: var(--s-1); top: var(--s-1); border-radius: var(--r-small); /* the field's corner less the padding */ }
+.mark-status { margin-top: var(--s-2); font-size: var(--t-15); line-height: 1.45; }
+.mark-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); min-height: var(--h-control); margin-top: var(--s-3); }
+
+.mark-twin { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--h-control); margin-left: auto; color: var(--text); font-size: var(--t-15); font-weight: 500; }
 
 @media (max-width: 1100px) {
-  .marks { column-gap: 44px; }
-  .marks-detail { flex: 1; justify-content: space-between; gap: 16px; }
+  .marks { column-gap: var(--s-12); }
+  .marks-detail { flex: 1; justify-content: space-between; gap: var(--s-4); }
   .marks-detail p { width: auto; min-width: 0; }
   .marks-name { min-width: 2.15em; }
-  .marks-agents li { gap: 16px; }
+  .marks-agents li { gap: var(--s-4); }
   .mark-twin { margin-left: 0; }
 }
 /* One column: the mark, a row of names under it, then the address close enough to watch both. */
 @media (max-width: 900px) {
   .marks { grid-template: 'head' auto 'stage' auto 'agents' auto 'address' auto / minmax(0, 1fr); }
-  .marks-head .home-lede { margin-top: 18px; }
-  .mark-stage { justify-self: center; max-width: 520px; margin-top: 60px; --travel: 78%; }
-  .marks-agents { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; margin-top: 52px; }
+  .marks-head .home-lede { margin-top: var(--s-4); }
+  .mark-stage { justify-self: center; max-width: 520px; margin-top: var(--s-12); --travel: 78%; }
+  .marks-agents { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; margin-top: var(--s-12); }
   .marks-agents li { display: contents; }
-  .marks-head .home-title { font-size: clamp(38px, 11.6vw, 60px); }
-  .marks-name { min-width: 0; padding: 9px 0; font-size: clamp(24px, 7.7vw, 58px); line-height: 1.1; letter-spacing: -0.05em; }
-  .marks-detail { order: 1; flex: 0 0 100%; margin-top: 8px; }
+  .marks-name { min-width: 0; padding: var(--s-2) 0; font-size: var(--t-28); line-height: 1.2; letter-spacing: -0.035em; }
+  .marks-detail { order: 1; flex: 0 0 100%; margin-top: var(--s-2); }
   .marks-agents li:not([data-current='true']) .marks-detail { display: none; }
   .marks-agents li .btn { opacity: 1; }
-  .mark-address { justify-self: stretch; max-width: none; margin-top: 40px; }
+  .mark-address { justify-self: stretch; max-width: none; margin-top: var(--s-10); }
 }
 @media (max-width: 480px) {
-  .mark-field .input { padding-left: 56px; font-size: 16px; }
-  .mark-actions { gap: 6px 18px; }
+  .mark-actions { gap: var(--s-2) var(--s-4); }
 }

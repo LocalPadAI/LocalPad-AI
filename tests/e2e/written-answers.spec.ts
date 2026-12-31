@@ -22,7 +22,7 @@ async function ask(page: Page, question: string) {
 
 test('a wrong answer is replaced with the creator’s own words, and asked again', async ({ page }) => {
   await openLyra(page);
-  await page.getByRole('button', { name: 'Start with cached model' }).click();
+  await page.getByRole('button', { name: 'Start on this device' }).click();
   await ask(page, 'Is the dev wallet locked?');
   await expect(last(page)).not.toContainText('not by the model');
   await last(page).getByRole('button', { name: 'Write this answer yourself' }).click();
@@ -98,7 +98,7 @@ test('a PDF becomes notes that name their page, and a page without text is point
 test('a visitor’s own PDF answers with its page, and stays on the device', async ({ page }) => {
   await page.addInitScript((id) => localStorage.setItem('localpad-simulated-cache', id), CACHED);
   await page.goto('/examples/lyra');
-  await page.getByRole('button', { name: 'Start with cached model' }).click();
+  await page.getByRole('button', { name: 'Start on this device' }).click();
   await page.getByRole('button', { name: 'Add a document' }).click();
   const dialog = page.getByRole('dialog', { name: 'Your documents' });
   await dialog.getByLabel('Choose a file').setInputFiles(pdf('handbook.pdf'));

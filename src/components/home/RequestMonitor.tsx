@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { fineRatio } from '@/lib/fine';
 import { MonitorThreads } from './RequestMonitorThreads';
 
 type Entry = { id: number; name: string; kind: string; size: string; host: string; at: number };
@@ -91,7 +92,7 @@ export function RequestMonitor() {
       const field = at('field');
       const typed = at('typed');
       const below = number.y > frame.y + frame.h - 2;
-      draw.resize({ width: base.width, height: base.height, floor: below ? typed.y + typed.h : field.y + field.h, frame, field, count: number, radius: 26, wall: below ? 'bottom' : 'right' }, Math.min(devicePixelRatio || 1, 2));
+      draw.resize({ width: base.width, height: base.height, floor: below ? typed.y + typed.h : field.y + field.h, frame, field, count: number, radius: 24, wall: below ? 'bottom' : 'right' }, fineRatio(base.width, base.height));
       box.dataset.drawn = 'true';
     };
     const size = new ResizeObserver(measure);

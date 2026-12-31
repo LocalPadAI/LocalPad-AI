@@ -175,5 +175,5 @@ function ExportButton({ draft, image, quiet = false }: { draft: Draft; image: Bl
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
     notify(image && !data ? 'Draft exported without its image' : 'Draft exported');
   };
-  return <button type="button" className={quiet ? 'btn' : 'btn btn-primary'} onClick={() => void run()}><Icon name="download" size={17} />Export draft (JSON)</button>;
+  return <button type="button" className={quiet ? 'btn' : 'btn btn-primary'} onClick={() => void run()}><Icon name="download" size={16} />Export draft (JSON)</button>;
 }

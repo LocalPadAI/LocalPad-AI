@@ -125,7 +125,7 @@ export function HomeHero() {
         {prompt && (
           <button type="button" className="strip-ask" onClick={() => runWith(prompt)}>
             {agents.map((a, i) => (
-              <Words key={a.key} className="strip-question" position={position} index={i} active={i === active}><span>Start with “{a.manifest.starterPrompts[0]}”</span><Icon name="arrow" size={15} /></Words>
+              <Words key={a.key} className="strip-question" position={position} index={i} active={i === active}><span>Start with “{a.manifest.starterPrompts[0]}”</span><Icon name="arrow" size={16} /></Words>
             ))}
           </button>
         )}

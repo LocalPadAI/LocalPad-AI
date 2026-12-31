@@ -53,9 +53,10 @@ export function AnswersEditor({ answers, onChange, shown, initialOpen }: { answe
     <div className="field notes-field" role="group" aria-labelledby="answers-label" aria-describedby="answers-hint">
       <div className="field-top">
         <span className="field-label" id="answers-label">Your own answers<span className="optional">Optional</span></span>
-        <button type="button" className="add" id="add-answer" disabled={full} onClick={add}><Icon name="plus" size={15} />Add answer</button>
+        <button type="button" className="add" id="add-answer" disabled={full} onClick={add}><Icon name="plus" size={16} />Add answer</button>
       </div>
       <p className="field-hint" id="answers-hint">When someone asks one of these questions, they get your words exactly. The model isn’t used.</p>
+      <p className="undo" role="status">{removed && <><span>Answer deleted.</span> <button type="button" onClick={undo}>Undo</button></>}</p>
       {answers.length > 0 && (
         <ul className="note-box">
           {answers.map((a) => {
@@ -77,7 +78,7 @@ export function AnswersEditor({ answers, onChange, shown, initialOpen }: { answe
                 ) : (
                   <div className="note-row">
                     <button type="button" className="note-open" id={`answer-open-${a.id}`} aria-expanded={false} onClick={() => edit(a.id)}><span>{title}</span>{problem && <span className="field-error">{problem}</span>}</button>
-                    <button type="button" className="icon-btn bare" aria-label={`Delete the answer to ${title}`} onClick={() => remove(a)}><Icon name="trash" size={18} /></button>
+                    <button type="button" className="icon-btn bare" aria-label={`Delete the answer to ${title}`} onClick={() => remove(a)}><Icon name="trash" size={20} /></button>
                   </div>
                 )}
               </li>
@@ -87,7 +88,6 @@ export function AnswersEditor({ answers, onChange, shown, initialOpen }: { answe
       )}
       {error && <p className="field-error">{error}</p>}
       {full && !error && <p className="field-hint">That is all {LIMITS.answers} answers an agent can hold.</p>}
-      <p className="undo" role="status">{removed && <><span>Answer deleted.</span> <button type="button" onClick={undo}>Undo</button></>}</p>
     </div>
   );
 }

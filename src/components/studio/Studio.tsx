@@ -22,7 +22,7 @@ export function Studio({ publishOpen }: { publishOpen: boolean }) {
     pushUrl(`/create?draft=${encodeURIComponent(draft.id)}&step=${draft.step}`);
     scrollTo({ top: 0 });
   };
-  if (id) return <DraftStudio key={id} id={id} step={step} />;
+  if (id) return <DraftStudio key={id} publishOpen={publishOpen} id={id} step={step} />;
   return (
     <>
       <SiteHeader ruled end={<span className="header-status">Drafts stay on this device</span>} />
@@ -31,7 +31,7 @@ export function Studio({ publishOpen }: { publishOpen: boolean }) {
   );
 }
 
-function DraftStudio({ id, step }: { id: string; step: Step | null }) {
+function DraftStudio({ publishOpen, id, step }: { publishOpen: boolean; id: string; step: Step | null }) {
   const { draft, save, update } = useDraft(id);
   const go = (next: Step) => pushUrl(`/create?draft=${encodeURIComponent(id)}&step=${next}`);
   return (
@@ -40,7 +40,7 @@ function DraftStudio({ id, step }: { id: string; step: Step | null }) {
       <p className="visually-hidden" role="alert">{save === 'blocked' ? 'Not saved. This browser is blocking storage, so export the draft before you close the tab.' : ''}</p>
       <main id="main" className="page studio-page">
         <div className="page-wash" />
-        {draft ? <Editor draft={draft} update={update} step={step ?? draft.step} onStep={go} /> : (
+        {draft ? <Editor publishOpen={publishOpen} draft={draft} update={update} step={step ?? draft.step} onStep={go} /> : (
           <div className="studio studio-wait" aria-busy={draft === undefined}>
             {draft === undefined ? <p>Opening the draft</p> : (
               <>

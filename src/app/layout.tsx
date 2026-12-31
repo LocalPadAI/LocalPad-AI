@@ -6,6 +6,7 @@ import { CommandPalette } from '@/components/CommandPalette';
 import { RuntimeProvider } from '@/components/Runtime';
 import { getConfig } from '@/server/config';
 import '@/styles/base.css';
+import '@/styles/threads.css';
 import '@/styles/shell.css';
 import '@/styles/home.css';
 import '@/styles/home-built.css';
@@ -26,8 +27,8 @@ import '@/styles/site-info.css';
 
 const geist = localFont({ src: '../fonts/Geist-Variable.woff2', weight: '100 900', variable: '--font-geist', display: 'swap', adjustFontFallback: 'Arial' });
 const mono = localFont({ src: '../fonts/GeistMono-Variable.woff2', weight: '100 900', variable: '--font-geist-mono', display: 'swap', preload: false });
-// Gelasio has Georgia's metrics, so the italic keeps the width and baseline of the reference.
-const gelasio = localFont({ src: '../fonts/gelasio-latin-400-italic.woff2', style: 'italic', weight: '400', variable: '--font-gelasio', display: 'swap', adjustFontFallback: 'Times New Roman' });
+// Only for lines quoted word for word from a note.
+const gelasio = localFont({ src: '../fonts/gelasio-latin-400-italic.woff2', style: 'italic', weight: '400', variable: '--font-gelasio', display: 'swap', preload: false, adjustFontFallback: 'Times New Roman' });
 
 const description = 'AI agents for Solana tokens that answer inside your browser. Four examples run today. Publishing agents and launching tokens aren’t open yet.';
 export const metadata: Metadata = {

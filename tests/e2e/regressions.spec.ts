@@ -35,7 +35,7 @@ test('removing a prompt keeps keyboard focus on the page', async ({ page }) => {
 test('the chat is not called saved after more was asked', async ({ page }) => {
   await page.addInitScript((id) => localStorage.setItem('localpad-simulated-cache', id), MODEL);
   await page.goto('/examples/lyra');
-  await page.getByRole('button', { name: 'Start with cached model' }).click();
+  await page.getByRole('button', { name: 'Start on this device' }).click();
   const q = page.getByLabel('Ask Lyra a question');
   await q.fill('How much does the dev hold?'); await q.press('Enter');
   await expect(page.locator('.answer').last()).toHaveAttribute('data-status', 'done');
@@ -127,6 +127,6 @@ test('the website is not listed as public when it is never sent', async ({ page 
   await page.getByLabel('Website').blur();
   await expect(page.getByText('Saved on this device')).toBeVisible();
   await page.goto(page.url().replace(/step=\d/, 'step=3'));
-  await expect(page.getByText('This is everything that becomes public when you publish.')).toBeVisible();
+  await expect(page.getByText('This is what would become public. Publishing isn’t open yet.')).toBeVisible();
   await expect(page.getByText('https://my-club.example/')).toHaveCount(0, { timeout: 1500 });
 });

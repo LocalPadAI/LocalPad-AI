@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Fine } from '@/components/Fine';
 import { Icon } from '@/components/Icon';
 import { TechMark } from '@/components/TechMark';
 import { STACK } from '@/lib/stack';
@@ -14,21 +15,21 @@ const RUNNING: [id: string, does: string][] = [
 ];
 const PARTS = RUNNING.map(([id, does]) => ({ ...STACK.find((t) => t.id === id)!, does }));
 
-const STRANDS = 22;
+const STRANDS = 14;
 const W = 200;
 const H = 180;
 /** One bundle of threads passes behind all six marks and opens around each. The middle stays clear. */
 function Opening() {
   return (
-    <svg className="built-threads" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+    <Fine className="built-threads" viewBox={`0 0 ${W} ${H}`}>
       {Array.from({ length: STRANDS }, (_, i) => {
         const side = i % 2 ? 1 : -1;
         const reach = 0.7 + 0.3 * (Math.floor(i / 2) / (STRANDS / 2 - 1));
         let d = '';
-        for (let x = 0; x <= W; x += 5) d += `${x ? 'L' : 'M'}${x} ${(H / 2 + side * reach * (H / 2 - 2) * Math.sin((x / W) * Math.PI) ** 1.35).toFixed(1)}`;
-        return <path key={i} d={d} vectorEffect="non-scaling-stroke" opacity={(0.25 + 0.5 * (1 - reach) * 2.4).toFixed(2)} />;
+        for (let x = 0; x <= W; x += 2.5) d += `${x ? 'L' : 'M'}${x} ${(H / 2 + side * reach * (H / 2 - 2) * Math.sin((x / W) * Math.PI) ** 1.35).toFixed(2)}`;
+        return <path key={i} d={d} vectorEffect="non-scaling-stroke" opacity={(0.4 + (1 - reach) * 1.5).toFixed(2)} />;
       })}
-    </svg>
+    </Fine>
   );
 }
 

@@ -207,7 +207,7 @@ export default function PublishPanel({ draft, manifest, image, onPublished }: Pu
       {stage.at === 'done' && (
         <>
           <p className="publish-reason" role="status"><strong>{stage.agent.manifest.name} is published</strong> Revision {stage.agent.revision}. Anyone with the link can run it.</p>
-          <div className="publish-actions"><Link className="btn btn-primary" href={agentFromPublished(stage.agent).href}>Open {stage.agent.manifest.name}<Icon name="arrow" size={17} /></Link></div>
+          <div className="publish-actions"><Link className="btn btn-primary" href={agentFromPublished(stage.agent).href}>Open {stage.agent.manifest.name}<Icon name="arrow" size={16} /></Link></div>
         </>
       )}
 

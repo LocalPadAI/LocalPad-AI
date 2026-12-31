@@ -29,7 +29,7 @@ export function AgentRow({ agent, place }: { agent: Agent; place: string }) {
           <p className="index-job">{agent.job}</p>
           {prompt && (
             <button type="button" className="index-ask" onClick={() => { firstQuestion.choose(agent.key, prompt); openRun(agent, from); }}>
-              <span><span className="index-lead">Start with </span>“{prompt}”</span><Icon name="arrow" size={15} />
+              <span><span className="index-lead">Start with </span>“{prompt}”</span><Icon name="arrow" size={16} />
             </button>
           )}
         </div>
@@ -40,7 +40,7 @@ export function AgentRow({ agent, place }: { agent: Agent; place: string }) {
           </p>
         )}
       </div>
-      <button type="button" className="btn btn-small index-run" aria-label={`Run ${manifest.name} locally`} onClick={() => openRun(agent, from)}><Icon name="play" size={15} /><span>Run</span></button>
+      <button type="button" className="btn btn-small index-run" aria-label={`Run ${manifest.name} locally`} onClick={() => openRun(agent, from)}><Icon name="play" size={16} /><span>Run</span></button>
       <HairlineThread className="index-thread" />
     </li>
   );

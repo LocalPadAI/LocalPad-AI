@@ -47,7 +47,7 @@ export function PaletteDialog({ view, onView, open, onOpenChange, opener }: { vi
         >
           {view === 'keys' ? (
             <>
-              <div className="keys-head"><Dialog.Title>Keyboard shortcuts</Dialog.Title><Dialog.Close className="palette-close" aria-label="Close"><kbd>Esc</kbd><Icon name="close" size={18} /></Dialog.Close></div>
+              <div className="keys-head"><Dialog.Title>Keyboard shortcuts</Dialog.Title><Dialog.Close className="palette-close" aria-label="Close"><kbd>Esc</kbd><Icon name="close" size={20} /></Dialog.Close></div>
               <Shortcuts />
             </>
           ) : (
@@ -129,7 +129,7 @@ function Menu({ choose, onKeys }: { choose: (action: () => void) => void; onKeys
       <div className="palette-field">
         <Icon name="search" size={20} />
         <Command.Input value={text} onValueChange={(next) => { setText(next); setMoved(false); }} placeholder="Agent, mint or page" maxLength={100} />
-        <Dialog.Close className="palette-close" aria-label="Close"><kbd>Esc</kbd><Icon name="close" size={18} /></Dialog.Close>
+        <Dialog.Close className="palette-close" aria-label="Close"><kbd>Esc</kbd><Icon name="close" size={20} /></Dialog.Close>
       </div>
       <Command.List className="palette-list" label="Results">
         {groups.map((g) => (
@@ -139,7 +139,7 @@ function Menu({ choose, onKeys }: { choose: (action: () => void) => void; onKeys
                 <Avatar seed={a.seed} size={34} />
                 <span className="palette-agent"><span className="palette-name">{a.manifest.name}</span><span className="mono">${a.manifest.symbol}</span></span>
                 <span className="palette-note">{a.manifest.mint ? <span className="mono">{shortAddress(a.manifest.mint, 6)}</span> : a.job}</span>
-                <span className="palette-verb"><Icon name="play" size={13} />Run</span>
+                <span className="palette-verb"><Icon name="play" size={16} />Run</span>
               </Command.Item>
             ))}
           </Command.Group>
@@ -153,14 +153,14 @@ function Menu({ choose, onKeys }: { choose: (action: () => void) => void; onKeys
           <Command.Group heading="Go to">
             {q && listed.slice(0, 3).map((a) => (
               <Command.Item key={a.key} value={`page:${a.key}`} onSelect={() => go(a.href)}>
-                <i className="palette-icon"><Icon name="arrow-out" size={18} /></i>
+                <i className="palette-icon"><Icon name="arrow-out" size={20} /></i>
                 <span className="palette-agent"><span className="palette-name">{a.manifest.name}’s page</span></span>
                 {a.manifest.mint && <span className="palette-note mono">{shortAddress(a.manifest.mint, 6)}</span>}
               </Command.Item>
             ))}
             {pages.map((p) => (
               <Command.Item key={p.href} value={`go:${p.href}`} onSelect={() => go(p.href)}>
-                <i className="palette-icon"><Icon name={p.icon} size={18} /></i><span className="palette-agent"><span className="palette-name">{p.label}</span></span>
+                <i className="palette-icon"><Icon name={p.icon} size={20} /></i><span className="palette-agent"><span className="palette-name">{p.label}</span></span>
               </Command.Item>
             ))}
           </Command.Group>
@@ -169,7 +169,7 @@ function Menu({ choose, onKeys }: { choose: (action: () => void) => void; onKeys
         {draft && (
           <Command.Group>
             <Command.Item value="draft" onSelect={() => go(draftHref(q))}>
-              <i className="palette-icon"><Icon name="plus" size={18} /></i><span className="palette-agent"><span className="palette-name">Start a draft for this mint</span></span>
+              <i className="palette-icon"><Icon name="plus" size={20} /></i><span className="palette-agent"><span className="palette-name">Start a draft for this mint</span></span>
             </Command.Item>
           </Command.Group>
         )}
@@ -179,7 +179,7 @@ function Menu({ choose, onKeys }: { choose: (action: () => void) => void; onKeys
           : nothing && kind === 'bad-address' ? 'That isn’t a Solana address. Check that all of it was copied.'
             : searching && published.status === 'error' ? 'Published agents couldn’t be searched. Check your connection.'
               : nothing && kind === 'mint' ? 'No agent is registered for this mint.'
-                : nothing ? `Nothing matches “${q}”.` : ''}
+                : nothing ? `Nothing matches “${q}”. Search looks at names, tickers and full mint addresses.` : ''}
       </p>
       <p className="palette-keys" aria-hidden="true" hidden={!first}>
         <span><kbd>↑</kbd><kbd>↓</kbd>Move</span>
@@ -193,7 +193,7 @@ function Menu({ choose, onKeys }: { choose: (action: () => void) => void; onKeys
 function Tool({ id, label, icon, onSelect }: { id: string; label: string; icon: IconName; onSelect: () => void }) {
   return (
     <Command.Item value={`do:${id}`} onSelect={onSelect}>
-      <i className="palette-icon"><Icon name={icon} size={18} /></i><span className="palette-agent"><span className="palette-name">{label}</span></span>
+      <i className="palette-icon"><Icon name={icon} size={20} /></i><span className="palette-agent"><span className="palette-name">{label}</span></span>
     </Command.Item>
   );
 }

@@ -1,14 +1,19 @@
+import { Pace, plainRatio } from '@/lib/fine';
 import { seededRandom } from '@/lib/rosette';
 
 type Digit = { value: number; same: boolean };
-const LOOSE = 3;
+const LOOSE = 2;
+/** The knot, as a share of the width. */
+const KNOT = 0.62;
+/** One filament for every four, so sixteen of them never have to share twenty pixels. The last one is as strong as what is left. */
+const filaments = (value: number) => Math.floor(value / 4) + 1;
+const strength = (value: number, f: number) => (f < Math.floor(value / 4) ? 1 : ((value % 4) + 1) / 4);
 const STAGGER = 16;
 const TIE = 620;
 const smooth = (t: number) => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u); };
 
 /**
- * Two fingerprints as threads. Every hex digit is a bundle with as many filaments as its value, plus
- * one. The pinned digits hang below the knot. The computed ones are tied in from above, and a digit
+ * Two fingerprints as threads. Every hex digit is a bundle that is as heavy as its value. The pinned digits hang below the knot. The computed ones are tied in from above, and a digit
  * that differs stays loose and never reaches the knot.
  */
 export class FingerprintThreads {
@@ -25,6 +30,7 @@ export class FingerprintThreads {
   private digits: Digit[] | null = null;
   private tiedAt = 0;
   private frame = 0;
+  private pace = new Pace();
   private last = 0;
   private clock = 0;
 
@@ -35,8 +41,8 @@ export class FingerprintThreads {
   }
 
   resize(w: number, h: number, scale: number, cols: number) {
-    Object.assign(this, { w, h, scale, cols });
-    for (const c of [this.canvas, this.below]) { c.width = Math.round(w * scale); c.height = Math.round(h * scale); }
+    Object.assign(this, { w, h, scale: this.pace.slow ? plainRatio() : scale, cols });
+    for (const c of [this.canvas, this.below]) { c.width = Math.round(w * this.scale); c.height = Math.round(h * this.scale); }
     this.drawBelow();
     this.draw();
   }
@@ -67,6 +73,7 @@ export class FingerprintThreads {
   }
 
   private tick = (now: number) => {
+    if (this.pace.late(now - this.last)) this.resize(this.w, this.h, plainRatio(), this.cols);
     const dt = Math.min(50, now - this.last);
     this.last = now;
     this.clock += dt / 1000;
@@ -76,11 +83,12 @@ export class FingerprintThreads {
     this.frame = this.moving && !settled ? requestAnimationFrame(this.tick) : 0;
   };
 
-  private ink(g: CanvasRenderingContext2D, from: number, to: number, color: 'thread' | 'warn') {
+  /** Clear at the loose end, so no thread stops in the open. `held` is how far the end is tied to its digit. */
+  private ink(g: CanvasRenderingContext2D, from: number, to: number, held: number, color: 'thread' | 'warn' = 'thread') {
     const light = g.createLinearGradient(0, from, 0, to);
-    const [end, mid] = color === 'warn' ? ['86, 86, 86', '55, 55, 55'] : ['97, 97, 97', '11, 11, 11'];
-    light.addColorStop(0, `rgba(${end}, .62)`);
-    light.addColorStop(0.55, `rgba(${mid}, .8)`);
+    const [end, mid] = color === 'warn' ? ['86, 86, 86', '55, 55, 55'] : ['58, 58, 58', '11, 11, 11'];
+    light.addColorStop(0, `rgba(${end}, ${(held * 0.8).toFixed(3)})`);
+    light.addColorStop(0.5, `rgba(${mid}, ${(0.6 + held * 0.2).toFixed(3)})`);
     light.addColorStop(1, `rgba(${mid}, 1)`);
     return light;
   }
@@ -92,27 +100,34 @@ export class FingerprintThreads {
     const col = i % this.cols;
     const row = Math.floor(i / this.cols);
     const middle = (col + (rows > 1 ? 0.3 + row * 0.4 : 0.5)) * cell;
-    const spread = ((f + 0.5) / n - 0.5) * cell * (rows > 1 ? 0.36 : 0.7);
+    const spread = ((f + 0.5) / n - 0.5) * cell * (rows > 1 ? 0.4 : 0.78);
     const u = (middle + spread) / this.w;
-    return { x: middle + spread, kx: this.w * 0.62 + (u - 0.62) * Math.min(26, this.w * 0.03), ky: this.h * 0.5 };
+    return { x: middle + spread, kx: this.w * KNOT + (u - KNOT) * Math.min(9, this.w * 0.014), ky: this.h * 0.5 };
   }
 
   private drawBelow() {
     const g = this.below.getContext('2d')!;
     g.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     g.clearRect(0, 0, this.w, this.h);
-    g.strokeStyle = this.ink(g, this.h, this.h * 0.5, 'thread');
-    g.lineWidth = 0.7;
+    g.strokeStyle = this.ink(g, this.h, this.h * 0.5, 1);
+    g.lineWidth = 1;
     this.pinned.forEach((value, i) => {
-      for (let f = 0; f <= value; f++) {
-        const { x, kx, ky } = this.place(i, f, value + 1);
-        g.globalAlpha = 0.26 + 0.6 * this.noise[i * 32 + f * 2]! ** 2;
-        g.beginPath();
-        g.moveTo(kx, ky);
-        g.bezierCurveTo(kx + (kx - this.w * 0.62) * 2, ky + this.h * 0.24, x, ky + this.h * 0.16, x, this.h);
-        g.stroke();
+      const n = filaments(value);
+      for (let f = 0; f < n; f++) {
+        const { x, kx, ky } = this.place(i, f, n);
+        g.globalAlpha = 0.72 * strength(value, f);
+        this.run(g, kx, ky, x, ky, this.h);
       }
     });
+  }
+
+  /** From the knot in a fan, so neighbours part early, then straight up or down to the digit. */
+  private run(g: CanvasRenderingContext2D, kx: number, ky: number, x: number, mid: number, end: number) {
+    const tall = end - mid;
+    g.beginPath();
+    g.moveTo(kx, ky);
+    g.bezierCurveTo(kx + (x - kx) * 0.3, ky + tall * 0.2, x, mid + tall * 0.3, x, end);
+    g.stroke();
   }
 
   private draw(now = performance.now()) {
@@ -122,37 +137,33 @@ export class FingerprintThreads {
     g.clearRect(0, 0, this.canvas.width, this.canvas.height);
     g.drawImage(this.below, 0, 0);
     g.setTransform(this.scale, 0, 0, this.scale, 0, 0);
-    g.lineWidth = 0.7;
-    const thread = this.ink(g, 0, h * 0.5, 'thread');
-    const warn = this.ink(g, 0, h * 0.5, 'warn');
+    g.lineWidth = 1;
     const read = (this.moving ? this.shown : this.read) * this.pinned.length;
     for (let i = 0; i < this.pinned.length; i++) {
       const digit = this.digits?.[i];
       const tied = digit ? (this.moving ? smooth((now - this.tiedAt - i * STAGGER) / TIE) : 1) : 0;
       const lit = Math.max(tied, smooth(read - i));
-      const n = digit ? digit.value + 1 : 0;
+      const n = digit ? filaments(digit.value) : 0;
       const loose = digit && !digit.same ? tied : 0;
-      g.strokeStyle = loose ? warn : thread;
+      // The loose ends all fade out at one height, further from the digits the less has been read.
+      const top = (1 - tied) * h * 0.06;
+      g.strokeStyle = this.ink(g, top, h * 0.5, tied, loose ? 'warn' : 'thread');
       for (let f = 0; f < Math.max(LOOSE, n); f++) {
         const from = this.place(i, Math.min(f, LOOSE - 1), LOOSE);
         const to = f < n ? this.place(i, f, n) : from;
         const a = this.noise[i * 32 + f * 2]!;
         const b = this.noise[i * 32 + f * 2 + 1]!;
-        const here = (f < LOOSE ? 1 - tied : 0) + (f < n ? tied : 0);
-        const alpha = here * ((0.1 + 0.16 * a) * (1 - lit) + (0.26 + 0.6 * a * a) * lit);
+        const here = (f < LOOSE ? 1 - tied : 0) + (f < n ? tied * strength(digit!.value, f) : 0);
+        const alpha = here * (0.34 * (1 - lit) + 0.72 * lit);
         if (alpha < 0.01) continue;
         const slack = 1 - tied;
-        const sway = slack * (Math.sin(this.clock * 0.55 + i * 0.21 + b * 2.4) * 9 + (b - 0.5) * 34);
+        const sway = slack * (Math.sin(this.clock * 0.55 + i * 0.21 + b * 2.4) * 6 + (b - 0.5) * 12);
         const x = from.x + (to.x - from.x) * tied + sway;
-        const top = slack * h * 0.34 * a;
         // A digit that differs is let go above the knot.
         const kx = to.kx + loose * ((a - 0.5) * 150 + (x - to.kx) * 0.12);
         const ky = to.ky - loose * (h * 0.1 + b * h * 0.14);
         g.globalAlpha = alpha;
-        g.beginPath();
-        g.moveTo(kx, ky);
-        g.bezierCurveTo(kx + (to.kx - w * 0.62) * 2, ky - h * 0.24, x - sway * 0.5, to.ky - h * 0.16, x, top);
-        g.stroke();
+        this.run(g, kx, ky, x, to.ky, top);
       }
     }
     g.globalAlpha = 1;

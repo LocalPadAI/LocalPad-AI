@@ -1,3 +1,4 @@
+import { Fine } from '@/components/Fine';
 import { architectureOf, parameters, rememberedPerToken } from '@/lib/engine/architecture';
 import { PROFILES } from '@/lib/engine/profiles';
 
@@ -25,12 +26,12 @@ const TO = 1050;
 function Layers() {
   const step = (TO - FROM) / small.layers;
   const mid = H / 2;
-  const fan = Array.from({ length: 48 }, (_, i) => (i / 47) * 2 - 1);
+  const fan = Array.from({ length: 31 }, (_, i) => (i / 30) * 2 - 1);
   return (
-    <svg className="inside-layers" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+    <Fine className="inside-layers" viewBox={`0 0 ${W} ${H}`}>
       <g className="inside-fan">
-        {fan.map((y, i) => <path key={i} vectorEffect="non-scaling-stroke" d={`M0 ${(mid + y * mid * 0.96).toFixed(1)}C60 ${(mid + y * mid * 0.96).toFixed(1)} 84 ${(mid + y * 5).toFixed(1)} ${FROM} ${mid}`} opacity={i === 17 ? 1 : 0.3} />)}
-        {fan.map((y, i) => <path key={`o${i}`} vectorEffect="non-scaling-stroke" d={`M${TO} ${mid}C1116 ${(mid + y * 5).toFixed(1)} 1140 ${(mid + y * mid * 0.96).toFixed(1)} ${W} ${(mid + y * mid * 0.96).toFixed(1)}`} opacity={i === 30 ? 1 : 0.3} />)}
+        {fan.map((y, i) => <path key={i} vectorEffect="non-scaling-stroke" d={`M0 ${(mid + y * mid * 0.96).toFixed(2)}C60 ${(mid + y * mid * 0.96).toFixed(2)} 84 ${(mid + y * 5).toFixed(2)} ${FROM} ${mid}`} opacity={i === 11 ? 1 : 0.3} />)}
+        {fan.map((y, i) => <path key={`o${i}`} vectorEffect="non-scaling-stroke" d={`M${TO} ${mid}C1116 ${(mid + y * 5).toFixed(2)} 1140 ${(mid + y * mid * 0.96).toFixed(2)} ${W} ${(mid + y * mid * 0.96).toFixed(2)}`} opacity={i === 19 ? 1 : 0.3} />)}
       </g>
       {Array.from({ length: small.layers }, (_, n) => {
         const a = FROM + n * step;
@@ -39,12 +40,12 @@ function Layers() {
           <g key={n} className="inside-layer">
             {Array.from({ length: small.heads }, (_, i) => {
               const y = (i / (small.heads - 1)) * 2 - 1;
-              return <path key={i} vectorEffect="non-scaling-stroke" d={`M${a.toFixed(1)} ${mid}Q${(a + step / 2).toFixed(1)} ${(mid + y * half * 2).toFixed(1)} ${(a + step).toFixed(1)} ${mid}`} />;
+              return <path key={i} vectorEffect="non-scaling-stroke" d={`M${a.toFixed(2)} ${mid}Q${(a + step / 2).toFixed(2)} ${(mid + y * half * 2).toFixed(2)} ${(a + step).toFixed(2)} ${mid}`} />;
             })}
           </g>
         );
       })}
-    </svg>
+    </Fine>
   );
 }
 

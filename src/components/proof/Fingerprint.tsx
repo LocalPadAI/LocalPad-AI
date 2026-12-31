@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { fineRatio } from '@/lib/fine';
 import { Icon } from '../Icon';
 import { useRuntime } from '../Runtime';
 import { FingerprintThreads } from './FingerprintThreads';
@@ -57,7 +58,7 @@ export function Fingerprint({ url, expected, size, title, source, children }: { 
     };
     const size = new ResizeObserver(() => {
       const cols = Number(getComputedStyle(el).getPropertyValue('--cols')) || 64;
-      draw.resize(el.clientWidth, el.clientHeight, Math.min(devicePixelRatio || 1, 2), cols);
+      draw.resize(el.clientWidth, el.clientHeight, fineRatio(el.clientWidth, el.clientHeight), cols);
     });
     size.observe(el);
     const view = new IntersectionObserver((entries) => { seen = entries.at(-1)!.isIntersecting; sync(); });

@@ -144,7 +144,7 @@ function Checks({ engine, profile }: Part) {
         {readChecks(engine, profile).map((c) => (
           <div key={c.name} data-state={c.state}>
             <dt>{c.name}<span>{c.detail}</span></dt>
-            <dd>{c.state === 'yes' && <Icon name="check" size={17} />}{c.value}</dd>
+            <dd>{c.state === 'yes' && <Icon name="check" size={16} />}{c.value}</dd>
           </div>
         ))}
       </dl>
@@ -191,7 +191,7 @@ function ModelFiles({ engine, profile }: Part) {
               <p>This deletes {bytes(cached ? profile.bytes.total : engine.models![profile.profile].stored)} from this browser{phase === 'ready' ? ' and stops the model' : ''}. Running an agent again means downloading it again. Drafts, saved agents and chats stay.</p>
             </Confirm>
           )}
-          {cached === false && !loading && !short(engine) && <button type="button" className="btn" onClick={() => openRun(lyra)}><Icon name="play" size={15} />Run Lyra</button>}
+          {cached === false && !loading && !short(engine) && <button type="button" className="btn" onClick={() => openRun(lyra)}><Icon name="play" size={16} />Run Lyra</button>}
         </div>
       </div>
       <div className="device-model-choice">

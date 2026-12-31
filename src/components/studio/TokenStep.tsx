@@ -157,7 +157,7 @@ function ImagePicker({ draft, update }: { draft: Draft; update: Update }) {
       </div>
       <div className="image-actions">
         <input ref={input} id={id} type="file" className="visually-hidden" accept={IMAGE_ACCEPT} aria-describedby={`${id}-hint`} disabled={state.busy} onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ''; }} />
-        <label htmlFor={id} className="btn"><Icon name="upload" size={17} />{state.busy ? 'Preparing image' : stored ? 'Replace image' : 'Choose token image'}</label>
+        <label htmlFor={id} className="btn"><Icon name="upload" size={16} />{state.busy ? 'Preparing image' : stored ? 'Replace image' : 'Choose token image'}</label>
         {stored && <button type="button" className="btn btn-quiet" onClick={clear}>Remove</button>}
       </div>
       {state.error && <p className="field-error" role="alert">{state.error}</p>}

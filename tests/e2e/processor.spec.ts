@@ -110,7 +110,7 @@ test('a phone that reports 2 GB is not asked to download, and can still read the
   await expect(page.getByRole('heading', { name: 'This browser can’t run Lyra' })).toBeVisible();
   await expect(body(page)).toContainText('This device reports 2 GB in all');
   await expect(page.getByRole('button', { name: 'Download & run' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Read project notes' }).click();
+  await page.getByRole('button', { name: 'Read the notes' }).click();
   await expect(page.getByText('Only you can read this chat, because it stays on your device.')).toBeVisible();
   await page.goto('/device');
   await expect(page.getByRole('heading', { name: 'This browser can’t run agents' })).toBeVisible();

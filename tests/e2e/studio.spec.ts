@@ -25,7 +25,7 @@ async function sayEight(page: Page) {
 
 test('an edited note changes the answer only after a fresh test', async ({ page }) => {
   await openLyra(page);
-  await page.getByRole('button', { name: 'Start with cached model' }).click();
+  await page.getByRole('button', { name: 'Start on this device' }).click();
   await ask(page, 'How much does the dev hold?');
   await expect(answers(page)).toContainText('5%');
 
@@ -50,7 +50,7 @@ test('an edited note changes the answer only after a fresh test', async ({ page 
 
 test('undoing an edit brings the old conversation back into use', async ({ page }) => {
   await openLyra(page);
-  await page.getByRole('button', { name: 'Start with cached model' }).click();
+  await page.getByRole('button', { name: 'Start on this device' }).click();
   await ask(page, 'How much does the dev hold?');
   await page.getByLabel('Role').fill('Archivist');
   await expect(panel(page).getByText('These answers used your settings before the last edit.')).toBeVisible();
@@ -103,7 +103,7 @@ test('publishing is off, export and import carry the draft and its image', async
   await page.getByRole('button', { name: 'Teach the agent' }).click();
   await page.getByRole('button', { name: 'Review draft' }).click();
 
-  await expect(page.getByText('Publishing isn’t open yet.')).toBeVisible();
+  await expect(page.getByText('Publishing isn’t open yet.', { exact: true })).toBeVisible();
   const publish = page.getByRole('button', { name: 'Publish', exact: true });
   await expect(publish).toBeDisabled();
   await expect(publish).toHaveAccessibleDescription(/Publishing isn’t open yet\. Nothing here has left this device\./);
@@ -204,10 +204,10 @@ test('no draft text appears in any request', async ({ page }) => {
   await page.getByLabel('Instructions').fill(`Answer kindly. ${marker}`);
   await page.getByRole('button', { name: 'Dev wallet', exact: true }).click();
   await page.getByLabel('Text', { exact: true }).fill(`The dev holds 8%. ${marker}`);
-  await page.getByRole('button', { name: 'Start with cached model' }).click();
+  await page.getByRole('button', { name: 'Start on this device' }).click();
   await ask(page, `How much does the dev hold? ${marker}`);
   await page.getByRole('button', { name: 'Review draft' }).click();
-  await expect(page.getByText('Publishing isn’t open yet.')).toBeVisible();
+  await expect(page.getByText('Publishing isn’t open yet.', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.locator('.review-notes')).toContainText(marker);
   expect(seen.length).toBeGreaterThan(3);
@@ -221,7 +221,7 @@ test.describe('on a phone', () => {
     await expect(panel(page)).toBeHidden();
     const view = page.getByRole('group', { name: 'Show' });
     await view.getByRole('button', { name: 'Test' }).click();
-    await page.getByRole('button', { name: 'Start with cached model' }).click();
+    await page.getByRole('button', { name: 'Start on this device' }).click();
     await ask(page, 'How much does the dev hold?');
     await panel(page).getByRole('textbox').fill('half a question');
     await view.getByRole('button', { name: 'Edit' }).click();

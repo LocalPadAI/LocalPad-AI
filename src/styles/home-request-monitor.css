@@ -1,66 +1,64 @@
 /* The frame is the tab. What you type stays inside it, and the number outside counts what leaves. */
 .monitor-stage { position: relative; display: grid; grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); }
 .monitor-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.monitor-tab { position: relative; display: flex; flex-direction: column; min-height: 660px; padding: 44px 46px 32px; border: 1px solid var(--line); border-radius: 26px; }
+.monitor-tab { position: relative; display: flex; flex-direction: column; min-height: 660px; padding: var(--s-10) var(--pad-panel) var(--pad-panel); border: 1px solid var(--line); border-radius: var(--r-panel); }
 .monitor-stage[data-drawn] .monitor-tab { border-color: transparent; }
-.monitor-tab .home-title { font-size: clamp(44px, 5vw, 76px); }
 .monitor-tab .home-title em { display: block; }
 
-.monitor-field { position: relative; margin-top: 32px; padding-bottom: 9px; box-shadow: 0 1px 0 var(--line-field); transition: box-shadow var(--fast); }
+.monitor-field { position: relative; margin-top: var(--s-8); padding-bottom: var(--s-2); box-shadow: 0 1px 0 var(--line-field); transition: box-shadow var(--fast); }
 .monitor-field:hover { box-shadow: 0 1px 0 var(--line-strong); }
 .monitor-field:focus-within { box-shadow: 0 2px 0 var(--text); }
-.monitor-field textarea, .monitor-mirror { width: 100%; height: 84px; padding: 0; border: 0; font: 400 28px/42px var(--sans); letter-spacing: -0.03em; white-space: pre-wrap; overflow-wrap: break-word; }
+.monitor-field textarea, .monitor-mirror { width: 100%; height: 84px; padding: 0; border: 0; font: 400 var(--t-28)/1.50 var(--sans); letter-spacing: -0.03em; white-space: pre-wrap; overflow-wrap: break-word; }
 .monitor-field textarea {
   display: block; resize: none; border-radius: 0; background: none; color: var(--text); caret-color: #0a0a0a; outline: none; scrollbar-width: none;
 }
-.monitor-field textarea::placeholder { color: #797979; opacity: 1; }
+.monitor-field textarea::placeholder { color: var(--muted); opacity: 1; }
 .monitor-mirror { position: absolute; inset: 0 auto auto 0; height: auto !important; visibility: hidden; pointer-events: none; }
 
-.monitor-typed { display: flex; align-items: center; gap: 18px; min-height: 44px; margin-top: auto; font-size: 15px; }
+.monitor-typed { display: flex; align-items: center; gap: var(--s-4); min-height: var(--h-control); margin-top: auto; font-size: var(--t-15); }
 .monitor-typed strong { font-weight: 500; }
-.monitor-typed button { min-height: 44px; }
+.monitor-typed button { min-height: var(--h-control); }
 
-.monitor-out { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; padding-left: clamp(40px, 6.4vw, 104px); }
+.monitor-out { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; padding-left: clamp(var(--s-10), 6.4vw, var(--s-24)); }
 .monitor-count {
   --size: clamp(300px, 37vw, 560px);
   position: relative; display: block; clip-path: inset(-3% -12%); height: calc(var(--size) * 0.74); margin-left: calc(var(--size) * -0.05); color: var(--text);
-  font-size: var(--size); font-weight: 500; font-variant-numeric: tabular-nums; line-height: 0.74; letter-spacing: -0.07em; transition: color 500ms;
+  font-size: var(--size); font-weight: 500; font-variant-numeric: tabular-nums; line-height: 0.74; letter-spacing: -0.035em; transition: color 500ms;
 }
 .monitor-count[data-digits='2'] { font-size: calc(var(--size) * 0.56); line-height: calc(0.74 / 0.56); }
 .monitor-count[data-digits='3'] { font-size: calc(var(--size) * 0.38); line-height: calc(0.74 / 0.38); }
 .monitor-count[data-idle] { color: #cbcbcb; }
 .monitor-count span { display: inline-block; }
-.monitor-label { margin: 34px 0 24px; color: var(--text); font-size: 19px; line-height: 1.35; letter-spacing: -0.02em; }
+.monitor-label { margin: var(--s-8) 0 var(--s-6); color: var(--text); font-size: var(--t-20); line-height: 1.35; letter-spacing: -0.02em; }
 
-.monitor-below { display: grid; grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); margin-top: 44px; font-size: 14.5px; line-height: 1.55; }
-.monitor-log { padding-inline: 46px 0; }
-.monitor-log h3 { font-size: 15px; letter-spacing: -0.015em; line-height: 1.55; }
-.monitor-log ul { margin-top: 10px; }
-.monitor-log li { display: grid; grid-template-columns: minmax(0, 1fr) 92px 104px 86px; gap: 20px; padding: 9px 0; border-top: 1px solid var(--line-soft); }
+.monitor-below { display: grid; grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); margin-top: var(--s-12); font-size: var(--t-15); line-height: 1.55; }
+.monitor-log { padding-inline: calc(var(--pad-panel) + 1px) 0; }
+.monitor-log h3 { font-size: var(--t-15); letter-spacing: -0.015em; line-height: 1.55; }
+.monitor-log ul { margin-top: var(--s-2); }
+.monitor-log li { display: grid; grid-template-columns: minmax(0, 1fr) 92px 104px 86px; gap: var(--s-5); padding: var(--s-2) 0; border-top: 1px solid var(--line-soft); }
 .monitor-log li:first-child { border-top: 0; }
 .monitor-log li > :nth-child(n + 3) { text-align: right; }
 .monitor-log li[data-new] { color: var(--text); animation: log-in 420ms var(--ease); }
-.monitor-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 13px; letter-spacing: 0; line-height: 1.72; }
-.monitor-empty { margin-top: 18px; }
-.monitor-why { display: grid; align-content: start; gap: 14px; padding-left: clamp(40px, 6.4vw, 104px); }
+.monitor-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: var(--t-13); letter-spacing: 0; line-height: 1.72; }
+.monitor-empty { margin-top: var(--s-4); }
+.monitor-why { display: grid; align-content: start; gap: var(--s-4); padding-left: clamp(var(--s-10), 6.4vw, var(--s-24)); }
 .monitor-host { color: var(--text); overflow-wrap: anywhere; }
 @keyframes log-in { from { opacity: 0; transform: translateY(-10px); } }
 
 @media (max-width: 800px) {
   .monitor-stage, .monitor-below { grid-template-columns: minmax(0, 1fr); }
-  .monitor-tab { min-height: 640px; padding: 28px 20px 0; }
-  .monitor-tab .home-title { font-size: clamp(34px, 11vw, 60px); }
-  .monitor-field { margin-top: 20px; }
-  .monitor-field textarea, .monitor-mirror { height: 102px; font-size: 22px; line-height: 34px; }
-  .monitor-typed { margin-top: 4px; }
-  .monitor-out { align-items: center; padding: 72px 0 0; text-align: center; }
+  .monitor-tab { min-height: 640px; padding: var(--s-6) var(--pad-panel) 0; }
+  .monitor-field { margin-top: var(--s-5); }
+  .monitor-field textarea, .monitor-mirror { height: 102px; font-size: var(--t-20); line-height: 34px; }
+  .monitor-typed { margin-top: var(--s-1); }
+  .monitor-out { align-items: center; padding: var(--s-16) 0 0; text-align: center; }
   .monitor-count { --size: min(76vw, 420px); margin-left: calc(var(--size) * -0.07); }
-  .monitor-label { margin: 26px 0 20px; font-size: 18px; }
-  .monitor-below { gap: 40px; margin-top: 56px; }
+  .monitor-label { margin: var(--s-6) 0 var(--s-5); font-size: var(--t-17); }
+  .monitor-below { gap: var(--s-10); margin-top: var(--s-12); }
   .monitor-log { padding: 0; }
-  .monitor-log li { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 10px 0; }
+  .monitor-log li { grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s-4); padding: var(--s-2) 0; }
   .monitor-log li > :nth-child(2) { grid-area: 2 / 1; }
   .monitor-log li > :nth-child(3) { grid-area: 1 / 2; }
   .monitor-log li > :nth-child(4) { grid-area: 2 / 2; }
-  .monitor-why { order: -1; padding: 0; font-size: 15px; }
+  .monitor-why { order: -1; padding: 0; font-size: var(--t-15); }
 }

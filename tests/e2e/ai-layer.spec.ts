@@ -63,7 +63,7 @@ for (const [size, viewport] of Object.entries({ desktop: { width: 1440, height: 
     test('the inspector opens under a chat and shows no speeds for the simulated engine', async ({ page }) => {
       await keep(page, COMPACT);
       await page.goto('/examples/lyra');
-      await page.getByRole('button', { name: 'Start with cached model' }).click();
+      await page.getByRole('button', { name: 'Start on this device' }).click();
       await ask(page, 'How much does the dev hold?');
       const toggle = page.getByRole('button', { name: 'Simulated engine, nothing to measure' });
       await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -105,7 +105,7 @@ for (const [size, viewport] of Object.entries({ desktop: { width: 1440, height: 
       page.on('request', (r) => { if (/4417|rehearsal/i.test(`${decodeURIComponent(r.url())}${r.postData() ?? ''}`)) sent.push(r.url()); });
       await keep(page, COMPACT);
       await page.goto('/examples/lyra');
-      await page.getByRole('button', { name: 'Start with cached model' }).click();
+      await page.getByRole('button', { name: 'Start on this device' }).click();
       await page.getByRole('button', { name: 'Add a document' }).click();
       const dialog = page.getByRole('dialog', { name: 'Your documents' });
       await dialog.getByLabel('Choose a file').setInputFiles({ name: 'my-club.md', mimeType: 'text/markdown', buffer: Buffer.from('# Rehearsal room\n\nThe rehearsal room code is 4417.\n') });
@@ -113,7 +113,7 @@ for (const [size, viewport] of Object.entries({ desktop: { width: 1440, height: 
       await page.keyboard.press('Escape');
 
       await page.reload();
-      await page.getByRole('button', { name: 'Start with cached model' }).click();
+      await page.getByRole('button', { name: 'Start on this device' }).click();
       await expect(page.getByRole('button', { name: 'Your documents: 1' })).toBeVisible();
       await ask(page, 'What is the rehearsal room code?');
       await expect(answer(page)).toContainText('From your document, word for word');
@@ -127,7 +127,7 @@ for (const [size, viewport] of Object.entries({ desktop: { width: 1440, height: 
 
       // Another agent never sees it.
       await page.goto('/examples/tide');
-      await page.getByRole('button', { name: 'Start with cached model' }).click();
+      await page.getByRole('button', { name: 'Start on this device' }).click();
       await expect(page.getByRole('button', { name: 'Add a document' })).toBeVisible();
 
       await page.goto('/device');

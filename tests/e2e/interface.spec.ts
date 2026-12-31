@@ -9,7 +9,7 @@ const inspector = (page: Page) => page.getByRole('region', { name: 'Runtime insp
 async function start(page: Page, path = '/examples/lyra') {
   await cached(page);
   await page.goto(path);
-  await page.getByRole('button', { name: 'Start with cached model' }).click();
+  await page.getByRole('button', { name: 'Start on this device' }).click();
   await expect(field(page)).toBeVisible();
 }
 async function ask(page: Page, question: string) {

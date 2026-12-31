@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Fine } from '@/components/Fine';
 import { RUNTIME_NEEDS } from '@/lib/engine/compat';
 import lock from '@/lib/engine/model-lock.json';
 import processor from '@/lib/engine/processor-lock.json';
@@ -15,20 +16,20 @@ const STRATA: { name: string; what: string; why: string }[] = [
 
 const W = 120;
 const H = 500;
-/** One thread at the top, and more work at every level down. */
+/** A few threads at the top, and more work at every level down. The gap between them stays the same. */
 function Bore() {
   return (
-    <svg className="bore" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+    <Fine className="bore" viewBox={`0 0 ${W} ${H}`}>
       {STRATA.flatMap((_, level) => {
-        const strands = 4 + level * 7;
+        const strands = 4 + level * 5;
         const half = 6 + level * 12;
         const top = level * 100;
         return Array.from({ length: strands }, (_, i) => {
           const y = (i / (strands - 1)) * 2 - 1;
-          return <path key={`${level}-${i}`} vectorEffect="non-scaling-stroke" d={`M${W / 2} ${top}C${(W / 2 + y * half * 1.3).toFixed(1)} ${top + 30} ${(W / 2 + y * half * 1.3).toFixed(1)} ${top + 70} ${W / 2} ${top + 100}`} />;
+          return <path key={`${level}-${i}`} vectorEffect="non-scaling-stroke" d={`M${W / 2} ${top}C${(W / 2 + y * half * 1.3).toFixed(2)} ${top + 30} ${(W / 2 + y * half * 1.3).toFixed(2)} ${top + 70} ${W / 2} ${top + 100}`} />;
         });
       })}
-    </svg>
+    </Fine>
   );
 }
 

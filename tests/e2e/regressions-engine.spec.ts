@@ -39,7 +39,7 @@ test.describe('with a worker', () => {
     await expect.poll(() => pages(page), { timeout: 15_000 }).toBe(1);
     await context.route((u) => u.pathname === '/examples/lyra', (r) => (r.request().headers()['upgrade-insecure-requests'] || r.request().isNavigationRequest() ? r.fallback() : r.fulfill({ status: 503, body: 'x' })));
     await page.reload(); await page.waitForTimeout(3500);
-    const button = page.getByRole('button', { name: /^Start with cached model$|^Download & run$/ }).first(); await button.click();
+    const button = page.getByRole('button', { name: /^Start on this device$|^Download & run$/ }).first(); await button.click();
     await page.waitForTimeout(1500);
     await page.getByRole('button', { name: 'Simulated engine, nothing to measure' }).click();
     await page.waitForTimeout(800);
@@ -77,7 +77,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     }));
     await page.reload();
     await page.locator('.first-questions button').filter({ hasText: /read this chat|dev hold/i }).first().click();
-    await page.getByRole('button', { name: 'Start with cached model' }).click();
+    await page.getByRole('button', { name: 'Start on this device' }).click();
     await expect(page.locator('.answer').last()).toHaveAttribute('aria-busy', 'false', { timeout: 10_000 });
     const answer = await page.locator('.answer').last().innerText();
     expect(answer).toMatch(/Yours/);

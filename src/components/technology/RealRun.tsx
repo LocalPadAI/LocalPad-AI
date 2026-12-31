@@ -35,7 +35,7 @@ export function RealRun() {
           : <p>Start Lyra, and close its window once the model has loaded. The same question can then run here, with figures from your own device.</p>}
         {ready
           ? <button type="button" className="btn btn-primary" onClick={() => (busy ? session.stop() : void (again ? session.retry() : session.ask(QUESTION)))}>{busy ? 'Stop' : again ? 'Ask again' : `Ask “${QUESTION}”`}</button>
-          : <button type="button" className="btn btn-primary" onClick={() => openRun(lyra)}><Icon name="play" size={15} />Run Lyra</button>}
+          : <button type="button" className="btn btn-primary" onClick={() => openRun(lyra)}><Icon name="play" size={16} />Run Lyra</button>}
       </div>
       <div className="tech-run-result">
         {now.simulated && ready && <p className="sim-notice">Simulated engine. It repeats the notes, and no model runs.</p>}

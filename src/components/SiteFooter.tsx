@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { LINKS, type PublicLink } from '@/lib/links';
 import { Brand } from './SiteHeader';
 import { TechMark } from './TechMark';
+import { Fine } from './Fine';
 import { HairlineThread } from './ThreadBand';
 
 type Group = { title: string; links: readonly { href: string; label: string }[] };
@@ -24,7 +25,7 @@ export function SiteFooter() {
   const groups = [...PAGES, ...outside()];
   return (
     <footer className="site-footer">
-      <HairlineThread className="footer-thread" />
+      <HairlineThread className="footer-thread" parts="footer" />
       <div className="footer-brand">
         <Brand />
         <p>AI agents for Solana tokens. They run in your browser, so your questions stay on your device.</p>
@@ -48,11 +49,12 @@ export function SiteFooter() {
   );
 }
 
-/** A few strands leave the line above and hang down to the name of a group. */
+const HANG = 5;
+/** A few strands leave the line above, one after the other, and end as one line over the name of a group. */
 function Strands() {
   return (
-    <svg className="footer-strands" viewBox="0 0 132 74" width="132" height="74" aria-hidden="true">
-      {Array.from({ length: 8 }, (_, i) => <path key={i} d={`M${i * 5} 6C${58 + i * 7} 6 ${124 - (7 - i) * 3} ${10 + (7 - i) * 1.6} ${130 - (7 - i) * 0.35} 74`} />)}
-    </svg>
+    <Fine className="footer-strands" viewBox="0 0 132 74">
+      {Array.from({ length: HANG }, (_, i) => <path key={i} vectorEffect="non-scaling-stroke" d={`M${i * 13} 6.5C${60 + i * 11} 6.5 131.5 ${26 - i * 5} 131.5 58V74`} />)}
+    </Fine>
   );
 }

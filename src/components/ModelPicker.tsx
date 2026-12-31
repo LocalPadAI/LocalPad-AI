@@ -3,6 +3,7 @@
 import { useId } from 'react';
 import { modelChoice } from '@/lib/engine/choice';
 import { formatBytes, MODELS, PROCESSOR_MODEL, type ModelProfile } from '@/lib/engine/profiles';
+import { Fine } from './Fine';
 import { useEngine, useRuntime } from './Runtime';
 
 const LARGEST = Math.max(...MODELS.map((m) => m.bytes.total));
@@ -65,18 +66,18 @@ function ModelThreads({ model, stored }: { model: ModelProfile; stored: number }
   const id = useId();
   const end = (model.bytes.total / LARGEST) * W;
   const lens = end / Math.max(1, Math.round(end / LENS)); // whole openings only, so the thread ends closed
-  const count = Math.round(memoryBytes(model) / 200e6) * 2;
+  const count = Math.max(2, Math.round(memoryBytes(model) / 200e6));
   const paths = Array.from({ length: count }, (_, i) => {
     const t = (i / (count - 1)) * 2 - 1;
     let d = '';
-    for (let n = 0; n <= 100; n++) d += `${n ? 'L' : 'M'}${((n / 100) * end).toFixed(1)} ${(H / 2 + t * (H / 2 - 1) * Math.sin(((n / 100) * end * Math.PI) / lens)).toFixed(2)}`;
+    for (let n = 0; n <= 100; n++) d += `${n ? 'L' : 'M'}${((n / 100) * end).toFixed(2)} ${(H / 2 + t * (H / 2 - 1) * Math.sin(((n / 100) * end * Math.PI) / lens)).toFixed(2)}`;
     return <path key={i} d={d} vectorEffect="non-scaling-stroke" />;
   });
   return (
-    <svg className="model-threads" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+    <Fine className="model-threads" viewBox={`0 0 ${W} ${H}`}>
       <clipPath id={id}><rect width={end * Math.min(1, stored)} height={H} /></clipPath>
       <g>{paths}</g>
       {stored > 0 && <g className="lit" clipPath={`url(#${id})`}>{paths}</g>}
-    </svg>
+    </Fine>
   );
 }

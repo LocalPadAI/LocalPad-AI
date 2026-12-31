@@ -99,7 +99,7 @@ describe('cache status', () => {
     const { engine, host } = await make({ cached: new Set([A.modelId]) }, false);
     expect(host.getState()).toMatchObject({ phase: 'consent', cached: true }); // "None, already on this device"
     engine.cached.clear(); // removed in another tab, or evicted
-    await host.start(A); // "Start with cached model"
+    await host.start(A); // "Start on this device"
     expect(engine.downloads).toEqual([]);
   });
   it('still says why a device can’t run a model after its files were removed', async () => {

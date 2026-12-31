@@ -62,7 +62,7 @@ export function Discover() {
             ref={field} type="search" value={text} onChange={(e) => type(e.target.value)} aria-label="Search by name, ticker or mint address"
             placeholder="Name, ticker or mint address" autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="search" maxLength={100}
           />
-          {text && <button type="button" className="search-clear" aria-label="Clear search" onClick={clear}><Icon name="close" size={17} /></button>}
+          {text && <button type="button" className="search-clear" aria-label="Clear search" onClick={clear}><Icon name="close" size={16} /></button>}
           <button type="button" className="key-hint" aria-label="Open the command menu" onClick={openPalette}><kbd>{shortcut}</kbd></button>
         </form>
         <div className="views" role="group" aria-label="Which agents to show">

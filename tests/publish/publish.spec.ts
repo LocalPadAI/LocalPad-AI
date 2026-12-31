@@ -43,7 +43,7 @@ test('a creator publishes from a draft, and anyone can find and run the agent', 
   const picture = await page.request.get(`/agent/${mint}/card?network=devnet`);
   expect([picture.status(), picture.headers()['content-type']]).toEqual([200, 'image/png']);
   expect((await page.request.get(`/agent/${mint}/card`)).status()).toBe(404);
-  await page.getByRole('button', { name: 'Start with cached model' }).click();
+  await page.getByRole('button', { name: 'Start on this device' }).click();
   const question = page.getByLabel('Ask Lyra a question');
   await question.fill('How much does the dev hold?');
   await question.press('Enter');

@@ -141,7 +141,7 @@ test('the examples show their artwork everywhere, at 36px in a chat on a phone',
   await page.getByRole('button', { name: 'Run Tide locally' }).click();
   const sheet = page.getByRole('dialog', { name: 'Tide' });
   await expect(sheet.locator('.run-rosette img')).toHaveAttribute('src', src);
-  await sheet.getByRole('button', { name: 'Start with cached model' }).click();
+  await sheet.getByRole('button', { name: 'Start on this device' }).click();
   await sheet.getByRole('button', { name: 'What is a mint address?' }).click();
   const answer = sheet.locator('.answer');
   await expect(answer).toHaveAttribute('data-status', 'done');
@@ -186,7 +186,7 @@ test('closing before consent forgets the question', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', { name: 'Run Lyra locally' }).click();
-  await page.getByRole('button', { name: 'Start with cached model' }).click();
+  await page.getByRole('button', { name: 'Start on this device' }).click();
   await expect(page.getByLabel('Ask Lyra a question')).toBeFocused();
   await page.waitForTimeout(1000);
   await expect(page.locator('.said')).toHaveCount(0);
@@ -209,7 +209,7 @@ test('an answer is written into space that is already there', async ({ page }) =
   await page.setViewportSize({ width: 1440, height: 900 });
   await cached(page);
   await page.goto('/examples/lyra');
-  await page.getByRole('button', { name: 'Start with cached model' }).click();
+  await page.getByRole('button', { name: 'Start on this device' }).click();
   await page.getByRole('button', { name: 'How much does the dev hold?' }).click();
   const log = page.getByRole('log');
   await expect(page.locator('.answer')).toHaveAttribute('data-status', 'done');
@@ -232,7 +232,7 @@ test('with reduced motion nothing travels, and everything still arrives', async 
     }).observe(document.body, { childList: true });
   });
   await page.getByRole('button', { name: 'Run Lyra locally' }).click();
-  await page.getByRole('button', { name: 'Start with cached model' }).click();
+  await page.getByRole('button', { name: 'Start on this device' }).click();
   await page.getByRole('button', { name: 'How much does the dev hold?' }).click();
   const answer = page.locator('.answer');
   await expect(answer.getByRole('button', { name: 'Dev wallet' })).toBeVisible();

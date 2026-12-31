@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { WorkedExample } from '@/components/discover/guide/WorkedExample';
+import { Fine } from '@/components/Fine';
 import { Icon } from '@/components/Icon';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
@@ -100,13 +101,19 @@ export default function HowItWorksPage() {
   );
 }
 
-/** Threads leave the tab from one knot and reach the three places it talks to. */
+/** Threads leave the tab, cross in one knot, and the same threads reach the three places it talks to. */
 function Fan() {
-  const lines = [50, 150, 250].flatMap((end, group) =>
-    Array.from({ length: 16 }, (_, i) => {
-      const spread = i - 7.5;
-      return <path key={`${group}-${i}`} vectorEffect="non-scaling-stroke" d={`M0 ${(150 + spread * 5).toFixed(1)} C40 ${(150 + spread * 5).toFixed(1)} 50 ${(150 + spread * 0.3).toFixed(1)} 84 ${(150 + spread * 0.3).toFixed(1)} S150 ${(end + spread * 2.4).toFixed(1)} 240 ${(end + spread * 0.6).toFixed(1)}`} />;
-    }),
+  const ends = [50, 150, 250];
+  const each = 5;
+  const last = ends.length * each - 1;
+  return (
+    <Fine className="guide-fan" viewBox="0 0 240 300">
+      {ends.flatMap((end, group) => Array.from({ length: each }, (_, i) => {
+        // The thread that leaves lowest arrives highest, so all of them cross.
+        const y = (150 + (last / 2 - group * each - i) * 5.4).toFixed(2);
+        const to = (end + (i - (each - 1) / 2) * 5).toFixed(2);
+        return <path key={`${group}-${i}`} vectorEffect="non-scaling-stroke" d={`M0 ${y}C40 ${y} 56 150 86 150S152 ${to} 240 ${to}`} />;
+      }))}
+    </Fine>
   );
-  return <svg className="guide-fan" viewBox="0 0 240 300" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#363636" strokeWidth=".6" opacity=".5">{lines}</g></svg>;
 }

@@ -1,3 +1,4 @@
+import { Pace, plainRatio } from '@/lib/fine';
 import { seededRandom } from '@/lib/rosette';
 
 type Point = readonly [number, number];
@@ -10,7 +11,7 @@ export type MonitorLayout = { width: number; height: number; floor: number; fram
 /** One character is one strand of fine filaments. The strand knows where the caret was, never which key it was. */
 type Strand = { at: Point; seed: number; born: number; hit: boolean; weight: number; lines: { cubics: Cubic[]; contact: number }[] };
 
-const FILAMENTS = 7;
+const FILAMENTS = 5;
 /** Past this many characters the field is full, and new strands are drawn passing over it. */
 const KEEP = 150;
 const NODES = 56;
@@ -22,8 +23,9 @@ const WALL = 0.68;
 /** Where its three curves begin and end: into the knot, out to the wall, back inside. */
 const SPANS = [[0, 0.4], [0.4, WALL], [WALL, 1]] as const;
 /** Filaments of equal strength are drawn as one path. */
-const STRENGTHS = [0.11, 0.24, 0.5] as const;
-const LEVELS = [2, 0, 1, 2, 0, 1, 0] as const;
+const STRENGTHS = [0.16, 0.3, 0.55] as const;
+const LINE = 0.95;
+const LEVELS = [2, 0, 1, 0, 1] as const;
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const out = (t: number) => 1 - (1 - t) ** 3;
@@ -59,6 +61,7 @@ export class MonitorThreads {
   private bend = new Float32Array(NODES);
   private speed = new Float32Array(NODES);
   private frame = 0;
+  private pace = new Pace();
   private last = 0;
   private count = 0;
   /** False while offscreen, hidden, busy or with reduced motion: everything is then drawn finished. */
@@ -72,6 +75,7 @@ export class MonitorThreads {
   resize(layout: MonitorLayout, scale: number) {
     if (layout.width < 1 || layout.height < 1) return;
     this.layout = layout;
+    if (this.pace.slow) scale = plainRatio();
     for (const c of [this.canvas, this.rest]) {
       c.width = Math.round(layout.width * scale);
       c.height = Math.round(layout.height * scale);
@@ -175,7 +179,7 @@ export class MonitorThreads {
     // Golden steps spread the characters over the wall, and the filaments of one stay close together.
     const base = (seed * 0.61803 + 0.21) % 1;
     return Array.from({ length: FILAMENTS }, (_, i) => {
-      const t = Math.min(0.995, Math.max(0.005, base + (i - FILAMENTS / 2) * 0.011 + (random() - 0.5) * 0.05));
+      const t = Math.min(0.995, Math.max(0.005, base + (i - FILAMENTS / 2) * 0.015 + (random() - 0.5) * 0.05));
       const side = t - 0.5;
       const turn = side < 0 ? -1 : 1;
       const contact = start + (0.1 + 0.8 * t) * span;
@@ -184,7 +188,7 @@ export class MonitorThreads {
       const gap = 1.5 + random() * 7;
       const curl = 14 + random() ** 1.7 * reach * 0.62;
       const p = (a: number, b: number) => this.place(a, b);
-      const at0: Point = [x + (i - 3) * 1.1, y];
+      const at0: Point = [x + (i - 2) * 3.2, y];
       const mid = p(k.along, k.across + side * 7);
       const into: Cubic = right
         ? [at0, [at0[0] + side * 40, mix(y, k.across, 0.62) - side * 90], [k.along - f.w * 0.24, k.across - side * f.h * 0.42], mid]
@@ -243,7 +247,7 @@ export class MonitorThreads {
     if (!this.layout) return;
     const { width, height } = this.layout;
     this.r.clearRect(0, 0, width, height);
-    this.r.lineWidth = 0.75;
+    this.r.lineWidth = LINE;
     const inks = this.inks(this.r);
     const now = performance.now();
     this.settled = 0;
@@ -268,12 +272,13 @@ export class MonitorThreads {
   private tick = (now: number) => {
     this.frame = 0;
     if (!this.moving) return this.finish();
+    if (this.pace.late(now - this.last)) this.resize(this.layout!, plainRatio());
     const seconds = Math.min(0.034, (now - this.last) / 1000);
     this.last = now;
     for (const strand of [...this.strands.slice(this.settled), ...this.passing]) {
       if (strand.hit || out(Math.max(0, (now - strand.born) / TRAVEL)) < WALL) continue;
       strand.hit = true;
-      this.hit(strand.lines[3]!.contact, 900);
+      this.hit(strand.lines[2]!.contact, 900);
     }
     this.swing(seconds);
     this.passing = this.passing.filter((s) => now - s.born < TRAVEL * 1.5);
@@ -301,17 +306,17 @@ export class MonitorThreads {
     const inks = this.inks(this.r);
     while (this.settled < this.strands.length && now - this.strands[this.settled]!.born >= TRAVEL) this.draw(this.r, this.strands[this.settled++]!, 1, 1, inks);
 
-    g.lineWidth = 0.75;
+    g.lineWidth = LINE;
     if (this.ghostAlpha > 0) for (const s of this.ghosts) this.draw(g, s, 1, 0.55 * this.ghostAlpha, inks);
     g.drawImage(this.rest, 0, 0, width, height);
     for (const s of this.strands.slice(this.settled)) {
       const t = Math.min(1, (now - s.born) / TRAVEL);
       if (t <= 0) continue;
       // A new thread is bright and a little thicker while it travels, then it settles among the others.
-      g.lineWidth = 0.75 + 0.75 * (1 - t);
+      g.lineWidth = LINE + 0.6 * (1 - t);
       this.draw(g, s, out(t), 1 + 5 * (1 - t) ** 1.3, inks);
     }
-    g.lineWidth = 0.75;
+    g.lineWidth = LINE;
     for (const s of this.passing) {
       const t = (now - s.born) / TRAVEL;
       if (t > 0) this.draw(g, s, out(Math.min(1, t)), t < 1 ? 2 : Math.max(0, 2 - (t - 1) * 4), inks);
@@ -375,8 +380,8 @@ export class MonitorThreads {
     ink.addColorStop(1, '#030303');
     g.strokeStyle = ink;
     g.lineWidth = 1;
-    for (let i = 0; i < 9; i++) {
-      const s = (i - 4) / 4;
+    for (let i = 0; i < 7; i++) {
+      const s = (i - 3) / 3;
       const a = this.place(k.along - 50, k.across + s * 3);
       const door = this.place(edge, pass + s * 1.2);
       g.beginPath();

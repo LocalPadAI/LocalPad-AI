@@ -9,6 +9,7 @@ import { sessionFor, type AgentMessage, type ChatSession, type Message, type Use
 import { engineHost } from '@/lib/engine/host';
 import { store } from '@/lib/store/db';
 import { ownDocuments, useOwnDocuments } from '@/lib/store/documents';
+import { Fine } from './Fine';
 import { flyMessage, still, textOrigin, type Origin } from './flight';
 import { Icon } from './Icon';
 import { Inspector } from './Inspector';
@@ -173,8 +174,8 @@ function Words({ text }: { text: string }) {
 /** The thread from the quoted words down to the note they came from. */
 function CiteStrands({ part }: { part: 'down' | 'across' }) {
   return part === 'down'
-    ? <svg className="cite-down" viewBox="0 0 12 100" preserveAspectRatio="none" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${1 + i * 2.5} 0C${1 + i * 2.5} 30 ${4 + i} 42 ${4 + i} 62S${4.4 + i * 0.7} 88 ${4.4 + i * 0.7} 100`} vectorEffect="non-scaling-stroke" />)}</svg>
-    : <svg className="cite-across" viewBox="0 0 28 22" width="28" height="22" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${4.4 + i * 0.7} 0C${4.4 + i * 0.7} ${15 - i * 0.6} ${10 + i * 0.4} ${22 - i * 0.7} 28 21.4`} />)}</svg>;
+    ? <Fine className="cite-down" viewBox="0 0 12 100">{[1, 6, 11].map((x) => <path key={x} d={`M${x} 0C${x} 34 6 40 6 70V100`} vectorEffect="non-scaling-stroke" />)}</Fine>
+    : <Fine className="cite-across" viewBox="0 0 28 22"><path d="M6 0C6 14 12 21.5 28 21.5" vectorEffect="non-scaling-stroke" /></Fine>;
 }
 
 const Answer = memo(function Answer({ message: m, agent, withOwn, last, onSource, onRetry, asked, onCorrect }: { message: AgentMessage; agent: Agent; withOwn: boolean; last: boolean; onSource: (t: SourceTarget) => void; onRetry: (mode?: Mode) => void; asked: string | null; onCorrect: OnCorrect | undefined }) {
@@ -226,7 +227,7 @@ const Answer = memo(function Answer({ message: m, agent, withOwn, last, onSource
         {!writing && (
           <div className="answer-tools">
             {m.text && <button type="button" onClick={copy}><Icon name="copy" size={16} />Copy</button>}
-            {last && m.status !== 'missing' && !m.written && <button type="button" onClick={() => onRetry()}><Icon name="retry" size={16} />{m.status === 'done' ? 'Again' : 'Try again'}</button>}
+            {last && m.status !== 'missing' && !m.written && <button type="button" onClick={() => onRetry()}><Icon name="retry" size={16} />{m.status === 'done' ? 'Ask again' : 'Try again'}</button>}
             {last && m.status === 'missing' && canDraft && <button type="button" onClick={() => onRetry('draft')}><Icon name="note" size={16} />Write a draft instead</button>}
             {onCorrect && asked && m.mode === 'ask' && m.status !== 'error' && <button type="button" onClick={() => onCorrect({ question: asked, answer: m.written ? m.text : m.quote?.text ?? '' })}><Icon name="note" size={16} />{m.written ? 'Change this answer' : 'Write this answer yourself'}</button>}
           </div>
@@ -237,7 +238,7 @@ const Answer = memo(function Answer({ message: m, agent, withOwn, last, onSource
 });
 
 function SourceChip({ title, own, onClick }: { title: string; own?: boolean; onClick: () => void }) {
-  return <button type="button" className="chip" data-own={own} onClick={onClick}><Icon name={own ? 'device' : 'source'} size={16} /><span>{title}</span>{own && <small>Yours</small>}<Icon name="arrow-out" size={15} /></button>;
+  return <button type="button" className="chip" data-own={own} onClick={onClick}><Icon name={own ? 'device' : 'source'} size={16} /><span>{title}</span>{own && <small>Yours</small>}</button>;
 }
 
 function Composer({ agent, busy, recall, onSend, onStop, onTyping }: { agent: Agent; busy: boolean; recall: string; onSend: (text: string, from: Element | null) => void; onStop: () => void; onTyping: (text: string) => void }) {

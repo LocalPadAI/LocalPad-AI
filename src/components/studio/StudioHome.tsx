@@ -14,7 +14,7 @@ import type { Draft } from '@/lib/store/db';
 import { listDrafts, removeDraft, saveDraft, saveImage } from './files';
 
 const STARTS: [TemplateId, string, string][] = [
-  ['blank', 'Blank agent', 'Write the role, instructions and notes yourself.'],
+  ['blank', 'Blank agent', 'Name its token, then write the role, instructions and notes.'],
   ['editor', 'Community editor', 'Drafts updates from your notes and keeps dates exact.'],
   ['guide', 'Documentation guide', 'Answers how-to questions from your docs.'],
   ['lyra', 'Open Lyra as an example', 'Copies a finished agent for you to change and test.'],
@@ -75,10 +75,10 @@ export function StudioHome({ mint, network, publishOpen, onOpen }: { mint: strin
         {mint && !validMint && <p className="field-error home-error" role="alert">The link that brought you here has a mint address that is not valid. You can paste the right one in the first step.</p>}
         <ul className="start-list">
           {STARTS.map(([id, label, hint]) => (
-            <li key={id}><button type="button" onClick={() => void start(id)}><span><strong>{label}</strong><span>{hint}</span></span><Icon name="arrow" size={18} /></button></li>
+            <li key={id}><button type="button" onClick={() => void start(id)}><span><strong>{label}</strong><span>{hint}</span></span><Icon name="arrow" size={20} /></button></li>
           ))}
           <li>
-            <button type="button" disabled={reading} onClick={() => file.current?.click()} aria-describedby={errors.length ? 'import-error' : undefined}><span><strong>{reading ? 'Reading the file' : 'Import draft'}</strong><span>Opens a JSON file made with Export draft.</span></span><Icon name="upload" size={18} /></button>
+            <button type="button" disabled={reading} onClick={() => file.current?.click()} aria-describedby={errors.length ? 'import-error' : undefined}><span><strong>{reading ? 'Reading the file' : 'Import draft'}</strong><span>Opens a JSON file made with Export draft.</span></span><Icon name="upload" size={20} /></button>
             <input ref={file} type="file" hidden accept="application/json,.json" aria-label="Draft file" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ''; }} />
           </li>
         </ul>
