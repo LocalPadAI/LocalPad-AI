@@ -8,7 +8,7 @@ export const LINKS: Record<PublicLink, string | null> = {
   x: null,
   telegram: null,
   /** The public repository. */
-  github: 'https://github.com/fdev999/LocalPad-AI',
+  github: 'https://github.com/LocalPadAI/LocalPad-AI',
   /** A private way to report a security problem. Not the issue tracker, which everyone can read. */
   security: null,
 };
