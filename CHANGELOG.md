@@ -11,7 +11,7 @@ Preview. Publishing agents and launching tokens are switched off.
 - Studio: write, test, export and import an agent. Drafts stay in the browser.
 - A choice of three models, a check of what the browser can run, and measured figures under each chat.
 - An inspector beside the chat, share cards, and link pictures for each agent.
-- On a phone the first screen holds the agent's mark in the knot of the threads. Swipe it to change the agent, tap it to run.
+- On a phone the first screen holds the agent's mark in the knot of the threads. Swipe it to change the agent, tap it to run. The text that explains LocalPad sits just below.
 - The four example agents have marks of their own. A token's mark is still drawn from its address.
 - The homepage note can be edited, and the answer follows it.
 - Creators can write their own answer to a question. Visitors get it word for word, marked as the creator's, without the model.

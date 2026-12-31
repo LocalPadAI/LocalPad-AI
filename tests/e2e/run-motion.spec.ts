@@ -50,7 +50,9 @@ test.describe('on a phone', () => {
     const box = (await mark.boundingBox())!;
     const y = box.y + box.height / 2;
     expect(Math.abs(knot - y)).toBeLessThan(3);
-    await expect(page.getByRole('link', { name: 'Explore agents' })).toBeInViewport({ ratio: 1 });
+    // The first screen holds the headline, the agent and one action. Everything else waits under it.
+    await expect(page.getByRole('button', { name: 'Run locally' })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('link', { name: 'Explore agents' })).not.toBeInViewport();
 
     const touch = await page.context().newCDPSession(page);
     const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] });
@@ -60,6 +62,13 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('region', { name: 'Example agents' }).getByRole('status')).toHaveText('Tide. Explains token mechanics.');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     // A phone ignores a tap in the moment after a swipe, so wait until the mark has come to rest.
+    await expect.poll(() => page.locator('.strip-coin').nth(1).evaluate((el) => Math.abs(parseFloat((el as HTMLElement).style.getPropertyValue('--o'))))).toBeLessThan(0.001);
+    // A tap on the mark beside it brings that one to the front and runs nothing.
+    await page.touchscreen.tap(375, y);
+    await expect(page.getByRole('region', { name: 'Example agents' }).getByRole('status')).toHaveText('Echo. Answers community questions.');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.touchscreen.tap(15, y);
+    await expect(page.getByRole('region', { name: 'Example agents' }).getByRole('status')).toHaveText('Tide. Explains token mechanics.');
     await expect.poll(() => page.locator('.strip-coin').nth(1).evaluate((el) => Math.abs(parseFloat((el as HTMLElement).style.getPropertyValue('--o'))))).toBeLessThan(0.001);
     await page.touchscreen.tap(195, y);
     await expect(page.getByRole('dialog').getByRole('heading', { name: 'Tide', exact: true })).toBeVisible();
@@ -76,8 +85,8 @@ test('the strip follows the finger, can be caught on its way, and never runs pas
   await page.mouse.move(260, y);
   await page.mouse.down();
   await page.mouse.move(250, y);
-  await page.mouse.move(169, y, { steps: 5 });
-  await expect.poll(place).toBeCloseTo(-0.5, 1); // 91px of the 182px between two agents
+  await page.mouse.move(160, y, { steps: 5 });
+  await expect.poll(place).toBeCloseTo(-0.5, 1); // 100px of the 200px between two agents
   await page.mouse.move(80, y, { steps: 5 });
   await page.mouse.up();
   await page.mouse.move(200, y);
@@ -96,7 +105,7 @@ test('the strip follows the finger, can be caught on its way, and never runs pas
     (window as unknown as { seen: number[] }).seen = seen;
     new MutationObserver(() => seen.push(parseFloat(el.style.getPropertyValue('--o')))).observe(el, { attributeFilter: ['style'] });
   });
-  await page.getByRole('button', { name: 'Previous agent' }).click();
+  await page.mouse.click(15, y);
   await expect.poll(place).toBe(0);
   const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
   expect(seen.length).toBeGreaterThan(3);

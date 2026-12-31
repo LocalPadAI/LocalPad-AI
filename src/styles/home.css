@@ -61,15 +61,14 @@
 .hero-foot a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; transition: color var(--fast); }
 .hero-foot a:hover { color: var(--ivory); }
 
-.narrow-only { display: none; }
+.hero-more { display: none; }
 
 /*
- * A phone gets its own composition: the agent's mark is held in the knot of the threads, large
- * enough for a thumb, and one action sits under it.
+ * A phone's first screen holds five things: the logo, the headline, the agent's mark in the knot of
+ * the threads, its name, and one action. What it does and where else to go follow under the fold.
  */
 @media (max-width: 800px) {
-  .wide-only { display: none; }
-  .hero { min-height: max(600px, 100svh); }
+  .hero { min-height: max(540px, 100svh); }
   .hero::before { background: radial-gradient(circle 74vw at 50% 56%, #56305a, transparent), radial-gradient(circle 70vw at 104% 18%, #40243c, transparent); mask-image: none; opacity: 0.85; }
   .threads:not([data-renderer='gl']), .threads[data-renderer='gl'] .threads-grain {
     mask-image: linear-gradient(rgba(0, 0, 0, 0.1) calc(var(--held, 55%) - 24%), #000 calc(var(--held, 55%) - 8%), #000 calc(var(--held, 55%) + 12%), rgba(0, 0, 0, 0.3) calc(var(--held, 55%) + 30%));
@@ -77,38 +76,41 @@
   /* Wider than the screen, so the drift of the still threads never shows where they end. */
   .threads canvas[data-side] { left: -6px; width: calc(100% + 12px); }
   .hero-main { padding-inline: 5.6vw; }
-  .hero-copy { flex: none; padding: clamp(8px, 4svh, 52px) 0 0; }
-  .kicker, .hero-actions, .hero-foot { display: none; }
+  .hero .site-header .btn { width: 44px; --h: 44px; padding: 0; justify-content: center; border-color: transparent; }
+  .hero .site-header .btn svg { width: 21px; height: 21px; }
+  .hero .site-header .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .hero-copy { flex: none; padding: clamp(12px, 5svh, 64px) 0 0; }
+  .kicker, .hero .lede, .hero-actions, .hero-foot, .strip-ask { display: none; }
   .hero h1 { margin-top: 0; font-size: min(14.2vw, 104px); line-height: 1; }
   .hero h1 em { white-space: nowrap; }
-  .hero .lede { max-width: 21.5em; text-wrap: balance; margin: 16px 0 0; font-size: 16px; line-height: 1.45; }
 
   .strip-area { flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 520px; margin: 0; }
   .strip {
-    --mark: clamp(112px, min(39.7vw, 23.7svh), 220px); --pitch: calc(var(--mark) * 1.163); --run: 54px;
-    flex: 1; position: relative; flex-direction: column; align-items: stretch; gap: 16px; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible;
+    --mark: clamp(112px, min(44vw, 27svh), 240px); --pitch: calc(50vw + var(--mark) * 0.02); --run: 54px;
+    flex: 1; position: relative; flex-direction: column; align-items: stretch; gap: clamp(20px, 4svh, 36px); width: 100%; padding: 0 0 clamp(24px, 5svh, 48px); border: 0; border-radius: 0; background: none; overflow: visible;
   }
   .strip-agent { flex-direction: column; justify-content: center; gap: 0; margin: 0 -5.6vw; padding: 0; }
-  .strip-rosette { flex: 1; place-content: center; width: 100%; height: auto; min-height: calc(clamp(112px, min(40vw, 23svh), 220px) + 28px); }
+  .strip-rosette { place-content: center; width: 100%; height: calc(var(--mark) + clamp(24px, 7svh, 64px)); }
   /* The two beside it are 61% as large and at 62%. Near the middle a picture stays solid, so the threads don't show through. The fourth is past the edge, and gone before it changes sides. */
   .strip-coin { opacity: min(1 - var(--far) * var(--far) * 0.38, (2 - var(--far)) * 3); transform: translateX(calc(var(--o) * var(--pitch))) scale(calc(1 - var(--far) * 0.391)); }
   .strip-rosette .avatar { display: block; width: var(--mark); height: var(--mark); }
-  .strip-text { position: relative; justify-items: center; text-align: center; padding-inline: 74px; }
-  .strip-name { justify-content: center; font-size: 25px; }
-  .strip-job { margin-top: 2px; font-size: 15px; }
+  .strip-text { position: relative; justify-items: center; text-align: center; }
+  .strip-name { justify-content: center; font-size: 27px; }
+  .strip-name .mono { display: none; }
+  .strip-job { margin-top: 4px; font-size: 16px; }
   .strip-controls { flex-wrap: wrap; }
+  /* The marks on each side are what a thumb uses. These stay for a keyboard and a screen reader. */
+  .strip .icon-btn { position: absolute; bottom: calc(var(--run) + 60px); left: 0; background: var(--ground); }
+  .strip .icon-btn[aria-label='Next agent'] { left: auto; right: 0; }
+  .strip .icon-btn:not(:focus-visible) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .strip-run { flex: 1; margin: 0; --h: var(--run); border-color: transparent; background: var(--ivory); color: var(--ground); font-size: 16.5px; }
-  .strip .icon-btn { position: absolute; bottom: calc(var(--run) + 20px); width: 48px; height: 48px; border-color: transparent; }
-  .strip .icon-btn[aria-label='Previous agent'] { left: -4px; }
-  .strip .icon-btn[aria-label='Next agent'] { right: -4px; }
-  .strip-ask { margin: 6px 0 0; justify-items: center; font-size: 15px; }
 
-  .hero-more { display: block; padding-bottom: 18px; text-align: center; }
-  .hero-more a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 4px; padding-inline: 14px; color: var(--ivory); font-size: 15.5px; font-weight: 500; }
-  .hero-more p { font-size: 13px; line-height: 1.4; }
+  .hero-more { display: grid; justify-items: start; padding: 56px 5.6vw 0; }
+  .hero-pitch { max-width: 24em; color: var(--ivory); font-size: 21px; line-height: 1.45; letter-spacing: -0.02em; text-wrap: pretty; }
+  .hero-more .btn { margin-top: 26px; }
+  .hero-today { margin-top: 18px; font-size: 14px; line-height: 1.5; }
 }
-@media (max-width: 800px) and (max-height: 760px) { .strip-ask { display: none; } }
-@media (max-width: 800px) and (max-height: 620px) { .hero h1 { font-size: min(13vw, 74px); } .hero .lede { margin-top: 12px; font-size: 15px; } }
+@media (max-width: 800px) and (max-height: 620px) { .hero h1 { font-size: min(13vw, 74px); } }
 
 /* Shared by every section under the hero. Each section has its own composition and its own file. */
 .home-section { position: relative; padding: clamp(96px, 13vw, 200px) var(--gutter) 0; }

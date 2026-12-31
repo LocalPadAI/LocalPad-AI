@@ -6,6 +6,7 @@ import { useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode }
 import { FIXTURES } from '@/fixtures';
 import { agentFromFixture } from '@/lib/agent';
 import { firstQuestion } from '@/lib/chat/first-question';
+import { PITCH, TODAY } from './home/words';
 import { Avatar } from './Avatar';
 import { Icon } from './Icon';
 import { useRuntime } from './Runtime';
@@ -15,8 +16,6 @@ import { useOffset, useOffsetStyle, useWheel } from './useWheel';
 const agents = FIXTURES.map(agentFromFixture);
 const COUNT = agents.length;
 const wrap = (i: number) => ((i % COUNT) + COUNT) % COUNT;
-
-const TODAY = 'Four examples run today. Launching a token isn’t open yet.';
 
 function Coin({ position, index }: { position: MotionValue<number>; index: number }) {
   return <motion.div className="strip-coin" style={useOffsetStyle(position, index, COUNT)}><Avatar seed={agents[index]!.seed} /></motion.div>;
@@ -82,12 +81,21 @@ export function HomeHero() {
     choose(wheel.release(-info.offset.x / pitch.current, -info.velocity.x / pitch.current));
   };
 
+  /** A tap on the mark runs its agent. On a phone the ones beside it can be tapped too, and come to the front. */
+  const tap = (e: MouseEvent<HTMLElement>) => {
+    if (dragged.current) return;
+    const front = e.currentTarget.querySelectorAll('.strip-coin')[active]!.getBoundingClientRect();
+    if (e.clientX < front.left) move(-1);
+    else if (e.clientX > front.right) move(1);
+    else run(e);
+  };
+
   return (
     <>
       <section className="hero-copy">
         <p className="kicker"><Icon name="solana" />For Solana tokens</p>
         <h1>AI agents,<br /><em>on your device.</em></h1>
-        <p className="lede">Ask a token’s AI agent, and a small open model answers from its notes inside your browser. <span className="wide-only">{TODAY}</span></p>
+        <p className="lede">{PITCH} {TODAY}</p>
         <form className="hero-actions" action="/">
           <Link href="/discover" className="btn btn-primary">Explore agents<Icon name="arrow" /></Link>
           <button name="run" value={agent.seed} className="btn btn-quiet" onClick={run}>Try {agent.manifest.name}</button>
@@ -97,7 +105,7 @@ export function HomeHero() {
       <section className="strip-area" aria-label="Example agents" onKeyDown={keys}>
         <div className="strip" ref={strip}>
           <motion.div className="strip-agent" onPanStart={grab} onPan={pan} onPanEnd={release}>
-            <div className="strip-rosette" data-run-origin="strip" data-thread-knot onClick={(e) => { if (!dragged.current) run(e); }}>{agents.map((a, i) => <Coin key={a.key} position={position} index={i} />)}</div>
+            <div className="strip-rosette" data-run-origin="strip" data-thread-knot onClick={tap}>{agents.map((a, i) => <Coin key={a.key} position={position} index={i} />)}</div>
             <div className="strip-text">
               {agents.map((a, i) => (
                 <Words key={a.key} className="strip-words" position={position} index={i} active={i === active}>
@@ -121,10 +129,6 @@ export function HomeHero() {
             ))}
           </button>
         )}
-        <div className="narrow-only hero-more">
-          <Link href="/discover">Explore agents<Icon name="arrow" size={16} /></Link>
-          <p>{TODAY}</p>
-        </div>
       </section>
     </>
   );

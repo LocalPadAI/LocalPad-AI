@@ -19,7 +19,8 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
     const built = page.getByRole('region', { name: 'Built with parts you can inspect' });
-    expect(await built.evaluate((e) => e.previousElementSibling?.className)).toBe('hero');
+    // On a phone the short introduction stands between the two. Wider, it is part of the hero.
+    expect(await built.evaluate((e) => { let above = e.previousElementSibling; while (above && getComputedStyle(above).display === 'none') above = above.previousElementSibling; return above?.className; })).toBe(width > 800 ? 'hero' : 'hero-more');
     for (const [name, host] of PROJECTS) {
       await expect(built.getByRole('link', { name, exact: true })).toHaveAttribute('href', new RegExp(`^https://(www\\.)?${host.replace('.', '\\.')}`));
     }
