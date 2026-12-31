@@ -8,7 +8,7 @@ type Group = { title: string; links: readonly { href: string; label: string }[] 
 
 const PAGES: readonly Group[] = [
   { title: 'Use', links: [{ href: '/discover', label: 'Discover' }, { href: '/create', label: 'Create agent' }, { href: '/device', label: 'Device settings' }] },
-  { title: 'Understand', links: [{ href: '/how-it-works', label: 'How it works' }, { href: '/proof', label: 'Proof' }, { href: '/roadmap', label: 'Roadmap' }] },
+  { title: 'Understand', links: [{ href: '/how-it-works', label: 'How it works' }, { href: '/technology', label: 'Technology' }, { href: '/proof', label: 'Proof' }, { href: '/roadmap', label: 'Roadmap' }] },
   { title: 'Legal', links: [{ href: '/terms', label: 'Terms' }, { href: '/privacy', label: 'Privacy' }] },
 ];
 const OUTSIDE: readonly { title: string; links: readonly (readonly [PublicLink, string])[] }[] = [

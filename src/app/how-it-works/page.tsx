@@ -36,7 +36,7 @@ export default function HowItWorksPage() {
               <p className="guide-figure numeric">{total}</p>
             </div>
             <div className="guide-download-text">
-              <p>That’s one AI model, fetched after you press Download &amp; run. It stays in this browser, and every LocalPad agent uses the same copy.</p>
+              <p>That’s the default AI model, fetched after you press Download &amp; run. It stays in this browser, and every LocalPad agent uses the same copy. You can choose another model before the download.</p>
               <dl className="facts">
                 <div><dt>Model</dt><dd>{DEFAULT_PROFILE.family}</dd></div>
                 <div><dt>License</dt><dd>{DEFAULT_PROFILE.license}</dd></div>

@@ -6,31 +6,38 @@ import { FIXTURES } from '@/fixtures';
 import { agentFromFixture } from '@/lib/agent';
 import { dropSession } from '@/lib/chat/session';
 import { engineHost, type EngineState } from '@/lib/engine/host';
-import { DEFAULT_PROFILE, formatBytes } from '@/lib/engine/profiles';
+import { modelChoice } from '@/lib/engine/choice';
+import { usableBinding } from '@/lib/engine/compat';
+import { inspect } from '@/lib/engine/inspect';
+import { formatBytes, MODELS, type ModelProfile } from '@/lib/engine/profiles';
 import type { EngineErrorCode } from '@/lib/engine/types';
+import { forgetOffline, offlinePages } from '@/lib/offline';
 import { onStoreChange, store } from '@/lib/store/db';
+import { ownDocuments } from '@/lib/store/documents';
 import { Icon } from '../../Icon';
+import { ContextLegend, ContextThread, Readings } from '../../Inspector';
+import { ModelPicker } from '../../ModelPicker';
 import { useEngine, useRuntime } from '../../Runtime';
 import { ThreadProgress } from '../../ThreadBand';
+import { useModel, useModelCheck } from '../../useModel';
 import { Confirm } from './Confirm';
 
-const profile = DEFAULT_PROFILE;
 /** Keeps the number and its unit on one line. */
 const bytes = (n: number) => formatBytes(n).replace(' ', '\u00a0');
-const size = bytes(profile.bytes.total);
 const lyra = agentFromFixture(FIXTURES[0]!);
 
 export function DeviceSettings() {
   const engine = useEngine();
-  useEffect(() => {
-    if (engine.phase === 'idle') void engineHost().check(profile);
-  }, [engine.phase]);
+  const model = useModel();
+  const { profile } = model;
+  useModelCheck(model);
 
   return (
     <>
-      <Verdict engine={engine} />
-      <Checks engine={engine} />
-      <ModelFiles engine={engine} />
+      <Verdict engine={engine} profile={profile} />
+      <Checks engine={engine} profile={profile} />
+      <ModelFiles engine={engine} profile={profile} />
+      <RuntimeReport engine={engine} />
       <LocalRecords />
     </>
   );
@@ -39,17 +46,24 @@ export function DeviceSettings() {
 /** Codes that mean the device itself falls short. Everything else is a failure that can pass. */
 const SHORTFALL: readonly EngineErrorCode[] = ['insecure', 'no-webgpu', 'no-adapter', 'no-f16', 'limits'];
 const short = (e: EngineState) => Boolean(e.error && SHORTFALL.includes(e.error.code));
+/** Another model has everything it needs here, so only the chosen one is out of reach. */
+const another = (e: EngineState, profile: ModelProfile) => MODELS.some((m) => m !== profile && e.models && !e.models[m.profile].problem);
 
-function Verdict({ engine }: { engine: EngineState }) {
+type Part = { engine: EngineState; profile: ModelProfile };
+
+function Verdict({ engine, profile }: Part) {
   const checking = engine.phase === 'idle' || engine.phase === 'checking';
   let title: ReactNode = 'Checking this browser';
   let text: ReactNode = 'Looking for WebGPU, a graphics adapter and a cached model. This takes a moment and downloads nothing.';
-  if (short(engine)) {
+  if (short(engine) && another(engine, profile)) {
+    title = <>{profile.family}, {profile.label} <em>can’t run here</em></>;
+    text = <>{engine.error!.message} Another model fits this device. You can choose it below.</>;
+  } else if (short(engine)) {
     title = <>This browser can’t <em>run agents</em></>;
     text = <>{engine.error!.message} The model needs it, so agents can’t answer here. Try a current version of Chrome or Edge on a computer with a graphics chip from the last few years.</>;
   } else if (engine.phase === 'error') {
     title = engine.error?.code === 'storage' ? <>This browser is <em>short of space</em></> : <>The model <em>didn’t start</em></>;
-    text = <>{engine.error?.message} {engine.error?.code === 'storage' ? `The model needs ${size}. Free some disk space, then check again.` : 'You can check again, or run an agent to retry.'}</>;
+    text = <>{engine.error?.message} {engine.error?.code === 'storage' ? 'Free some disk space, then check again.' : 'You can check again, or run an agent to retry.'}</>;
   } else if (engine.phase === 'ready') {
     title = <>The model is <em>running here</em></>;
     text = 'It’s loaded in graphics memory for this tab. Any agent you open now starts straight away.';
@@ -67,7 +81,7 @@ function Verdict({ engine }: { engine: EngineState }) {
 
 type Check = { name: string; state: 'yes' | 'no' | 'unknown'; value: string; detail: string };
 
-function readChecks(engine: EngineState, free: number | null | undefined): Check[] {
+function readChecks(engine: EngineState, profile: ModelProfile): Check[] {
   const code = engine.error?.code;
   const waiting = (engine.phase === 'idle' || engine.phase === 'checking') && !engine.device;
   const order: EngineErrorCode[] = ['insecure', 'no-webgpu', 'no-adapter'];
@@ -75,6 +89,10 @@ function readChecks(engine: EngineState, free: number | null | undefined): Check
   const step = (at: number): Check['state'] => (waiting ? 'unknown' : failedAt === at ? 'no' : failedAt > -1 && failedAt < at ? 'unknown' : 'yes');
   const skipped = waiting ? 'Checking' : 'Not checked';
   const device = engine.device;
+  const f16 = device?.features.includes('shader-f16');
+  const piece = device ? usableBinding(device) : 0;
+  const free = engine.storage && Math.max(0, engine.storage.quota - engine.storage.usage);
+  const missing = profile.bytes.total - (engine.models?.[profile.profile].stored ?? 0);
   const chip = device ? [device.vendor, device.architecture].filter(Boolean).join(' ') : '';
   const chipName = chip && chip[0]!.toUpperCase() + chip.slice(1);
   const say = (state: Check['state'], yes: string, no: string) => (state === 'yes' ? yes : state === 'no' ? no : skipped);
@@ -82,28 +100,26 @@ function readChecks(engine: EngineState, free: number | null | undefined): Check
   return [
     { name: 'Secure page', state: step(0), value: say(step(0), 'Yes', 'No'), detail: 'Browsers only allow local AI on https pages.' },
     { name: 'WebGPU', state: step(1), value: say(step(1), 'Available', 'Not offered here'), detail: 'Lets a web page use the graphics chip. The model needs it.' },
-    { name: 'Graphics adapter', state: code === 'limits' ? 'no' : adapter, value: code === 'limits' ? 'Too small' : say(adapter, chipName || 'Found', 'None found'), detail: 'The chip that does the work. Some browsers hide its name.' },
+    { name: 'Graphics adapter', state: adapter, value: say(adapter, chipName || 'Found', 'None found'), detail: 'The chip that does the work. Some browsers hide its name.' },
     {
-      name: '16-bit shaders', state: device ? (device.shaderF16 ? 'yes' : 'unknown') : 'unknown', value: device ? (device.shaderF16 ? 'Supported' : 'Not supported') : skipped,
-      detail: 'Optional. The model LocalPad uses today works without them.',
+      name: 'Largest piece a shader can use', state: !device ? 'unknown' : piece >= profile.gpu.largestTensor.bytes ? 'yes' : 'no', value: device ? (piece ? bytes(piece) : 'Too small') : skipped,
+      detail: `What WebLLM can use at once on this adapter. The largest part of the model takes ${bytes(profile.gpu.largestTensor.bytes)}.`,
     },
     {
-      name: 'Storage free for this site', state: typeof free === 'number' ? (free > profile.bytes.total || engine.cached ? 'yes' : 'no') : 'unknown',
-      value: free === undefined ? 'Checking' : free === null ? 'Not reported' : `About ${bytes(free)}`, detail: `An estimate from the browser. The model takes ${size}.`,
+      name: '16-bit shaders', state: !device ? 'unknown' : f16 ? 'yes' : profile.requiresF16 ? 'no' : 'unknown', value: device ? (f16 ? 'Supported' : 'Not supported') : skipped,
+      detail: profile.requiresF16 ? 'The model you chose is compiled to use them.' : 'Optional. The chosen model works without them.',
     },
+    {
+      name: 'Storage free for this site', state: free === null ? 'unknown' : missing <= 0 || free >= missing ? 'yes' : 'no',
+      value: waiting ? 'Checking' : free === null ? 'Not reported' : `About ${bytes(free)}`, detail: missing <= 0 ? 'An estimate from the browser. The model is already here.' : `An estimate from the browser. ${bytes(missing)} of the model is still to download.`,
+    },
+    { name: 'Graphics memory', state: 'unknown', value: 'Unknown', detail: `Browsers don’t reveal it. WebLLM says this model needs about ${bytes(profile.gpu.webllmNeedsMB * 1e6)}, and only starting it shows whether that fits.` },
   ];
 }
 
-function Checks({ engine }: { engine: EngineState }) {
-  const [free, setFree] = useState<number | null>();
-  useEffect(() => {
-    let live = true;
-    const estimate = navigator.storage?.estimate ? navigator.storage.estimate() : Promise.reject(new Error('unavailable'));
-    estimate.then((e) => live && setFree(e.quota ? Math.max(0, e.quota - (e.usage ?? 0)) : null), () => live && setFree(null));
-    return () => { live = false; };
-  }, [engine.cached, engine.phase]);
+function Checks({ engine, profile }: Part) {
   const busy = engine.phase === 'checking' || engine.phase === 'fetching' || engine.phase === 'compiling' || engine.phase === 'ready';
-  const lacking = short(engine);
+  const lacking = short(engine) && !another(engine, profile);
 
   return (
     <section className="device-checks" aria-labelledby="checks">
@@ -124,7 +140,7 @@ function Checks({ engine }: { engine: EngineState }) {
         <button type="button" className="btn btn-small" disabled={busy} onClick={() => void engineHost().check(profile)}><Icon name="retry" size={16} />Check again</button>
       </div>
       <dl className="check-list">
-        {readChecks(engine, free).map((c) => (
+        {readChecks(engine, profile).map((c) => (
           <div key={c.name} data-state={c.state}>
             <dt>{c.name}<span>{c.detail}</span></dt>
             <dd>{c.state === 'yes' && <Icon name="check" size={17} />}{c.value}</dd>
@@ -135,7 +151,8 @@ function Checks({ engine }: { engine: EngineState }) {
   );
 }
 
-function ModelFiles({ engine }: { engine: EngineState }) {
+function ModelFiles({ engine, profile }: Part) {
+  const size = bytes(profile.bytes.total);
   const { openRun, notify } = useRuntime();
   const { phase, cached } = engine;
   const loading = phase === 'fetching' || phase === 'compiling';
@@ -149,7 +166,11 @@ function ModelFiles({ engine }: { engine: EngineState }) {
       : short(engine) ? (cached ? 'This browser can’t run the model, so you can remove the files.' : 'This browser can’t run the model, so LocalPad won’t download it.')
       : cached ? 'Agents start from these files without a download. Removing them affects every LocalPad agent in this browser.'
         : `The first agent you run asks before it downloads ${size}. After that every agent shares the files.`;
-  const remove = () => void engineHost().removeModel(profile).then(() => notify('Model files removed'), () => notify('The files couldn’t be removed. Reload the page and try again.'));
+  // Deleting takes a moment, and the pressed button gets the focus back before it disappears.
+  const settle = () => requestAnimationFrame(() => { if (document.activeElement === document.body) document.getElementById('model')?.focus(); });
+  const remove = (m: ModelProfile) => void engineHost().removeModel(m).then(() => { notify('Model files removed'); settle(); }, () => notify('The files couldn’t be removed. Reload the page and try again.'));
+  const others = MODELS.filter((m) => m !== profile && (engine.models?.[m.profile].stored ?? 0) > 0);
+  const partly = !cached && !loading && (engine.models?.[profile.profile].stored ?? 0) > 0;
   const unload = () => void engineHost().unload().then(() => notify('Model unloaded from memory'));
 
   return (
@@ -161,29 +182,61 @@ function ModelFiles({ engine }: { engine: EngineState }) {
         <div className="device-model-actions">
           {loading && <button type="button" className="btn" onClick={() => engineHost().stop()}>Stop</button>}
           {phase === 'ready' && <button type="button" className="btn" onClick={unload}>Unload from memory</button>}
-          {cached && !loading && (
+          {(cached || partly) && !loading && (
             <Confirm
               trigger={<button type="button" className="btn"><Icon name="trash" />Remove model files</button>}
-              title="Remove the model files?" action="Remove files" onConfirm={remove} fallback="model"
+              title="Remove the model files?" action="Remove files" onConfirm={() => remove(profile)} fallback="model"
             >
-              <p>This deletes {size} from this browser{phase === 'ready' ? ' and stops the model' : ''}. Running an agent again means downloading it again. Drafts, saved agents and chats stay.</p>
+              <p>This deletes {bytes(cached ? profile.bytes.total : engine.models![profile.profile].stored)} from this browser{phase === 'ready' ? ' and stops the model' : ''}. Running an agent again means downloading it again. Drafts, saved agents and chats stay.</p>
             </Confirm>
           )}
           {cached === false && !loading && !short(engine) && <button type="button" className="btn" onClick={() => openRun(lyra)}><Icon name="play" size={15} />Run Lyra</button>}
         </div>
       </div>
-      <dl className="facts">
-        <div><dt>Model</dt><dd>{profile.family}, {profile.label}</dd></div>
-        <div><dt>Size</dt><dd className="numeric">{size}</dd></div>
-        <div><dt>License</dt><dd>{profile.license}</dd></div>
-        <div><dt>Source</dt><dd><a className="text-link" href={profile.source} target="_blank" rel="noreferrer">huggingface.co</a></dd></div>
-        {engine.loadMs !== null && <div><dt>Last start took</dt><dd className="numeric">{(engine.loadMs / 1000).toFixed(1)} s</dd></div>}
-      </dl>
+      <div className="device-model-choice">
+        <ModelPicker selected={profile} />
+        {others.length > 0 && !loading && (
+          <ul className="other-files" aria-label="Files of other models">
+            {others.map((m) => (
+              <li key={m.modelId}>
+                <span>{m.family}, {m.label} is also here, {bytes(engine.models![m.profile].stored)}</span>
+                <Confirm trigger={<button type="button" className="btn btn-small" aria-label={`Remove ${m.family}, ${m.label}`}>Remove</button>} title={`Remove ${m.family}, ${m.label}?`} action="Remove files" onConfirm={() => remove(m)} fallback="model">
+                  <p>This deletes {bytes(engine.models![m.profile].stored)} from this browser. The model you chose stays.</p>
+                </Confirm>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }
 
-type Counts = { drafts: number; saved: number; recents: number; chats: number };
+/** The full inspector. The same figures sit under every conversation in short form. */
+function RuntimeReport({ engine }: { engine: EngineState }) {
+  const now = inspect(engine);
+  return (
+    <section className="device-report" aria-labelledby="report">
+      <div className="device-data-head">
+        <h2 id="report">What the runtime <em>reports</em></h2>
+        <p>These figures come from WebLLM and your browser. A blank means nothing was measured, and says why. Nothing here is sent.</p>
+      </div>
+      {now.simulated && <p className="sim-notice">Simulated engine. No model runs, so there are no speeds to show.</p>}
+      {!now.simulated && (
+        <div className="report-window">
+          <ContextThread context={now.context} />
+          {now.context ? <ContextLegend context={now.context} /> : <p className="context-legend">The model’s context window. Ask an agent something, and the part it used opens here.</p>}
+        </div>
+      )}
+      <div className="report-lists">
+        <div><h3>Last answer</h3><Readings list={now.answer} label="Last answer" /><h3>Model</h3><Readings list={now.model} label="Model" /></div>
+        <div><h3>Graphics</h3><Readings list={now.graphics} label="Graphics" /></div>
+      </div>
+    </section>
+  );
+}
+
+type Counts = { drafts: number; saved: number; recents: number; chats: number; documents: number; pages: number };
 
 function useCounts(): Counts | 'blocked' | null {
   const [counts, setCounts] = useState<Counts | 'blocked' | null>(null);
@@ -191,13 +244,13 @@ function useCounts(): Counts | 'blocked' | null {
     let turn = 0;
     const load = async () => {
       const mine = ++turn;
-      const next = await Promise.all([store.drafts.list(), store.saved.list(), store.recents.list(), store.transcripts.list()])
-        .then(([d, s, r, t]) => ({ drafts: d.length, saved: s.length, recents: r.length, chats: t.length }), () => 'blocked' as const);
+      const next = await Promise.all([store.drafts.list(), store.saved.list(), store.recents.list(), store.transcripts.list(), ownDocuments.count(), offlinePages()])
+        .then(([d, s, r, t, documents, p]) => ({ drafts: d.length, saved: s.length, recents: r.length, chats: t.length, documents, pages: p.length }), () => 'blocked' as const);
       if (mine === turn) setCounts(next);
     };
     void load();
-    const off = onStoreChange(() => void load());
-    return () => { turn = -1; off(); };
+    const off = [onStoreChange(() => void load()), ownDocuments.subscribe(() => void load())];
+    return () => { turn = -1; off.forEach((stop) => stop()); };
   }, []);
   return counts;
 }
@@ -206,7 +259,9 @@ const erase = {
   drafts: async () => { for (const d of await store.drafts.list()) await store.drafts.remove(d.id); },
   saved: async () => { for (const s of await store.saved.list()) await store.saved.toggle(s.key); },
   recents: () => store.recents.clear(),
+  pages: () => forgetOffline(),
   chats: async () => { for (const t of await store.transcripts.list()) { dropSession(t.agentKey); await store.transcripts.remove(t.agentKey); } },
+  documents: () => ownDocuments.clear(),
 };
 
 function LocalRecords() {
@@ -217,7 +272,10 @@ function LocalRecords() {
     const open = [...FIXTURES.map((f) => `example:${f.id}`), ...(await store.recents.list()).map((r) => r.key), ...(await store.transcripts.list()).map((t) => t.agentKey), ...(await store.drafts.list()).map((d) => `draft:${d.id}`)];
     open.forEach(dropSession);
     await store.clearAll();
-    await engineHost().removeModel(profile);
+    await ownDocuments.clear();
+    await forgetOffline();
+    await engineHost().removeAllModels();
+    modelChoice.set(null);
   };
 
   const rows = [
@@ -225,6 +283,8 @@ function LocalRecords() {
     { id: 'saved', name: 'Saved agents', about: 'Your bookmarks. The agents themselves are public.', action: 'Erase saved', title: 'Erase your saved agents?', warn: 'This empties the Saved list in Discover. The agents stay where they are.', done: 'Saved agents erased' },
     { id: 'recents', name: 'Recently opened', about: 'The last agents you ran, up to 12.', action: 'Erase recents', title: 'Erase recently opened?', warn: 'This empties the Recently opened list in Discover.', done: 'Recently opened erased' },
     { id: 'chats', name: 'Saved chats', about: 'Only conversations where you pressed Save chat.', action: 'Erase chats', title: 'Erase every saved chat?', warn: 'Saved chats exist only in this browser, so they can’t be brought back.', done: 'Saved chats erased' },
+    { id: 'documents', name: 'Your documents', about: 'Files you added to a chat. No agent’s creator can see them.', action: 'Erase documents', title: 'Erase your documents?', warn: 'The copies LocalPad keeps are deleted. The original files on your computer stay.', done: 'Documents erased' },
+    { id: 'pages', name: 'Pages kept for offline', about: 'Agents that open without a connection, once their model is here too.', action: 'Erase pages', title: 'Erase the pages kept for offline?', warn: 'These agents need a connection the next time you open them. Chats and models stay.', done: 'Offline pages erased' },
   ] as const;
 
   return (
@@ -254,12 +314,12 @@ function LocalRecords() {
               })}
             </ul>
             <div className="device-everything">
-              <p>Start over: erase the lists above, your settings and the model files. {Boolean(counts?.drafts) && <Link className="text-link" href="/create">Export drafts first</Link>}</p>
+              <p>Start over: erase the lists above, your settings and every model file. {Boolean(counts?.drafts) && <Link className="text-link" href="/create">Export drafts first</Link>}</p>
               <Confirm
                 trigger={<button type="button" className="btn"><Icon name="trash" />Erase everything</button>}
                 title="Erase everything LocalPad keeps here?" action="Erase everything" onConfirm={() => act(everything, 'Everything was erased from this browser')} fallback="data"
               >
-                <p>Drafts, saved agents, recents, saved chats, settings and the model files are deleted from this browser. You can’t undo this. Published agents aren’t affected.</p>
+                <p>Drafts, saved agents, recents, saved chats, your documents, offline pages, settings and every model are deleted from this browser. You can’t undo this. Published agents aren’t affected.</p>
               </Confirm>
             </div>
           </>

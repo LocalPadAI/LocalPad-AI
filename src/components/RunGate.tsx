@@ -4,11 +4,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Agent } from '@/lib/agent';
 import { firstQuestion, useFirstQuestion } from '@/lib/chat/first-question';
 import { engineHost, type EngineState } from '@/lib/engine/host';
-import { formatBytes, resolveProfile, type ModelProfile } from '@/lib/engine/profiles';
+import { DEFAULT_PROFILE, formatBytes, MODELS, type ModelProfile, type Resolved } from '@/lib/engine/profiles';
 import { sendThread } from './flight';
+import { graphicsNeed, ModelPicker } from './ModelPicker';
 import { NotesList } from './Notes';
 import { useEngine } from './Runtime';
 import { ThreadProgress } from './ThreadBand';
+import { useModel, useModelCheck } from './useModel';
 
 /**
  * Everything between "Run locally" and a conversation: what will be downloaded, from where, and how
@@ -16,37 +18,51 @@ import { ThreadProgress } from './ThreadBand';
  */
 export function RunGate({ agent, children, compact = false, questions = false }: { agent: Agent; children: ReactNode; compact?: boolean; questions?: boolean }) {
   const engine = useEngine();
-  const { profile, substituted } = resolveProfile(agent.manifest.runtimeProfile);
-  const [notes, setNotes] = useState(false);
-  const ready = engine.phase === 'ready' && engine.profile?.modelId === profile.modelId;
+  const model = useModel(agent.manifest.runtimeProfile);
+  const { profile, ready } = model;
+  const [view, setView] = useState<'stage' | 'notes' | 'models'>('stage');
   // Only a start that happened here earns the hand-over; a model that was already running does not.
   const [was, setWas] = useState(ready);
   const [justReady, setJustReady] = useState(false);
   if (was !== ready) { setWas(ready); setJustReady(ready); }
 
-  useEffect(() => {
-    if (engine.phase === 'idle') void engineHost().check(profile);
-  }, [engine.phase, profile]);
+  useModelCheck(model);
 
   if (ready) return <>{engine.kind === 'simulated' && <SimulatedNotice />}{justReady && <HandOver />}{children}</>;
-  if (notes) {
+  if (view === 'notes') {
     return (
       <div className="run-body">
         <NotesList manifest={agent.manifest} />
-        <div className="run-actions"><button type="button" className="btn" onClick={() => setNotes(false)}>Back to running {agent.manifest.name}</button></div>
+        <div className="run-actions"><button type="button" className="btn" onClick={() => setView('stage')}>Back to running {agent.manifest.name}</button></div>
+      </div>
+    );
+  }
+  if (view === 'models') {
+    return (
+      <div className="run-body" data-view="models">
+        <div><h3>Choose a model</h3><p>LocalPad remembers it on this device and uses it for every agent. Nothing is downloaded until you press the button on the next screen.</p></div>
+        <ModelPicker selected={profile} />
+        <div className="run-actions"><button type="button" className="btn btn-primary" onClick={() => setView('stage')}>Continue with {profile.family}</button></div>
       </div>
     );
   }
   return (
     <div className="run-body" data-compact={compact} data-phase={engine.phase} data-questions={(questions && ASKABLE.has(engine.phase)) || undefined}>
       {engine.kind === 'simulated' && <SimulatedNotice />}
-      <div className="run-stage" aria-live="polite"><div key={engine.phase}><Stage engine={engine} agent={agent} profile={profile} /></div></div>
+      <div className="run-stage" aria-live="polite"><div key={engine.phase}><Stage engine={engine} agent={agent} profile={profile} onModels={() => setView('models')} /></div></div>
       {!questions && ASKABLE.has(engine.phase) && <WaitingQuestion agent={agent} />}
-      {substituted && <p className="field-hint">This agent asks for the larger Balanced model. This release has only verified Compact, so Compact will run.</p>}
-      <Actions engine={engine} profile={profile} onNotes={() => setNotes(true)} />
+      <ModelNote {...model} />
+      <Actions engine={engine} profile={profile} onNotes={() => setView('notes')} onModels={() => setView('models')} />
       {questions && ASKABLE.has(engine.phase) && <FirstQuestions agent={agent} />}
     </div>
   );
+}
+
+/** Says so whenever the model that runs is not the one the agent suggests. */
+function ModelNote({ profile, suggested, because }: Resolved) {
+  if (because === 'untested') return <p className="field-hint">This agent suggests {suggested.family}. We haven’t tested that model from start to finish, so {profile.family} runs unless you choose it.</p>;
+  if (because === 'chosen' && profile !== suggested) return <p className="field-hint">You chose {profile.family}, {profile.label} on this device. This agent suggests {suggested.family}, {suggested.label}.</p>;
+  return null;
 }
 
 const ASKABLE: ReadonlySet<EngineState['phase']> = new Set(['idle', 'checking', 'consent', 'fetching', 'compiling', 'stopped']);
@@ -94,6 +110,9 @@ function WaitingQuestion({ agent }: { agent: Agent }) {
   return <div className="waiting-question"><p>{chosen}</p><p className="field-hint">{agent.manifest.name} answers this once the model is ready.</p></div>;
 }
 
+/** Reasons that can belong to one model, while a smaller one still runs. */
+const MODEL_ONLY: ReadonlySet<string> = new Set(['no-f16', 'limits']);
+
 const ERROR_TITLE: Record<string, string> = {
   network: 'The download failed', storage: 'There is not enough storage', integrity: 'A model file did not match', 'device-lost': 'The model stopped running',
 };
@@ -102,9 +121,10 @@ function SimulatedNotice() {
   return <p className="sim-notice">Simulated engine. Replies repeat the notes, and no model is running.</p>;
 }
 
-function Stage({ engine, agent, profile }: { engine: EngineState; agent: Agent; profile: ModelProfile }) {
+function Stage({ engine, agent, profile, onModels }: { engine: EngineState; agent: Agent; profile: ModelProfile; onModels: () => void }) {
   const name = agent.manifest.name;
   const total = formatBytes(profile.bytes.total);
+  const here = engine.models?.[profile.profile].stored ?? 0;
   switch (engine.phase) {
     case 'idle':
     case 'checking':
@@ -120,11 +140,13 @@ function Stage({ engine, agent, profile }: { engine: EngineState; agent: Agent; 
               : `${name} needs an AI model. It downloads once and stays in this browser, and every LocalPad agent can use it. Your questions are answered in this tab and are not sent anywhere.`}
           </p>
           <dl className="facts">
-            <div><dt>Model</dt><dd>{profile.family}, {profile.label}</dd></div>
-            <div><dt>Download</dt><dd className="numeric">{engine.cached ? 'None, already on this device' : total}</dd></div>
+            <div><dt>Model</dt><dd>{profile.family}, {profile.label}<button type="button" className="change" onClick={onModels}>Change</button></dd></div>
+            <div><dt>Download</dt><dd className="numeric">{engine.cached ? 'None, already on this device' : here ? `${formatBytes(profile.bytes.total - here)} left of ${total}` : total}</dd></div>
+            <div><dt>Graphics memory it needs</dt><dd className="numeric">About {graphicsNeed(profile)}</dd></div>
             <div><dt>From</dt><dd>{engine.cached ? 'This browser’s storage' : 'huggingface.co'}</dd></div>
             {engine.storage && !engine.cached && <div><dt>Storage free here</dt><dd className="numeric">{formatBytes(engine.storage.quota - engine.storage.usage)}</dd></div>}
           </dl>
+          {!profile.tested && <p className="notice warn"><strong>Not tested yet</strong>We haven’t run {profile.family}, {profile.label} from start to finish. It may fail to start or answer badly.</p>}
         </>
       );
     case 'fetching': {
@@ -154,25 +176,27 @@ function Stage({ engine, agent, profile }: { engine: EngineState; agent: Agent; 
     case 'unsupported':
       return (
         <>
-          <h3>This browser can’t run {name}</h3>
-          <p>{engine.error?.message} Try a current version of Chrome or Edge on a computer with a graphics chip from the last few years.</p>
+          <h3>{engine.error && MODEL_ONLY.has(engine.error.code) && profile !== DEFAULT_PROFILE ? `This device can’t run ${profile.family}, ${profile.label}` : `This browser can’t run ${name}`}</h3>
+          <p>{engine.error?.message}{profile === DEFAULT_PROFILE && ' Try a current version of Chrome or Edge on a computer with a graphics chip from the last few years.'}</p>
           <p className="field-hint">You can still read everything {name} knows. LocalPad never switches to a remote AI.</p>
         </>
       );
   }
 }
 
-function Actions({ engine, profile, onNotes }: { engine: EngineState; profile: ModelProfile; onNotes: () => void }) {
+function Actions({ engine, profile, onNotes, onModels }: { engine: EngineState; profile: ModelProfile; onNotes: () => void; onModels: () => void }) {
   const start = () => void engineHost().start(profile);
   const { phase, cached } = engine;
   const loading = phase === 'fetching' || phase === 'compiling';
+  const other = (phase === 'unsupported' || phase === 'error') && MODELS.some((m) => m !== profile && !engine.models?.[m.profile].problem && engine.models);
   return (
     <div className="run-actions">
       {phase === 'consent' && <button type="button" className="btn btn-primary" onClick={start}>{cached ? 'Start with cached model' : 'Download & run'}</button>}
       {loading && <button type="button" className="btn" onClick={() => engineHost().stop()}>Stop</button>}
       {phase === 'stopped' && <button type="button" className="btn btn-primary" onClick={start}>{cached ? 'Start with cached model' : 'Resume download'}</button>}
       {phase === 'error' && <button type="button" className="btn btn-primary" onClick={start}>Try again</button>}
-      <button type="button" className={phase === 'unsupported' ? 'btn btn-primary' : 'btn btn-quiet'} onClick={onNotes}>Read project notes</button>
+      {other && <button type="button" className={phase === 'unsupported' ? 'btn btn-primary' : 'btn'} onClick={onModels}>Choose another model</button>}
+      <button type="button" className={phase === 'unsupported' && !other ? 'btn btn-primary' : 'btn btn-quiet'} onClick={onNotes}>Read project notes</button>
     </div>
   );
 }

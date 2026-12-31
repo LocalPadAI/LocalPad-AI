@@ -4,6 +4,7 @@ import { Icon } from '@/components/Icon';
 import type { Shown } from './Field';
 import { Check, TextField } from './Field';
 import { NotesEditor } from './NotesEditor';
+import { overLimit } from '@/lib/documents';
 import { formatBytes, PROFILES } from '@/lib/engine/profiles';
 import { LIMITS, type Capability, type Manifest } from '@/lib/manifest';
 
@@ -21,7 +22,7 @@ export function AgentStep({ manifest, name, onChange, shown, openNote }: { manif
     <>
       <TextField id="role" label="Role" value={manifest.role} max={LIMITS.role} shown={shown} onChange={(role) => onChange({ role })} placeholder="Community editor" />
       <TextField id="instructions" label="Instructions" value={manifest.instructions} max={LIMITS.instructions} multiline rows={3} shown={shown} onChange={(instructions) => onChange({ instructions })} placeholder="Say what to do, what to keep exact and what to avoid." />
-      <NotesEditor notes={manifest.knowledge} onChange={(knowledge) => onChange({ knowledge })} shown={shown} initialOpen={openNote} />
+      <NotesEditor notes={manifest.knowledge} fits={(adding) => overLimit(manifest, adding)} onChange={(knowledge) => onChange({ knowledge })} shown={shown} initialOpen={openNote} />
 
       <div className="field" role="group" aria-labelledby="prompts-label">
         <div className="field-top">
@@ -52,9 +53,9 @@ export function AgentStep({ manifest, name, onChange, shown, openNote }: { manif
           const p = PROFILES[id];
           return (
             <div className="choice" key={id}>
-              <input id={id} type="radio" name="model" checked={manifest.runtimeProfile === id && p.offered} disabled={!p.offered} onChange={() => onChange({ runtimeProfile: id })} aria-describedby={`${id}-hint`} />
+              <input id={id} type="radio" name="model" checked={manifest.runtimeProfile === id && p.tested} disabled={!p.tested} onChange={() => onChange({ runtimeProfile: id })} aria-describedby={`${id}-hint`} />
               <label htmlFor={id}>{p.label}</label>
-              <p className="field-hint" id={`${id}-hint`}>{p.offered ? `${p.family}. Visitors download ${formatBytes(p.bytes.total)} once and reuse it for every agent.` : `${p.family}. Not verified yet.`}</p>
+              <p className="field-hint" id={`${id}-hint`}>{p.tested ? `${p.family}. Visitors download ${formatBytes(p.bytes.total)} once and reuse it for every agent. They can choose another model on their own device.` : `${p.family}. We haven’t tested it from start to finish, so agents can’t suggest it yet. Visitors can still choose it themselves.`}</p>
             </div>
           );
         })}

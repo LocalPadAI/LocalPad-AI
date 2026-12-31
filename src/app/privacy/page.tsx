@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Ledger, Legal, Outside, type LegalSection } from '@/components/info/Legal';
-import { DEFAULT_PROFILE, formatBytes } from '@/lib/engine/profiles';
+import { formatBytes, MODELS } from '@/lib/engine/profiles';
 import { publicConfig } from '@/server/config';
 
 export const metadata: Metadata = { title: 'Privacy', description: 'What LocalPad keeps in your browser, what its server receives and which other companies are involved.' };
 
-const size = formatBytes(DEFAULT_PROFILE.bytes.total).replace(' ', '\u00a0');
+const sizes = MODELS.map((m) => m.bytes.total);
+const size = `Between ${formatBytes(Math.min(...sizes)).replace(' ', '\u00a0')} and ${formatBytes(Math.max(...sizes)).replace(' ', '\u00a0')} for each model`;
 
 export default function PrivacyPage() {
   // The server's own settings decide what this page says is open, so the two can't disagree.
@@ -28,12 +29,15 @@ export default function PrivacyPage() {
           <p>LocalPad stores these on your device. They stay there unless you publish a draft.</p>
           <Ledger rows={[
             { name: 'Model files', text: `${size}, downloaded once after you agree. They are in the browser’s cache storage, under names that start with webllm.` },
-            { name: 'Drafts', text: 'Agents you write in Studio, with their notes and images.' },
+            { name: 'Your documents', text: 'The text of files you give an agent on its page, cut into passages. They are used only for your own questions, and never become part of the agent.' },
+            { name: 'Pages for offline use', text: 'The agent pages you opened, with this site’s code and fonts. They hold no question or answer. They are in cache storage, under names that start with localpad-offline.' },
+            { name: 'Your choice of model', text: 'In local storage, if you changed it.' },
+            { name: 'Drafts', text: 'Agents you write in Studio, with their notes and images. Notes made from a file are part of the draft, so they become public if you publish it.' },
             { name: 'Saved and recent agents', text: 'Which agents you saved, and the last 12 you ran.' },
             { name: 'Saved chats', text: 'Only conversations where you pressed Save chat.' },
             { name: 'One unsaved draft', text: 'If you leave Studio in the middle of an edit, a copy goes to local storage. It moves back to your drafts the next time Studio opens.' },
           ]} />
-          <p>Everything except the model files and that copy is in a browser database named localpad. You can delete each kind, or all of it, in <Link className="text-link" href="/device">Device settings</Link>.</p>
+          <p>Your documents are in a browser database named localpad-documents. Drafts, agents and saved chats are in one named localpad. You can delete each kind, or all of it, in <Link className="text-link" href="/device">Device settings</Link>.</p>
         </>
       ),
     },

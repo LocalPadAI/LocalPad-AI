@@ -7,7 +7,7 @@ test('the footer reaches every page and shows only links that exist', async ({ p
   const footer = page.getByRole('contentinfo');
   for (const group of ['Use', 'Understand', 'Legal']) await expect(footer.getByRole('list', { name: group })).toBeVisible();
   const hrefs = await footer.getByRole('link').evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''));
-  expect(hrefs).toEqual(expect.arrayContaining(['/discover', '/create', '/device', '/how-it-works', '/proof', '/roadmap', '/terms', '/privacy']));
+  expect(hrefs).toEqual(expect.arrayContaining(['/discover', '/create', '/device', '/how-it-works', '/technology', '/proof', '/roadmap', '/terms', '/privacy']));
   for (const href of hrefs) {
     if (href.startsWith('/')) expect((await request.get(href)).status(), href).toBe(200);
     else expect(href).toMatch(/^(https:\/\/|mailto:)[^\s]+$/);
@@ -64,7 +64,7 @@ test('nothing scrolls sideways', async ({ page }) => {
     await page.goto(path);
     for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 800 });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} at ${width}`).toBeLessThanOrEqual(0);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth), { message: `${path} at ${width}` }).toBeLessThanOrEqual(0);
     }
   }
 });

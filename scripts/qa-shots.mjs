@@ -24,6 +24,7 @@ async function visit(width, height, { cached = false, live = false, reduced = fa
   const wholePage = async (name) => {
     const steps = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight / innerHeight));
     for (let i = 0; i < steps; i++) { await page.mouse.wheel(0, height); await page.waitForTimeout(250); }
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     await shot(name, { fullPage: true });
   };
   await body({ page, shot, wholePage, go: (path) => page.goto(BASE + path) });
@@ -51,7 +52,7 @@ const studio = async ({ page, shot, go }) => {
 };
 const jobs = [[1440, 900], [390, 844]].flatMap(([w, h]) => [
   () => visit(w, h, { live: true }, async ({ shot, go, page }) => { await go('/'); await page.locator('.threads[data-ready=true]').waitFor({ timeout: 60_000 }); await shot('home'); }),
-  () => visit(w, h, {}, async ({ wholePage, shot, go }) => { await go('/'); await wholePage('home-full'); await go('/discover'); await shot('discover'); await go('/?run=lyra'); await shot('consent', { settle: 2800 }); }),
+  () => visit(w, h, {}, async ({ wholePage, shot, go }) => { await go('/'); await wholePage('home-full'); await go('/discover'); await shot('discover'); await go('/technology'); await wholePage('technology'); await go('/device'); await shot('device', { fullPage: true }); await go('/?run=lyra'); await shot('consent', { settle: 2800 }); }),
   () => visit(w, h, { cached: true }, conversation),
   () => visit(w, h, { cached: true }, studio),
 ]);

@@ -17,6 +17,18 @@ Solana tokens with their own AI agent. The agent answers from its project's publ
 | Solana and Pump | Hold the tokens and the record of who created each one |
 | Next.js and PostgreSQL | Serve the pages and the list of published agents. Neither receives a question. |
 
+The page [/technology](https://localpad-psi.vercel.app/technology) follows one question through these parts.
+
+### Models
+
+| Model | Download | Needs | Run by us |
+| --- | --- | --- | --- |
+| Qwen3 0.6B, `Qwen3-0.6B-q4f32_1-MLC` (default) | 353 MB | WebGPU | Yes, see `QA.md` |
+| Qwen3 0.6B in 16-bit, `Qwen3-0.6B-q4f16_1-MLC` | 353 MB | WebGPU with `shader-f16` | Not yet |
+| Qwen3 1.7B, `Qwen3-1.7B-q4f16_1-MLC` | 986 MB | WebGPU with `shader-f16` | Not yet |
+
+The app compares each model with what the browser reports and gives the reason when one can't run. Browsers don't reveal how much graphics memory a device has, so the app shows only what the model needs.
+
 ## Check the privacy claim yourself
 
 1. Open an agent, press **Download & run** and wait until you can type.
@@ -35,7 +47,7 @@ npm run dev
 
 Open http://localhost:3100. Examples, drafts and local inference work with no configuration. `.env.example` lists every optional setting.
 
-A visitor needs a browser with WebGPU, and about 400 MB of free storage for one 353 MB download. Without WebGPU the notes, Discover and Studio still work.
+A visitor needs a browser with WebGPU, and about 400 MB of free storage for the 353 MB default model. Without WebGPU the notes, Discover and Studio still work.
 
 ## Check it
 
@@ -46,14 +58,16 @@ A visitor needs a browser with WebGPU, and about 400 MB of free storage for one 
 | `npm run test:publish` | Publishing with a pretend wallet and a pretend Solana. Stop other dev servers in this folder first. |
 | `npm run test:real` | The real model on WebGPU, with all outbound traffic blocked after loading. Build first. |
 | `node scripts/qa-shots.mjs` | Retakes the pictures in `docs/qa` |
-| `npm run measure:model` | Re-measures the pinned model's download size and file hashes |
+| `npm run measure:model` | Re-measures the pinned models: download sizes, file hashes, what they need and their structure |
 
 `QA.md` records what was tested and how. `STATUS.md` lists what is finished, what is switched off and what a release still needs.
 
 ## How it fits together
 
-- `src/lib/engine` loads WebLLM in a worker. `profiles.ts` pins the model revision, sizes and file hashes.
+- `src/lib/engine` loads WebLLM in a worker. `profiles.ts` pins each model's revision, sizes and file hashes, `compat.ts` checks them against the browser, and `inspect.ts` turns measurements into the figures under a chat.
 - `src/lib/retrieval.ts` picks the note excerpts. When nothing matches, the app says so and never asks the model.
+- `src/lib/documents.ts` cuts a visitor's text or Markdown file into passages. They stay in their own browser database and never enter a manifest.
+- `public/sw.js` and `src/lib/offline.ts` keep opened agent pages, so they load again without a connection. No conversation goes into those caches.
 - `src/lib/chat` builds the prompt within the model's context and keeps one session per agent and revision.
 - `src/lib/store/db.ts` keeps drafts, saved agents and saved chats in IndexedDB.
 - `src/server` holds the registry: wallet sign-in, creator proof, signed revisions and launch preparation. It has no route that accepts a conversation.

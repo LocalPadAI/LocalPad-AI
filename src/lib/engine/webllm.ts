@@ -1,9 +1,10 @@
 import type { InitProgressReport, WebWorkerMLCEngine } from '@mlc-ai/web-llm';
-import { isModelCached, removeModelFiles, wasmUrl } from './cache';
-import { probeWebGPU } from './probe';
+import { isModelCached, removeModelFiles, storedBytes, wasmUrl } from './cache';
+import { FILES } from './files';
+import { lookAtDevice } from './probe';
 import type { ModelProfile } from './profiles';
 import { toEngineError } from './webllm-errors';
-import { EngineError, type LocalEngine, type PrepareProgress, type StreamChunk, type StreamRequest } from './types';
+import { EngineError, type LocalEngine, type PrepareProgress, type RunTiming, type StreamChunk, type StreamRequest } from './types';
 
 const aborted = () => new DOMException('Stopped', 'AbortError');
 
@@ -23,15 +24,37 @@ export function stripThinking(text: string): string {
   return text.replace(/<think>[\s\S]*?(<\/think>\s*|$)/g, '').replace(/^\s+/, '');
 }
 
+type Usage = { prompt_tokens: number; completion_tokens: number; extra?: { time_to_first_token_s: number; prefill_tokens_per_s: number; decode_tokens_per_s: number } };
+/** WebLLM reports zero, NaN or Infinity for what it could not time. Those become null. */
+const measured = (n: number | undefined) => (n !== undefined && Number.isFinite(n) && n > 0 ? n : null);
+
+/**
+ * WebLLM counts only the new part of a prompt that continues the last one, so the share of the
+ * context in use is known only for a prompt that started from nothing.
+ */
+export function readTiming(usage: Usage, fresh: boolean): RunTiming {
+  return {
+    firstTokenSeconds: measured(usage.extra?.time_to_first_token_s),
+    promptPerSecond: measured(usage.extra?.prefill_tokens_per_s),
+    replyPerSecond: measured(usage.extra?.decode_tokens_per_s),
+    contextTokens: fresh ? usage.prompt_tokens + usage.completion_tokens : null,
+  };
+}
+
 export class WebLLMEngine implements LocalEngine {
   readonly kind = 'webllm';
   private worker: Worker | null = null;
   private engine: WebWorkerMLCEngine | null = null;
   private crashed: Promise<never> | null = null;
+  /** Ends whatever is waiting for the worker. */
+  private crash: (cause: Error) => void = () => {};
   private interrupted = false;
 
-  probe(profile: ModelProfile) {
-    return probeWebGPU(profile);
+  look() {
+    return lookAtDevice();
+  }
+  stored(profile: ModelProfile) {
+    return storedBytes(profile);
   }
   isCached(profile: ModelProfile) {
     return isModelCached(profile);
@@ -44,6 +67,7 @@ export class WebLLMEngine implements LocalEngine {
     const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'localpad-engine' });
     this.worker = worker;
     this.crashed = new Promise<never>((_, reject) => {
+      this.crash = reject;
       worker.addEventListener('error', (e) => reject(new Error(e.message || 'Worker failed to load: network')));
     });
     this.crashed.catch(() => {});
@@ -84,7 +108,7 @@ export class WebLLMEngine implements LocalEngine {
     let raw = '';
     let sent = 0;
     let reason: 'stop' | 'length' = 'stop';
-    let usage: { prompt_tokens: number; completion_tokens: number } | null = null;
+    let usage: Usage | null = null;
     try {
       const chunks = await Promise.race([
         engine.chat.completions.create({
@@ -112,7 +136,10 @@ export class WebLLMEngine implements LocalEngine {
       if (error.code !== 'too-long') this.terminate();
       throw error;
     }
-    yield { sessionId, requestId, type: 'end', reason: this.interrupted ? 'interrupted' : reason, promptTokens: usage?.prompt_tokens ?? null, replyTokens: usage?.completion_tokens ?? null };
+    yield {
+      sessionId, requestId, type: 'end', reason: this.interrupted ? 'interrupted' : reason, promptTokens: usage?.prompt_tokens ?? null, replyTokens: usage?.completion_tokens ?? null,
+      timing: usage && readTiming(usage, request.messages.length <= 2),
+    };
   }
 
   async interrupt(): Promise<void> {
@@ -132,8 +159,18 @@ export class WebLLMEngine implements LocalEngine {
   }
 
   async clearCache(profile: ModelProfile): Promise<void> {
-    await this.unload();
     await removeModelFiles(profile);
+  }
+
+  async files(): Promise<string[]> {
+    const worker = this.worker;
+    if (!worker) return [];
+    return new Promise((resolve) => {
+      const { port1, port2 } = new MessageChannel();
+      port1.onmessage = (e: MessageEvent<string[]>) => resolve(e.data);
+      setTimeout(() => resolve([]), 10_000);
+      worker.postMessage(FILES, [port2]);
+    });
   }
 
   private loaded(): WebWorkerMLCEngine {
@@ -141,6 +178,7 @@ export class WebLLMEngine implements LocalEngine {
     return this.engine;
   }
   private terminate(): void {
+    this.crash(new EngineError('device-lost', 'The model was unloaded.'));
     this.worker?.terminate();
     this.worker = null;
     this.engine = null;

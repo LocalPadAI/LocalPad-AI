@@ -1,7 +1,10 @@
 Qwen3-0.6B-q4f32_1_cs1k-webgpu.wasm
+Qwen3-0.6B-q4f16_1_cs1k-webgpu.wasm
+Qwen3-1.7B-q4f16_1_cs1k-webgpu.wasm
 
-A compiled WebGPU model library from the MLC project (github.com/mlc-ai/binary-mlc-llm-libs), copied unchanged.
+Compiled WebGPU model libraries from the MLC project (github.com/mlc-ai/binary-mlc-llm-libs), copied unchanged.
 Licensed under the Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
 
-The model weights are not stored here. The browser downloads them from
-huggingface.co/mlc-ai/Qwen3-0.6B-q4f32_1-MLC after the person agrees. Qwen3 is by the Qwen team, Apache License 2.0.
+The model weights are not stored here. The browser downloads them after the person agrees, from
+huggingface.co/mlc-ai/Qwen3-0.6B-q4f32_1-MLC, huggingface.co/mlc-ai/Qwen3-0.6B-q4f16_1-MLC or
+huggingface.co/mlc-ai/Qwen3-1.7B-q4f16_1-MLC. Qwen3 is by the Qwen team, Apache License 2.0.

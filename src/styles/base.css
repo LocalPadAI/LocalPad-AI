@@ -113,7 +113,6 @@ textarea.input { display: block; resize: vertical; min-height: 130px; }
   }
   .sheet-pad { padding: 22px 20px 24px; }
 }
-.popover { z-index: 70; width: min(340px, calc(100vw - 24px)); padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: #281b2a; box-shadow: 0 20px 60px rgba(8, 3, 10, 0.55); font-size: 14px; outline: none; }
 .menu { z-index: 70; min-width: 200px; padding: 6px; border: 1px solid var(--line); border-radius: 16px; background: #281b2a; box-shadow: 0 20px 60px rgba(8, 3, 10, 0.55); font-size: 15px; }
 .menu [role^='menuitem'] { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--ivory); outline: none; cursor: pointer; }
 .menu [role^='menuitem'][data-highlighted] { background: rgba(250, 233, 206, 0.09); }

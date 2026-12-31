@@ -11,7 +11,8 @@ Two kinds of test, never mixed. **Simulated** tests use a stand-in engine that r
 | Model | Qwen3 0.6B, `Qwen3-0.6B-q4f32_1-MLC`, at the commit pinned in `src/lib/engine/model-lock.json` |
 | First download | 353 MB with real progress, ready in about 10 s on a data-centre connection |
 | Start from the browser's store | Under 6 s, no model file fetched again |
-| Answer with all network access blocked | "When are office hours?" gave "The office hours are on Thursdays at 17:00 UTC, and you should bring a draft of fewer than 200 words.", with the Office hours note as its source. 741 s on this machine. A second run failed: a random word was added to the question, and the model wrote \"The notes don't say.\" about 30 times until its length limit. The app now stops a repeating answer and shows the closest line of the notes (`tests/unit/session.test.ts`). Not yet repeated with the real model. |
+| Answer with all network access blocked | "When are office hours?" gave "The office hours are on Thursdays at 17:00 UTC, and you should bring a draft of fewer than 200 words.", with the Office hours note as its source. 741 s on this machine. A second run failed: a random word was added to the question, and the model wrote "The notes don't say." about 30 times until its length limit. The app now stops a repeating answer and shows the closest line of the notes (`tests/unit/session.test.ts`). Not yet repeated with the real model. |
+| Opening an agent again with no connection | Passed, in a separate run. The page was reloaded with the network off, and the model started from the browser's store in 2.4 s. It answered "When are office hours?" by repeating the question, then "Office hours are on Thursdays at 17:00 UTC, and you should bring a draft of fewer than 200 words." after 691 s. The inspector reported 465 s to the first token, then 0.16 tokens a second, on two processor cores shared with other work. |
 | Switching to a second agent while offline | Not finished. The last run stopped at the failed answer above, before the switch. |
 | The question never leaves the device | Checked at the end of the same run, so not finished. The simulated browser tests pass this check. |
 
@@ -22,6 +23,7 @@ Two kinds of test, never mixed. **Simulated** tests use a stand-in engine that r
 | The real model on a physical graphics card, laptop or phone | Untested |
 | Speed on real hardware: first word, words per second, 60 frames per second | Untested |
 | Safari, Firefox, Edge, Android, iPhone | Untested |
+| Qwen3 0.6B in 16-bit and Qwen3 1.7B | Never run. This machine has no 16-bit shaders. The app says so where you choose a model. |
 | A real wallet extension (Phantom, Solflare, Backpack) | Untested |
 | Publishing against a real Solana RPC and HTTP storage | Untested |
 | Sending a token launch | Not written |
@@ -33,11 +35,13 @@ Two kinds of test, never mixed. **Simulated** tests use a stand-in engine that r
 | Suite | Result |
 | --- | --- |
 | Lint, types, production build | Clean |
-| Unit and server tests, `npm test` | 161 of 161 pass. The registry tests also passed on PostgreSQL 16. |
-| Browser tests against the production build, `npm run test:e2e` | 82 of 82 pass in Chromium 153 |
+| Unit and server tests, `npm test` | 198 of 198 pass. The registry tests also passed on PostgreSQL 16. |
+| Browser tests against the production build, `npm run test:e2e` | 106 of 106 pass in Chromium 153 |
 | Publishing with a pretend wallet and a pretend Solana, `npm run test:publish` | 8 of 8 pass |
 
-The browser tests cover consent before any download, stop and resume, a lost graphics device, no WebGPU, a full browser store, sources, missing notes, switching projects, saved chats, focus and Back, keyboard use, long names, reduced motion, and sideways scroll from 320 to 1920 pixels. They also check that neither a question nor draft text appears in any request.
+The browser tests cover consent before any download, stop and resume, a lost graphics device, no WebGPU, a full browser store, sources, missing notes, switching projects, saved chats, focus and Back, keyboard use, long names, reduced motion, and sideways scroll from 320 to 1920 pixels. They also check that neither a question, draft text nor a document appears in any request.
+
+The newer ones cover the choice of model with the reason for each one that can't run, a remembered model that no longer fits, the inspector, files turned into notes, private documents, and agent pages that load with the network switched off. The offline tests use the real service worker, and look through its caches for a question. The simulated engine shows no speed anywhere, so the tests also check that none appears.
 
 The server tests cover wrong domains, reused and expired nonces, other signers, changed signatures, unknown models and abilities, stale revisions, duplicate and interrupted publications, and recovery when the token exists but publishing failed.
 
@@ -50,6 +54,8 @@ Taken from the production build with the simulated engine. The dashed notice in 
 | Home, first screen | [home](docs/qa/home-1440.jpg) | [home](docs/qa/home-390.jpg) |
 | Home, whole page | [home-full](docs/qa/home-full-1440.jpg) | [home-full](docs/qa/home-full-390.jpg) |
 | Discover | [discover](docs/qa/discover-1440.jpg) | [discover](docs/qa/discover-390.jpg) |
+| Technology, whole page | [technology](docs/qa/technology-1440.jpg) | [technology](docs/qa/technology-390.jpg) |
+| Device settings, whole page | [device](docs/qa/device-1440.jpg) | [device](docs/qa/device-390.jpg) |
 | Consent | [consent](docs/qa/consent-1440.jpg) | [consent](docs/qa/consent-390.jpg) |
 | Conversation | [conversation](docs/qa/conversation-1440.jpg) | [conversation](docs/qa/conversation-390.jpg) |
 | Studio, agent step | [studio](docs/qa/studio-1440.jpg) | [studio](docs/qa/studio-390.jpg) |

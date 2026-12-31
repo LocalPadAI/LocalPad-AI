@@ -98,8 +98,6 @@ textarea.input { field-sizing: content; max-height: 420px; }
 .panel-id { flex: 1; min-width: 0; margin-left: 11px; }
 .panel-id h2 { font-size: 24px; font-weight: 400; line-height: 1.12; overflow-wrap: anywhere; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .panel-id p { margin-top: 2px; font-size: 15px; line-height: 1.35; white-space: pre-wrap; }
-.panel-head .device-badge { font-size: 15px; }
-.panel-head .device-badge svg { display: none; }
 .panel-head .icon-btn { margin-right: -12px; color: var(--body); }
 .panel-head .icon-btn:disabled { opacity: 0.35; }
 .band { display: block; flex: none; width: calc(100% - 64px); height: 106px; margin: 4px 32px 0; }
@@ -114,7 +112,6 @@ textarea.input { field-sizing: content; max-height: 420px; }
 .test-panel .chat-log { gap: 22px; padding: 14px 34px 12px 36px; mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 12px), transparent); }
 .test-panel .composer { margin: 0 30px; min-height: 70px; padding: 12px 13px 12px 21px; }
 .test-panel .chat-foot { justify-content: center; padding: 13px 30px 22px; font-size: 15px; }
-.test-panel .chat-foot .device-badge { display: none; }
 /* Nothing can be asked of an old version: the composer and the retry actions leave until a fresh test starts. */
 .test-panel[data-stale] :is(.composer, .chat-foot, .answer-tools) { display: none; }
 .stale-region { flex: none; }
@@ -232,8 +229,6 @@ textarea.input { field-sizing: content; max-height: 420px; }
   .panel-head { margin: 0 18px; padding: 18px 0 16px; }
   .panel-head > svg { width: 44px; height: 44px; }
   .panel-id h2 { font-size: 21px; }
-  .panel-head .device-badge { display: none; }
-  .test-panel .chat-foot .device-badge { display: inline-flex; min-height: 24px; }
   .band { width: calc(100% - 36px); height: 84px; margin: 0 18px; }
   .test-panel .sim-notice { margin: 0 18px; }
   .test-panel .run-body { padding: 16px 18px 20px; }

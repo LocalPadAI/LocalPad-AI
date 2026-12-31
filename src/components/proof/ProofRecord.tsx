@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { Checks } from '@/lib/checks';
 import { pageCsp } from '@/lib/csp';
 import lock from '@/lib/engine/model-lock.json';
-import { DEFAULT_PROFILE, formatBytes, PROFILES } from '@/lib/engine/profiles';
+import { DEFAULT_PROFILE, formatBytes, MODELS } from '@/lib/engine/profiles';
 import { LINKS } from '@/lib/links';
 import { STACK, type Tech } from '@/lib/stack';
 import { Icon } from '../Icon';
@@ -155,7 +155,7 @@ function Offline({ checks: { real } }: { checks: Checks }) {
       </ol>
       {later?.note && <p className="proof-aside">{later.note}</p>}
       <div className="proof-notes">
-        <p><strong>Stay on Discover while you’re offline.</strong> Reloading, or opening another page, needs the network. Our own run used a script, and started from Lyra’s page. Read it in <Source path="tests/real/proof.spec.ts" />.</p>
+        <p><strong>Stay on Discover for the switch.</strong> Without a network, only agents whose own page you opened before can load again. Other pages can’t. Our own run used a script, and started from Lyra’s page. Read it in <Source path="tests/real/proof.spec.ts" />.</p>
         <p><strong>Prefer to stay online?</strong> Open your browser’s developer tools and choose Network. Once the model is ready, clear the list and ask. Your question adds nothing to it. The notes are searched in the tab, by <Source path="src/lib/retrieval.ts" />.</p>
       </div>
     </section>
@@ -219,16 +219,16 @@ function Results({ checks: { real, standIn, updated } }: { checks: Checks }) {
 }
 
 function Gaps({ checks }: { checks: Checks }) {
-  const larger = PROFILES['balanced-v1'];
-  const off = larger.offered ? checks.off : [...checks.off, { what: `A larger model, ${larger.family}`, note: 'Its files are pinned, but we haven’t run it from start to finish, so it isn’t offered.' }];
+  const models = MODELS.filter((m) => !m.tested).map((m) => `${m.family}, ${m.label}`);
+  const untested = models.length ? [{ what: 'The other models you can choose', note: `${models.join('. ')}. Their files are pinned and measured. We haven’t run them from start to finish.` }, ...checks.untested] : checks.untested;
   return (
     <section className="proof-gaps" id="gaps" aria-labelledby="gaps-title">
       <h2 id="gaps-title">What we <em>haven’t</em> tested</h2>
-      <ul className="gaps-main">{checks.untested.map((g) => <li key={g.what}><h3>{g.what}</h3>{g.note && <p>{g.note}</p>}</li>)}</ul>
+      <ul className="gaps-main">{untested.map((g) => <li key={g.what}><h3>{g.what}</h3>{g.note && <p>{g.note}</p>}</li>)}</ul>
       <div className="gaps-rest">
         <div>
           <h3>Switched off on this site</h3>
-          <dl>{off.map((g) => <div key={g.what}><dt>{g.what}</dt><dd>{g.note}</dd></div>)}</dl>
+          <dl>{checks.off.map((g) => <div key={g.what}><dt>{g.what}</dt><dd>{g.note}</dd></div>)}</dl>
         </div>
         <div>
           <h3>Not done</h3>

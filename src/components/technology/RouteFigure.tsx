@@ -2,12 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { Icon } from '@/components/Icon';
 import { TechMark } from '@/components/TechMark';
-import { LINKS } from '@/lib/links';
-import { STACK, type Tech } from '@/lib/stack';
-import { DEVICE, inWords, LAST, NETWORK, SEES, SITE, STOPS, TOKENS } from './HoodRoute';
-import { HoodThreads, type HoodLayout } from './HoodThreads';
+import type { Tech } from '@/lib/stack';
+import { LAST, LAYERS, NOTE, OUTSIDE, SEES, STATIONS, STOPS, TOKENS } from './stops';
+import { RouteThreads, type RouteLayout } from './RouteThreads';
 
 /** Long enough to travel to the next stop and read its line. */
 const DWELL = 3800;
@@ -26,28 +24,30 @@ function Name({ tech }: { tech: Tech }) {
   return <a className="hood-name" href={tech.href} aria-label={`${tech.name}, at ${host(tech.href)}`}>{tech.name}</a>;
 }
 
-function Outside({ title, list }: { title: string; list: Tech[] }) {
+type Prompt = { rules: string; asked: string };
+
+/** What has become of the question at each stop. The line under it says the same in words. */
+function State({ stop, prompt, recorded }: { stop: number; prompt: Prompt; recorded: string }) {
+  const start = recorded.split(' ').slice(0, 4).join(' ');
   return (
-    <div className="hood-group" style={{ '--n': list.length } as React.CSSProperties}>
-      <h4>{title}</h4>
-      <ul>
-        {list.map((t) => (
-          <li key={t.id} data-tech={t.id}>
-            <Mark tech={t} />
-            <div className="hood-say">
-              <p><Name tech={t} /><span className="hood-version">{t.version}</span></p>
-              <p>{t.does}</p>
-              <p className="hood-sees">{SEES[t.id]}</p>
-            </div>
-          </li>
+    <div className="hood-state" data-stop={stop} aria-hidden="true">
+      <p className="hood-words">{TOKENS.map((t) => <span key={t.id}><b>{t.word}</b><i>{t.id}</i></span>)}</p>
+      <p className="hood-note"><span>{NOTE.text}</span></p>
+      <p className="hood-prompt"><span>{prompt.rules}<b>{prompt.asked}</b></span></p>
+      <svg className="hood-layers" viewBox={`0 0 ${LAYERS * 20} 60`} preserveAspectRatio="none">
+        {Array.from({ length: LAYERS }, (_, n) => (
+          <g key={n} style={{ '--n': n } as React.CSSProperties}>
+            {[-1, -0.6, -0.2, 0.2, 0.6, 1].map((y) => <path key={y} vectorEffect="non-scaling-stroke" d={`M${n * 20} 30Q${n * 20 + 10} ${30 + y * 58} ${n * 20 + 20} 30`} />)}
+          </g>
         ))}
-      </ul>
+      </svg>
+      <p className="hood-answer">{stop >= LAST ? recorded : <>{start} <i /></>}</p>
     </div>
   );
 }
 
-/** Everything LocalPad runs on, and the way one question takes through it. */
-export function UnderTheHood() {
+/** The way one question takes through LocalPad, and who stands outside it. `recorded` is what the model really said to this question in the run on record. */
+export function RouteFigure({ prompt, recorded }: { prompt: Prompt; recorded: string }) {
   const [stop, setStop] = useState(0);
   const [goal, setGoal] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -55,11 +55,11 @@ export function UnderTheHood() {
   const figure = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const bead = useRef<HTMLDivElement>(null);
-  const threads = useRef<HoodThreads | null>(null);
+  const threads = useRef<RouteThreads | null>(null);
 
   useEffect(() => {
     const box = figure.current!;
-    const draw = new HoodThreads(canvas.current!, bead.current!, setStop);
+    const draw = new RouteThreads(canvas.current!, bead.current!, setStop);
     threads.current = draw;
     let seen = false;
     const sync = () => {
@@ -77,7 +77,7 @@ export function UnderTheHood() {
       const middle = (e: Element) => { const b = rect(e); return [b.x + b.w / 2, b.y + b.h / 2] as const; };
       const vertical = getComputedStyle(box).getPropertyValue('--way').trim() === 'down';
       const device = rect(box.querySelector('.hood-device')!);
-      const feeds: HoodLayout['feeds'] = vertical ? [] : ['huggingface', 'next'].flatMap((id) => {
+      const feeds: RouteLayout['feeds'] = vertical ? [] : ['huggingface', 'next'].flatMap((id) => {
         const mark = box.querySelector(`[data-tech='${id}'] .hood-mark`);
         if (!mark) return [];
         const b = rect(mark);
@@ -148,20 +148,13 @@ export function UnderTheHood() {
   };
 
   return (
-    <section className="home-section hood" aria-labelledby="hood-title">
-      <div className="hood-intro">
-        <h2 id="hood-title" className="home-title">{inWords(STACK.length)} technologies. <em>{inWords(DEVICE.length)} see your question.</em></h2>
-        <p className="home-lede">Answers come from Qwen3, an open model by Alibaba Cloud. It runs in your browser, on your own graphics chip.</p>
-      </div>
-
+    <section className="hood" aria-label="The way of a question">
       <div className="hood-figure" ref={figure}>
         <canvas ref={canvas} aria-hidden="true" />
         <div className="hood-device">
           <div className="hood-read">
-            <h3>On your device</h3>
-            <p className="hood-words" data-stop={stop} aria-hidden="true">
-              {TOKENS.map((t) => <span key={t.id}><b>{t.word}</b><i>{t.id}</i></span>)}
-            </p>
+            <h2>On your device</h2>
+            <State stop={stop} prompt={prompt} recorded={recorded} />
             <p className="hood-line" role="status">{STOPS[stop]!.says}</p>
             <button type="button" className="btn hood-play" onClick={play}>
               {playing ? 'Pause' : goal >= LAST ? 'Follow it again' : 'Follow the question'}
@@ -170,12 +163,12 @@ export function UnderTheHood() {
           <div className="hood-route">
             <p className="hood-end"><i /><span>You ask</span></p>
             <ol>
-              {DEVICE.map((t, i) => (
-                <li key={t.id} data-tech={t.id} data-here={stop === i + 1 || undefined}>
-                  <div className="hood-eye"><Mark tech={t} /></div>
+              {STATIONS.map((s, i) => (
+                <li key={s.id} data-tech={s.id} data-here={stop === i + 1 || undefined}>
+                  <div className="hood-eye">{s.tech ? <Mark tech={s.tech} /> : <span className="hood-mark" data-type aria-hidden="true">{s.name}</span>}</div>
                   <div className="hood-say">
-                    <p><Name tech={t} /><span className="hood-version">{t.by}, {t.version}</span></p>
-                    <p>{t.does}</p>
+                    <p>{s.tech ? <Name tech={s.tech} /> : <span className="hood-name">{s.name}</span>}<span className="hood-version">{s.by}</span></p>
+                    <p>{s.does}</p>
                   </div>
                 </li>
               ))}
@@ -193,20 +186,31 @@ export function UnderTheHood() {
 
         <div className="hood-outside">
           <div className="hood-out">
-            <h3>Everything outside works <em>without your question.</em></h3>
+            <h2>Everything outside works <em>without your question.</em></h2>
             <p>Model files and pages come in. Nothing you ask goes out.</p>
+            <p>The code can also use Solana, Pump and PostgreSQL, for launching and publishing agents. Those parts are switched off on this site today.</p>
           </div>
-          <Outside title="On the network" list={NETWORK} />
-          <Outside title="On this site’s server" list={SITE} />
+          <ul>
+            {OUTSIDE.map((t) => (
+              <li key={t.id} data-tech={t.id}>
+                <Mark tech={t} />
+                <div className="hood-say">
+                  <p><Name tech={t} /><span className="hood-version">{t.version}</span></p>
+                  <p>{t.does}</p>
+                  <p className="hood-sees">{SEES[t.id]}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
       <div className="hood-foot">
-        <div className="hood-links">
-          <Link href="/proof" prefetch={false} className="btn">See how we checked this<Icon name="arrow" /></Link>
-          {LINKS.github && <a href={LINKS.github} className="btn btn-quiet">Read the code<Icon name="arrow-out" size={16} /></a>}
-        </div>
-        <p>The route above is a drawing. No model runs until you start an agent. Names and marks belong to their owners. LocalPad is independent and not endorsed by them.</p>
+        <p>This is a drawing, and nothing runs here until you start an agent. The note search and the prompt are the real ones. The answer is what the model said in <Link className="text-link" href="/proof">our run on record</Link>.</p>
+        <details>
+          <summary>Read the whole prompt</summary>
+          <p className="plain">{prompt.rules}{prompt.asked}</p>
+        </details>
       </div>
     </section>
   );

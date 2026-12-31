@@ -1,9 +1,11 @@
 import type { Agent } from '@/lib/agent';
 import type { EngineHost } from '@/lib/engine/host';
-import { resolveProfile } from '@/lib/engine/profiles';
+import { searchBoth } from '@/lib/documents';
+import { DEFAULT_PROFILE } from '@/lib/engine/profiles';
 import { EngineError, type EngineErrorCode } from '@/lib/engine/types';
+import { ownDocuments } from '@/lib/store/documents';
 import { beforeLoop, isRefusal, tidyReply } from './tidy';
-import { conflicting, quoteFor, retrieve, unsupportedFacts, type Excerpt } from '@/lib/retrieval';
+import { conflicting, quoteFor, unsupportedFacts, type Excerpt } from '@/lib/retrieval';
 import { buildPrompt, detectMode, PromptTooLongError, REPLY_TOKENS, type Mode } from './prompt';
 
 export type UserMessage = { id: string; role: 'user'; text: string; mode: Mode };
@@ -93,7 +95,7 @@ export class ChatSession {
 
   private async answer(text: string, mode: Mode): Promise<void> {
     const { manifest } = this.agent;
-    const found = manifest.capabilities.includes('search_notes') ? retrieve(manifest, text) : [];
+    const found = manifest.capabilities.includes('search_notes') ? searchBoth(manifest, ownDocuments.peek(this.agent.key).flatMap((d) => d.notes), text) : [];
     const messageId = id();
     const base: AgentMessage = {
       id: messageId, role: 'agent', mode, status: 'waiting', text: '', excerpts: found, conflict: mode === 'ask' && conflicting(text, found), unsupported: [],
@@ -115,7 +117,7 @@ export class ChatSession {
     try {
       const prompt = await buildPrompt({
         manifest, mode, text, excerpts: found, previousDraft: mode === 'draft' ? lastDraft(history) : null,
-        contextWindow: resolveProfile(manifest.runtimeProfile).profile.contextWindow, countTokens: (t) => this.host.countTokens(t),
+        contextWindow: (this.host.getState().profile ?? DEFAULT_PROFILE).contextWindow, countTokens: (t) => this.host.countTokens(t),
       });
       if (!current()) return;
       this.patch(messageId, { excerpts: prompt.excerpts });

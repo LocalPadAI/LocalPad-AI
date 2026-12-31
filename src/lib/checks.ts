@@ -57,13 +57,13 @@ export const CHECKS: Checks = {
     failed: {
       how: 'In a second run we added a random word to the question. The model then said',
       answer: 'The notes don’t say.',
-      since: 'It repeated that until it ran out of room. LocalPad now stops a repeating answer and shows the closest line of the notes instead. We have not repeated the run with the real model yet.',
+      since: 'It repeated that until it ran out of room. LocalPad now stops a repeating answer and shows the closest line of the notes instead. In a third run we turned the network off and reloaded the page. The model started again from the browser’s own storage and gave the right day and time, after first repeating the question.',
     },
     offlineSwitch: null,
   },
   standIn: [
-    { name: 'Unit and server tests', covers: 'Sign-in, signatures, reused and expired approvals, interrupted publications, note search', passed: 161, total: 161 },
-    { name: 'Browser tests', covers: 'Consent before a download, stop and resume, sources, saved chats, keyboard use, screens from 320 to 1920 pixels, and a search of every request for the question', passed: 82, total: 82 },
+    { name: 'Unit and server tests', covers: 'Sign-in, signatures, reused and expired approvals, interrupted publications, note search', passed: 198, total: 198 },
+    { name: 'Browser tests', covers: 'Consent before a download, stop and resume, sources, saved chats, keyboard use, screens from 320 to 1920 pixels, and a search of every request for the question', passed: 106, total: 106 },
     { name: 'Publishing tests', covers: 'The whole publishing path with a pretend wallet and a pretend Solana', passed: 8, total: 8 },
   ],
   upstreamCompared: '31 December 2026',

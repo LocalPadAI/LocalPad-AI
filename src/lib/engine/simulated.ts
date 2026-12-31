@@ -1,5 +1,5 @@
 import type { ModelProfile } from './profiles';
-import { EngineError, type LocalEngine, type PrepareProgress, type ProbeResult, type StreamChunk, type StreamRequest } from './types';
+import { EngineError, type AdapterFacts, type DeviceFacts, type LocalEngine, type PrepareProgress, type StreamChunk, type StreamRequest } from './types';
 
 /**
  * A stand-in for interface tests. It is loaded only when the server runs with
@@ -13,7 +13,15 @@ const wait = (ms: number, signal?: AbortSignal) =>
     signal?.addEventListener('abort', () => { clearTimeout(t); reject(new DOMException('Stopped', 'AbortError')); }, { once: true });
   });
 
-type Script = { slow?: boolean; fail?: 'network' | 'storage' | 'memory' | 'device-lost' | null; unsupported?: boolean };
+/** Invented, so tests can describe any device. The interface never presents it as the visitor's own. */
+const ADAPTER: AdapterFacts = {
+  vendor: 'simulated', architecture: '', device: '', description: '', features: [],
+  limits: { maxBufferSize: 2 ** 30, maxStorageBufferBindingSize: 2 ** 30, maxComputeWorkgroupStorageSize: 32768, maxStorageBuffersPerShaderStage: 10, maxComputeInvocationsPerWorkgroup: 1024 },
+};
+type Script = {
+  slow?: boolean; fail?: 'network' | 'storage' | 'memory' | 'device-lost' | null; unsupported?: boolean;
+  features?: string[]; limits?: Partial<AdapterFacts['limits']>; free?: number;
+};
 const script = (): Script => (globalThis as { __localpadSim?: Script }).__localpadSim ?? {};
 
 export class SimulatedEngine implements LocalEngine {
@@ -21,14 +29,23 @@ export class SimulatedEngine implements LocalEngine {
   private ready = false;
   private stop = false;
 
-  async probe(profile: ModelProfile): Promise<ProbeResult> {
+  async look(): Promise<DeviceFacts> {
     await wait(120);
-    const cached = await this.isCached(profile);
-    if (script().unsupported) return { ok: false, cached, error: new EngineError('no-webgpu', 'This browser does not offer WebGPU.', false) };
-    return { ok: true, cached, device: { vendor: 'simulated', architecture: '', shaderF16: false }, storage: null };
+    const { unsupported, features, limits, free } = script();
+    return {
+      secure: true, webgpu: !unsupported, storage: free === undefined ? null : { usage: 0, quota: free },
+      adapter: unsupported ? null : { ...ADAPTER, features: features ?? [], limits: { ...ADAPTER.limits, ...limits } },
+    };
+  }
+  /** Ids of the models "downloaded" so far, separated by commas. */
+  private kept() {
+    return (localStorage.getItem(KEY) ?? '').split(',').filter(Boolean);
   }
   async isCached(profile: ModelProfile) {
-    return localStorage.getItem(KEY) === profile.modelId;
+    return this.kept().includes(profile.modelId);
+  }
+  async stored(profile: ModelProfile) {
+    return (await this.isCached(profile)) ? profile.bytes.total : 0;
   }
   async prepare(profile: ModelProfile, { onProgress, signal }: { onProgress: (p: PrepareProgress) => void; signal: AbortSignal }) {
     const step = script().slow ? 220 : 24;
@@ -41,7 +58,7 @@ export class SimulatedEngine implements LocalEngine {
         if (i === 9 && script().fail === 'storage') throw new EngineError('storage', 'This browser ran out of storage while saving the model. Free some space, then try again.');
         if (i === 9 && script().fail === 'network') throw new EngineError('network', 'The model files could not be downloaded. Check your connection and try again.');
       }
-      localStorage.setItem(KEY, profile.modelId);
+      localStorage.setItem(KEY, [...this.kept(), profile.modelId].join(','));
     }
     for (let i = 1; i <= 6; i++) {
       onProgress({ phase: 'compiling', step: i < 4 ? 'weights' : 'shaders', fraction: i / 6 });
@@ -63,24 +80,27 @@ export class SimulatedEngine implements LocalEngine {
       : note ?? 'The notes don’t say.';
     for (const word of reply.split(/(?<= )/)) {
       await wait(script().slow ? 160 : 14);
-      if (this.stop) return void (yield { sessionId, requestId, type: 'end', reason: 'interrupted', promptTokens: null, replyTokens: null });
+      if (this.stop) return void (yield { sessionId, requestId, type: 'end', reason: 'interrupted', promptTokens: null, replyTokens: null, timing: null });
       if (script().fail === 'device-lost') {
         this.ready = false;
         throw new EngineError('device-lost', 'The graphics device stopped responding, so the model was unloaded.');
       }
       yield { sessionId, requestId, type: 'text', text: word };
     }
-    yield { sessionId, requestId, type: 'end', reason: 'stop', promptTokens: null, replyTokens: null };
+    yield { sessionId, requestId, type: 'end', reason: 'stop', promptTokens: null, replyTokens: null, timing: null };
   }
   async interrupt() {
     this.stop = true;
   }
   async reset() {}
+  async files() {
+    return [];
+  }
   async unload() {
     this.ready = false;
   }
-  async clearCache() {
-    await this.unload();
-    localStorage.removeItem(KEY);
+  async clearCache(profile: ModelProfile) {
+    const left = this.kept().filter((id) => id !== profile.modelId);
+    if (left.length) localStorage.setItem(KEY, left.join(',')); else localStorage.removeItem(KEY);
   }
 }

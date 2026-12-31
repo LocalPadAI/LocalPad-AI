@@ -4,7 +4,11 @@ import { WORKER_CSP } from './src/lib/csp';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
+// Names one build, so src/lib/offline.ts never mixes the files of two. Set once, because the build starts more processes.
+process.env.LOCALPAD_BUILD ??= (process.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toString(36)).slice(0, 12);
+
 const config: NextConfig = {
+  env: { LOCALPAD_BUILD: process.env.LOCALPAD_BUILD },
   turbopack: { root },
   outputFileTracingRoot: root,
   poweredByHeader: false,
@@ -25,6 +29,7 @@ const config: NextConfig = {
       { source: '/(.*)', headers: shared },
       // A worker takes the policy of its own script, so the model worker is limited here.
       { source: '/_next/static/(.*)', headers: [{ key: 'Content-Security-Policy', value: WORKER_CSP }] },
+      { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }, { key: 'Content-Security-Policy', value: "default-src 'none'; connect-src 'self'" }] },
       { source: '/models/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     ];
   },

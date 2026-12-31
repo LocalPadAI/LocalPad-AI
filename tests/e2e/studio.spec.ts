@@ -152,7 +152,7 @@ test('errors sit next to the field and the review leads back to it', async ({ pa
   await expect(page.getByText('LocalPad cannot use this kind of file. Choose a PNG, JPEG, WebP or GIF.')).toBeVisible();
   await page.getByLabel('Website').fill('');
   await page.getByRole('button', { name: 'Teach the agent' }).click();
-  await page.getByRole('button', { name: 'Add note' }).click();
+  await page.getByRole('button', { name: 'Add note', exact: true }).click();
   await page.getByLabel('Title').fill('Opening');
   await page.getByRole('button', { name: 'Review draft' }).click();
   await expect(page.getByRole('heading', { name: '4 things to finish' })).toBeVisible();

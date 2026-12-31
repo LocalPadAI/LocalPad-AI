@@ -4,8 +4,9 @@ import { motion, useReducedMotion } from 'motion/react';
 import { Dialog } from 'radix-ui';
 import { useEffect, useState } from 'react';
 import type { Agent } from '@/lib/agent';
-import { formatBytes, resolveProfile } from '@/lib/engine/profiles';
+import { formatBytes } from '@/lib/engine/profiles';
 import type { Capability } from '@/lib/manifest';
+import { useKeepOffline } from '@/lib/offline';
 import { readMint, useMintRead } from '@/lib/mint-read';
 import { shortAddress } from '@/lib/solana/base58';
 import { store } from '@/lib/store/db';
@@ -15,8 +16,9 @@ import { WindingMark } from './LiveMark';
 import { SourceSheet, type SourceTarget } from './Notes';
 import { ReportAgent } from './ReportAgent';
 import { RunGate } from './RunGate';
-import { useEngine, useRuntime } from './Runtime';
+import { useRuntime } from './Runtime';
 import { StageThreads, ThreadBand } from './ThreadBand';
+import { useModel } from './useModel';
 
 const CAN: Record<Capability, string> = { search_notes: 'Search its public notes', draft_text: 'Draft text', read_mint: 'Read its own mint when you press a button' };
 
@@ -25,8 +27,8 @@ const MOVE = { duration: 0.62, ease: [0.32, 0.72, 0, 1] } as const;
 export function AgentView({ agent }: { agent: Agent }) {
   const { manifest } = agent;
   const { notify } = useRuntime();
-  const engine = useEngine();
-  const live = engine.phase === 'ready' && engine.profile?.modelId === resolveProfile(manifest.runtimeProfile).profile.modelId;
+  const { ready: live } = useModel(manifest.runtimeProfile);
+  useKeepOffline(agent.source === 'draft' ? null : agent.href, live);
   const move = { layoutDependency: live, transition: useReducedMotion() ? { duration: 0 } : MOVE };
   const [saved, setSaved] = useState(false);
   useEffect(() => { void store.saved.has(agent.key).then(setSaved).catch(() => {}); }, [agent.key]);
@@ -78,7 +80,7 @@ export function AgentView({ agent }: { agent: Agent }) {
 function Details({ agent }: { agent: Agent }) {
   const { manifest } = agent;
   const { notify } = useRuntime();
-  const { profile } = resolveProfile(manifest.runtimeProfile);
+  const { profile } = useModel(manifest.runtimeProfile);
   const [source, setSource] = useState<SourceTarget | null>(null);
   const copy = (text: string, what: string) => void navigator.clipboard.writeText(text).then(() => notify(`${what} copied`), () => notify('Copying was blocked by the browser'));
   return (

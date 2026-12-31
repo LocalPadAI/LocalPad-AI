@@ -7,13 +7,15 @@ import { RuntimeProvider } from '@/components/Runtime';
 import '@/styles/base.css';
 import '@/styles/shell.css';
 import '@/styles/home.css';
+import '@/styles/home-built.css';
 import '@/styles/home-note-pad.css';
 import '@/styles/home-marks.css';
 import '@/styles/home-studio-showcase.css';
 import '@/styles/home-request-monitor.css';
-import '@/styles/home-hood.css';
+import '@/styles/technology.css';
 import '@/styles/home-closing.css';
 import '@/styles/run.css';
+import '@/styles/runtime.css';
 import '@/styles/agent.css';
 import '@/styles/discover.css';
 import '@/styles/studio.css';
@@ -39,7 +41,7 @@ export const viewport: Viewport = { themeColor: '#160e19', colorScheme: 'dark', 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   await headers(); // the CSP nonce is per request, so every page renders per request
   return (
-    <html lang="en" className={`${geist.variable} ${mono.variable} ${gelasio.variable}`} data-engine={process.env.LOCALPAD_ENGINE === 'simulated' ? 'simulated' : undefined}>
+    <html lang="en" className={`${geist.variable} ${mono.variable} ${gelasio.variable}`} data-build={process.env.LOCALPAD_BUILD} data-engine={process.env.LOCALPAD_ENGINE === 'simulated' ? 'simulated' : undefined}>
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
         <RuntimeProvider>

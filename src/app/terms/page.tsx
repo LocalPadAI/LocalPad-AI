@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Ledger, Legal, Outside, type LegalSection } from '@/components/info/Legal';
-import { DEFAULT_PROFILE } from '@/lib/engine/profiles';
 import { LINKS } from '@/lib/links';
 
 export const metadata: Metadata = { title: 'Terms', description: 'The rules for using LocalPad: agents, answers, publishing, tokens, code and licences.' };
@@ -71,8 +70,8 @@ const sections: LegalSection[] = [
         )}
         <p>Work by others keeps its own licence:</p>
         <Ledger rows={[
-          { name: DEFAULT_PROFILE.family, text: <>The AI model, by the Qwen team. {APACHE}</> },
-          { name: 'WebLLM and MLC', text: <>Run the model in the browser. {APACHE}, with a <a className="text-link" href="/models/NOTICE.txt" target="_blank" rel="noreferrer">notice for the compiled file</a></> },
+          { name: 'Qwen3 0.6B and 1.7B', text: <>The AI models, by the Qwen team. {APACHE}</> },
+          { name: 'WebLLM and MLC', text: <>Run the model in the browser. {APACHE}, with a <a className="text-link" href="/models/NOTICE.txt" target="_blank" rel="noreferrer">notice for the compiled files</a></> },
           { name: 'Geist and Gelasio', text: <>The typefaces. {OFL}</> },
           { name: 'Packages', text: 'React, Next.js and the other packages listed in the code keep their own licences.' },
         ]} />

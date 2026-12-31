@@ -5,12 +5,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { newNote, noteField } from '@/lib/draft';
 import { LIMITS, type Note } from '@/lib/manifest';
+import { DocumentImport } from './DocumentImport';
 import { TextField, type Shown } from './Field';
 
 const FIRST = 8;
 
 /** The public notes, one row each. A row opens in place, and edits are saved as they are typed. */
-export function NotesEditor({ notes, onChange, shown, initialOpen }: { notes: Note[]; onChange: (notes: Note[]) => void; shown: Shown; initialOpen: string | null }) {
+export function NotesEditor({ notes, fits, onChange, shown, initialOpen }: { notes: Note[]; fits: (adding: Note[]) => string | null; onChange: (notes: Note[]) => void; shown: Shown; initialOpen: string | null }) {
   const [open, setOpen] = useState<string | null>(initialOpen);
   const [all, setAll] = useState(notes.findIndex((n) => n.id === initialOpen) >= FIRST);
   const [removed, setRemoved] = useState<{ note: Note; at: number } | null>(null);
@@ -35,6 +36,13 @@ export function NotesEditor({ notes, onChange, shown, initialOpen }: { notes: No
     setRemoved(null);
     if (thenEdit) edit(note.id);
     onChange([...notes.slice(0, at), note, ...notes.slice(at)]);
+  };
+  const add = (more: Note[]) => {
+    focusNext.current = `note-open-${more[0]!.id}`;
+    if (notes.length + more.length > FIRST) setAll(true);
+    setOpen(null);
+    setRemoved(null);
+    onChange([...notes, ...more]);
   };
   const remove = (note: Note) => {
     const at = notes.findIndex((n) => n.id === note.id);
@@ -62,6 +70,7 @@ export function NotesEditor({ notes, onChange, shown, initialOpen }: { notes: No
     <div className="field notes-field" role="group" aria-labelledby="notes-label">
       <div className="field-top">
         <span className="field-label" id="notes-label">Public notes{notes.length > 1 && <span className="count numeric">{notes.length}</span>}</span>
+        <DocumentImport room={LIMITS.notes - notes.length} fits={fits} onAdd={add} />
         <button type="button" className="add" id="add-note" disabled={full} aria-describedby={error ? 'add-note-error' : undefined} onClick={() => insert(newNote(), notes.length, true)}><Icon name="plus" size={15} />Add note</button>
       </div>
       {notes.length === 0

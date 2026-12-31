@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from 'react';
 import { Conversation, useSession, useSessionState } from '@/components/Conversation';
-import { DeviceBadge } from '@/components/DeviceBadge';
 import { Icon } from '@/components/Icon';
 import { Rosette } from '@/components/Rosette';
 import { RunGate } from '@/components/RunGate';
@@ -33,7 +32,7 @@ export function TestPanel({ agent, stale, onFresh }: { agent: Agent; stale: 'not
       <header className="panel-head">
         <Rosette seed={agent.seed} size={52} />
         <div className="panel-id"><h2>{manifest.name}</h2><p>{manifest.symbol ? <>${manifest.symbol}<span aria-hidden="true">  ·  </span></> : ''}Preview</p></div>
-        <DeviceBadge agent={agent} />
+        <p className="on-device">On device</p>
         <button type="button" className="icon-btn bare" aria-label="Start fresh test" disabled={!messages.length} onClick={fresh}><Icon name="retry" /></button>
       </header>
       <ThreadBand className="band" seed={agent.seed} />

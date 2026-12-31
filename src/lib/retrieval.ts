@@ -5,7 +5,8 @@ import type { Manifest } from './manifest';
  * agents: callers pass the manifest, and the result carries the revision it came from.
  */
 export type Chunk = { noteId: string; revision: number; title: string; text: string; start: number; end: number };
-export type Excerpt = Chunk & { score: number; coverage: number };
+/** `own` marks a visitor's private document, which is not one of the agent's notes. */
+export type Excerpt = Chunk & { score: number; coverage: number; own?: true };
 
 export const MAX_EXCERPTS = 3;
 /** Tuned against tests/unit/retrieval.test.ts. Coverage is the idf-weighted share of the question a chunk matches. */

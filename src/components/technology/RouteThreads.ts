@@ -1,13 +1,13 @@
 import { seededRandom } from '@/lib/rosette';
 
 type Box = { x: number; y: number; w: number; h: number };
-export type HoodLayout = {
+export type RouteLayout = {
   width: number; height: number;
   /** The route runs from left to right, or from top to bottom on a phone. */
   vertical: boolean;
   start: readonly [number, number];
   end: readonly [number, number];
-  /** One opening in the threads for each technology on the device. */
+  /** One opening in the threads for each station on the device. */
   eyes: Box[];
   /** Where files come in from outside: from the mark up to the edge of the device. */
   feeds: { x: number; from: number; to: number }[];
@@ -15,7 +15,7 @@ export type HoodLayout = {
 type Strand = { reach: number; power: number; lean: number; phase: number; level: number };
 
 /** One question goes in, and more and more is computed from it. */
-const STRANDS = [26, 46, 78, 128] as const;
+const STRANDS = [18, 28, 40, 60, 92, 128] as const;
 const SEGMENTS = 34;
 const LEVELS = [0.15, 0.28, 0.5] as const;
 /** The share of an opening that stays clear for the mark. */
@@ -35,10 +35,10 @@ const LENSES = STRANDS.map((n, i) => make(701 + i, n));
 const FEEDS = [make(711, FEED), make(712, FEED)];
 
 /** Threads that open around each mark and close into a knot between them, and the bead that travels along them. */
-export class HoodThreads {
+export class RouteThreads {
   moving = false;
   private readonly g: CanvasRenderingContext2D;
-  private layout: HoodLayout | null = null;
+  private layout: RouteLayout | null = null;
   private ratio = 1;
   private frame = 0;
   private last = 0;
@@ -55,7 +55,7 @@ export class HoodThreads {
     this.g = canvas.getContext('2d')!;
   }
 
-  resize(layout: HoodLayout, ratio: number) {
+  resize(layout: RouteLayout, ratio: number) {
     const share = this.layout ? (this.at - this.first()) / (this.final() - this.first() || 1) : 0;
     this.layout = layout;
     this.ratio = ratio;
@@ -227,7 +227,7 @@ export class HoodThreads {
   }
 
   /** Files on their way in: a bundle that leaves the mark, crosses once and spreads along the edge of the device. */
-  private feed({ x, from, to }: HoodLayout['feeds'][number], strands: Strand[]) {
+  private feed({ x, from, to }: RouteLayout['feeds'][number], strands: Strand[]) {
     const { g } = this;
     const tall = from - to;
     const shade = g.createLinearGradient(0, from, 0, to);

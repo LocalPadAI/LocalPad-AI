@@ -9,8 +9,17 @@
       "base": "https://huggingface.co/mlc-ai/Qwen3-0.6B-q4f32_1-MLC/resolve/9b4f0b05b08c692ea86fe151ea878406ad22f428/",
       "wasm": "Qwen3-0.6B-q4f32_1_cs1k-webgpu.wasm",
       "shards": 9,
+      "quantization": "q4f32_1",
       "contextWindow": 4096,
       "requiredFeatures": [],
+      "gpu": {
+        "weights": 372752384,
+        "largestTensor": {
+          "name": "model.embed_tokens.q_weight",
+          "bytes": 77791232
+        },
+        "webllmNeedsMB": 1924.98
+      },
       "bytes": {
         "weights": 335372288,
         "tokenizer": 11422654,
@@ -26,14 +35,59 @@
         }
       }
     },
+    "compact-f16-v1": {
+      "modelId": "Qwen3-0.6B-q4f16_1-MLC",
+      "commit": "8c14ce481d4c692769976ad52afea453a102df19",
+      "base": "https://huggingface.co/mlc-ai/Qwen3-0.6B-q4f16_1-MLC/resolve/8c14ce481d4c692769976ad52afea453a102df19/",
+      "wasm": "Qwen3-0.6B-q4f16_1_cs1k-webgpu.wasm",
+      "shards": 9,
+      "quantization": "q4f16_1",
+      "contextWindow": 4096,
+      "requiredFeatures": [
+        "shader-f16"
+      ],
+      "gpu": {
+        "weights": 335372288,
+        "largestTensor": {
+          "name": "model.embed_tokens.q_weight",
+          "bytes": 77791232
+        },
+        "webllmNeedsMB": 1403.34
+      },
+      "bytes": {
+        "weights": 335372288,
+        "tokenizer": 11422654,
+        "wasm": 6561594,
+        "metadata": 131466,
+        "total": 353488002
+      },
+      "integrity": {
+        "config": "sha256-GQpRxWuaB6jYchJm+ORZvNGxaJvN/ylHlc0r/6ID/y0=",
+        "model_lib": "sha256-snd5f/8SQLqrpngre6Zxg0+GECK5KDyT/LS7fAbQNz0=",
+        "tokenizer": {
+          "tokenizer.json": "sha256-rrEzB6cazY/oGGHZStVKtonfdzMYgJ7tPL55S0SS2uQ="
+        }
+      }
+    },
     "balanced-v1": {
       "modelId": "Qwen3-1.7B-q4f16_1-MLC",
       "commit": "80b3abcec6c3b3f5355dc0cc99cc4fb578f192bc",
       "base": "https://huggingface.co/mlc-ai/Qwen3-1.7B-q4f16_1-MLC/resolve/80b3abcec6c3b3f5355dc0cc99cc4fb578f192bc/",
       "wasm": "Qwen3-1.7B-q4f16_1_cs1k-webgpu.wasm",
       "shards": 30,
+      "quantization": "q4f16_1",
       "contextWindow": 4096,
-      "requiredFeatures": [],
+      "requiredFeatures": [
+        "shader-f16"
+      ],
+      "gpu": {
+        "weights": 968001536,
+        "largestTensor": {
+          "name": "model.embed_tokens.q_weight",
+          "bytes": 155582464
+        },
+        "webllmNeedsMB": 2036.66
+      },
       "bytes": {
         "weights": 968001536,
         "tokenizer": 11422654,

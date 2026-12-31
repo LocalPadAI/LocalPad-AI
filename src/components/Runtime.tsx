@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from 'next/navigation';
 import { createContext, Suspense, use, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { agentFromFixture, agentFromPublished, type Agent, type PublishedAgent } from '@/lib/agent';
-import { engineHost, type EngineState } from '@/lib/engine/host';
+import { engineHost, SERVER_STATE, type EngineState } from '@/lib/engine/host';
 import { pushUrl, replaceUrl } from '@/lib/history';
 import { getFixture } from '@/fixtures';
 import { late } from './late';
@@ -27,12 +27,11 @@ export function useRuntime(): Runtime {
   return value;
 }
 
-const serverState = { phase: 'idle', kind: null, profile: null, cached: null, fraction: null, step: null, error: null, device: null, storage: null, generating: false, loadMs: null } as EngineState;
 export function useEngine(): EngineState {
   return useSyncExternalStore(
     useCallback((l: () => void) => engineHost().subscribe(l), []),
     () => engineHost().getState(),
-    () => serverState,
+    () => SERVER_STATE,
   );
 }
 

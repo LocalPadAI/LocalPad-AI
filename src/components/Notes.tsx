@@ -2,7 +2,7 @@
 
 import { Dialog } from 'radix-ui';
 import { useRef } from 'react';
-import type { Manifest } from '@/lib/manifest';
+import type { Manifest, Note } from '@/lib/manifest';
 import type { Excerpt } from '@/lib/retrieval';
 import { Icon } from './Icon';
 
@@ -18,9 +18,10 @@ export function NotesList({ manifest }: { manifest: Manifest }) {
 
 export type SourceTarget = { noteId: string; excerpt?: Excerpt };
 
-/** Opens a note at the exact words an answer was built from. */
-export function SourceSheet({ manifest, target, onClose }: { manifest: Manifest; target: SourceTarget | null; onClose: () => void }) {
-  const note = manifest.knowledge.find((n) => n.id === target?.noteId);
+/** Opens a note at the exact words an answer was built from. `own` are the visitor's private documents. */
+export function SourceSheet({ manifest, own = [], target, onClose }: { manifest: Manifest; own?: readonly Note[]; target: SourceTarget | null; onClose: () => void }) {
+  const mine = own.find((n) => n.id === target?.noteId);
+  const note = mine ?? manifest.knowledge.find((n) => n.id === target?.noteId);
   const range = target?.excerpt;
   const opener = useRef<Element | null>(null);
   return (
@@ -36,7 +37,7 @@ export function SourceSheet({ manifest, target, onClose }: { manifest: Manifest;
             <div className="source-head">
               <div>
                 <Dialog.Title>{note?.title ?? 'Note'}</Dialog.Title>
-                <p className="field-hint">Public note from {manifest.name}, revision {manifest.revision}</p>
+                <p className="field-hint">{!note ? 'This passage is no longer here.' : mine ? 'From your own document, kept on this device' : `Public note from ${manifest.name}, revision ${manifest.revision}`}</p>
               </div>
               <Dialog.Close asChild><button type="button" className="icon-btn" aria-label="Close note"><Icon name="close" /></button></Dialog.Close>
             </div>

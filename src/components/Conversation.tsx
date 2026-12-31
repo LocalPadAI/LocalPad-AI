@@ -7,11 +7,13 @@ import type { Mode } from '@/lib/chat/prompt';
 import { sessionFor, type AgentMessage, type ChatSession, type Message, type UserMessage } from '@/lib/chat/session';
 import { engineHost } from '@/lib/engine/host';
 import { store } from '@/lib/store/db';
-import { DeviceBadge } from './DeviceBadge';
+import { useOwnDocuments } from '@/lib/store/documents';
 import { flyMessage, still, textOrigin, type Origin } from './flight';
 import { Icon } from './Icon';
+import { Inspector } from './Inspector';
 import { AnswerMark } from './LiveMark';
 import { SourceSheet, type SourceTarget } from './Notes';
+import { OwnDocuments } from './OwnDocuments';
 import { useRuntime } from './Runtime';
 import { ReadingThreads } from './ThreadBand';
 
@@ -49,6 +51,9 @@ export function Conversation({ agent, compact = false, footnote }: { agent: Agen
   const lastTop = useRef(0);
   const liftFrom = useRef<Origin | null>(null);
   const { manifest } = agent;
+  // Only someone else's agent can be given private documents. In Studio, a file becomes notes instead.
+  const takesOwn = agent.source !== 'draft' && manifest.capabilities.includes('search_notes');
+  const documents = useOwnDocuments(agent.key);
   const last = messages.at(-1);
 
   useEffect(() => {
@@ -120,14 +125,15 @@ export function Conversation({ agent, compact = false, footnote }: { agent: Agen
         {turns.map((t) => (
           <div className="turn" key={t.id}>
             {t.asked && <p className="said">{t.asked.text}</p>}
-            {t.answers.map((m) => <Answer key={m.id} message={m} agent={agent} last={m === last} onSource={setSource} onRetry={retry} />)}
+            {t.answers.map((m) => <Answer key={m.id} message={m} agent={agent} withOwn={documents.length > 0} last={m === last} onSource={setSource} onRetry={retry} />)}
           </div>
         ))}
       </div>
       <p className="visually-hidden" role="status">{announcement}</p>
       <Composer agent={agent} busy={busy} onSend={ask} onStop={() => session.stop()} />
-      <div className="chat-foot"><p>{footnote ?? 'Answers are written on this device and can be wrong.'}</p><DeviceBadge agent={agent} /></div>
-      <SourceSheet manifest={manifest} target={source} onClose={() => setSource(null)} />
+      <div className="chat-foot"><p>{footnote ?? 'Answers are written on this device and can be wrong.'}</p></div>
+      <Inspector agent={agent}>{takesOwn && <OwnDocuments agent={agent} />}</Inspector>
+      <SourceSheet manifest={manifest} own={documents.flatMap((d) => d.notes)} target={source} onClose={() => setSource(null)} />
     </div>
   );
 }
@@ -156,7 +162,7 @@ function CiteStrands({ part }: { part: 'down' | 'across' }) {
     : <svg className="cite-across" viewBox="0 0 28 22" width="28" height="22" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${4.4 + i * 0.7} 0C${4.4 + i * 0.7} ${15 - i * 0.6} ${10 + i * 0.4} ${22 - i * 0.7} 28 21.4`} />)}</svg>;
 }
 
-const Answer = memo(function Answer({ message: m, agent, last, onSource, onRetry }: { message: AgentMessage; agent: Agent; last: boolean; onSource: (t: SourceTarget) => void; onRetry: (mode?: Mode) => void }) {
+const Answer = memo(function Answer({ message: m, agent, withOwn, last, onSource, onRetry }: { message: AgentMessage; agent: Agent; withOwn: boolean; last: boolean; onSource: (t: SourceTarget) => void; onRetry: (mode?: Mode) => void }) {
   const { manifest } = agent;
   const { notify } = useRuntime();
   const writing = m.status === 'waiting' || m.status === 'streaming';
@@ -178,7 +184,7 @@ const Answer = memo(function Answer({ message: m, agent, last, onSource, onRetry
         {m.mode === 'draft' && <p className="draft-label">Draft. Check it before you post it.</p>}
         {m.status === 'missing' ? (
           <>
-            <p>{manifest.name}’s notes don’t cover that{manifest.knowledge.length ? '. They do cover:' : '.'}</p>
+            <p>{withOwn ? `Neither ${manifest.name}’s notes nor your documents cover that` : `${manifest.name}’s notes don’t cover that`}{manifest.knowledge.length ? `. ${withOwn ? 'The notes' : 'They'} do cover:` : '.'}</p>
             {manifest.knowledge.length > 0 && <div className="chips">{manifest.knowledge.slice(0, 4).map((n) => <SourceChip key={n.id} title={n.title} onClick={() => onSource({ noteId: n.id })} />)}</div>}
           </>
         ) : (
@@ -194,10 +200,10 @@ const Answer = memo(function Answer({ message: m, agent, last, onSource, onRetry
         {m.unsupported.length > 0 && <p className="field-error">Check this answer: “{m.unsupported.join('”, “')}” is not in the notes.</p>}
         {m.conflict && !writing && <p className="field-error">Two notes disagree about this. Open both before you rely on it.</p>}
         {quoted && (
-          <figure className="quote" data-cited={cited || undefined}><CiteStrands part="down" /><blockquote>{m.quote!.text}</blockquote><figcaption>From the note, word for word</figcaption></figure>
+          <figure className="quote" data-cited={cited || undefined}><CiteStrands part="down" /><blockquote>{m.quote!.text}</blockquote><figcaption>From {m.quote!.excerpt.own ? 'your document' : 'the note'}, word for word</figcaption></figure>
         )}
         {cited && (
-          <div className="chips" data-linked={quoted || undefined}>{quoted && <CiteStrands part="across" />}{sources.map((e) => <SourceChip key={e.noteId} title={e.title} onClick={() => onSource({ noteId: e.noteId, excerpt: e })} />)}</div>
+          <div className="chips" data-linked={quoted || undefined}>{quoted && <CiteStrands part="across" />}{sources.map((e) => <SourceChip key={e.noteId} title={e.title} own={e.own} onClick={() => onSource({ noteId: e.noteId, excerpt: e })} />)}</div>
         )}
         {!writing && (
           <div className="answer-tools">
@@ -211,8 +217,8 @@ const Answer = memo(function Answer({ message: m, agent, last, onSource, onRetry
   );
 });
 
-function SourceChip({ title, onClick }: { title: string; onClick: () => void }) {
-  return <button type="button" className="chip" onClick={onClick}><Icon name="source" size={16} /><span>{title}</span><Icon name="arrow-out" size={15} /></button>;
+function SourceChip({ title, own, onClick }: { title: string; own?: boolean; onClick: () => void }) {
+  return <button type="button" className="chip" data-own={own} onClick={onClick}><Icon name={own ? 'device' : 'source'} size={16} /><span>{title}</span>{own && <small>Yours</small>}<Icon name="arrow-out" size={15} /></button>;
 }
 
 function Composer({ agent, busy, onSend, onStop }: { agent: Agent; busy: boolean; onSend: (text: string, from: Element | null) => void; onStop: () => void }) {

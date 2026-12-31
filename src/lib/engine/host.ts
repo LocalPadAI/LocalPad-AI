@@ -1,8 +1,14 @@
-import type { ModelProfile } from './profiles';
-import { EngineError, type DeviceInfo, type LocalEngine, type StreamChunk, type StreamRequest } from './types';
+import { whyNot } from './compat';
+import { MODELS, type ModelKey, type ModelProfile } from './profiles';
+import { EngineError, type AdapterFacts, type DeviceFacts, type LocalEngine, type RunTiming, type StreamChunk, type StreamRequest } from './types';
 import { toEngineError } from './webllm-errors';
 
 export type EnginePhase = 'idle' | 'checking' | 'consent' | 'fetching' | 'compiling' | 'ready' | 'stopped' | 'error' | 'unsupported';
+
+/** One model on this device: how much of it is here, and why it can't run, if it can't. */
+export type ModelStanding = { stored: number; problem: EngineError | null };
+/** The last finished or stopped answer, as measured. */
+export type LastRun = RunTiming & { modelId: string; at: number; promptTokens: number | null; replyTokens: number | null };
 
 export type EngineState = {
   phase: EnginePhase;
@@ -13,15 +19,23 @@ export type EngineState = {
   fraction: number | null;
   step: 'weights' | 'shaders' | 'start' | null;
   error: EngineError | null;
-  device: DeviceInfo | null;
+  device: AdapterFacts | null;
   storage: { usage: number; quota: number } | null;
   generating: boolean;
   loadMs: number | null;
+  /** Where the last start read the model from. */
+  loadedFrom: 'network' | 'cache' | null;
+  /** Null until this device has been looked at. */
+  models: Record<ModelKey, ModelStanding> | null;
+  lastRun: LastRun | null;
 };
 
 const INITIAL: EngineState = {
   phase: 'idle', kind: null, profile: null, cached: null, fraction: null, step: null, error: null, device: null, storage: null, generating: false, loadMs: null,
+  loadedFrom: null, models: null, lastRun: null,
 };
+export const SERVER_STATE = INITIAL;
+const UNLOADED = { fraction: null, step: null, loadMs: null, loadedFrom: null, lastRun: null } as const;
 
 /**
  * One model and one generation per tab. Agents share the loaded weights; the conversation held in
@@ -32,6 +46,7 @@ export class EngineHost {
   private listeners = new Set<() => void>();
   private engine: LocalEngine | null = null;
   private loading: AbortController | null = null;
+  private settled: Promise<void> = Promise.resolve();
   private lastSession: string | null = null;
   private turn: Promise<void> = Promise.resolve();
   private active: string | null = null;
@@ -48,25 +63,51 @@ export class EngineHost {
     this.state = { ...this.state, ...patch };
     this.listeners.forEach((l) => l());
   }
+  async files(): Promise<string[]> {
+    return (await this.get()).files();
+  }
   private async get(): Promise<LocalEngine> {
     this.engine ??= await this.create();
     return this.engine;
   }
 
-  /** Looks at the device and the cache. Downloads nothing. */
+  /** What this device offers, and how each model stands on it. Downloads nothing. */
+  private async survey(engine: LocalEngine): Promise<DeviceFacts> {
+    const [device, stored] = await Promise.all([engine.look(), Promise.all(MODELS.map((m) => engine.stored(m).catch(() => 0)))]);
+    const models = Object.fromEntries(MODELS.map((m, i) => [m.profile, { stored: stored[i]!, problem: whyNot(m, device, stored[i]!) }])) as Record<ModelKey, ModelStanding>;
+    this.set({ models, device: device.adapter, storage: device.storage, kind: engine.kind });
+    return device;
+  }
+  /** Reads the cache and the free space again, for the figures on screen. */
+  async refresh(): Promise<void> {
+    if (this.loading) return;
+    await this.survey(await this.get()).catch(() => {});
+  }
+
+  /** Looks at the device and the cache for one model. Downloads nothing. */
   async check(profile: ModelProfile): Promise<void> {
     if (this.loading || this.state.phase === 'checking') return;
     if (this.state.phase === 'ready' && this.state.profile?.modelId === profile.modelId) return;
     this.set({ phase: 'checking', profile, error: null, fraction: null, step: null });
     try {
       const engine = await this.get();
-      const result = await engine.probe(profile);
-      if ((this.state.phase as EnginePhase) !== 'checking') return;
-      if (result.ok) this.set({ phase: 'consent', kind: engine.kind, cached: result.cached, device: result.device, storage: result.storage });
-      else this.set({ phase: result.error.retryable ? 'error' : 'unsupported', kind: engine.kind, cached: result.cached, error: result.error });
+      const [, cached] = await Promise.all([this.survey(engine), engine.isCached(profile).catch(() => false)]);
+      if ((this.state.phase as EnginePhase) !== 'checking' || this.state.profile !== profile) return;
+      const error = this.state.models![profile.profile].problem;
+      if (!error) this.set({ phase: 'consent', cached });
+      else this.set({ phase: error.retryable ? 'error' : 'unsupported', cached, error });
     } catch (cause) {
       this.set({ phase: 'error', error: toEngineError(cause) });
     }
+  }
+
+  /** Someone picked another model. The one in memory goes first; downloaded files stay. */
+  async switchTo(profile: ModelProfile): Promise<void> {
+    if (this.state.profile?.modelId === profile.modelId && !this.loading) return void this.check(profile);
+    this.stop();
+    await this.settled;
+    await this.unload();
+    await this.check(profile);
   }
 
   /** Called only from an explicit button press. */
@@ -74,8 +115,11 @@ export class EngineHost {
     if (this.loading) return;
     const controller = new AbortController();
     this.loading = controller;
+    let settle = () => {};
+    this.settled = new Promise((r) => (settle = r));
+    const loadedFrom = this.state.cached ? 'cache' : 'network';
     const started = performance.now();
-    this.set({ phase: this.state.cached ? 'compiling' : 'fetching', profile, fraction: null, step: null, error: null });
+    this.set({ phase: this.state.cached ? 'compiling' : 'fetching', profile, fraction: null, step: null, error: null, lastRun: null });
     try {
       const engine = await this.get();
       await engine.prepare(profile, {
@@ -86,7 +130,7 @@ export class EngineHost {
         },
       });
       this.lastSession = null;
-      this.set({ phase: 'ready', cached: true, fraction: null, step: null, loadMs: performance.now() - started });
+      this.set({ phase: 'ready', cached: true, fraction: null, step: null, loadMs: performance.now() - started, loadedFrom });
     } catch (cause) {
       const cached = await this.engine?.isCached(profile).catch(() => false);
       if (controller.signal.aborted) this.set({ phase: 'stopped', fraction: null, step: null, cached: cached ?? null });
@@ -96,6 +140,8 @@ export class EngineHost {
       }
     } finally {
       this.loading = null;
+      settle();
+      void this.refresh();
     }
   }
 
@@ -123,6 +169,9 @@ export class EngineHost {
       this.lastSession = request.sessionId;
       for await (const chunk of engine.stream(request)) {
         if (chunk.requestId !== request.requestId || chunk.sessionId !== request.sessionId) continue;
+        if (chunk.type === 'end' && chunk.timing && this.state.profile) {
+          this.set({ lastRun: { ...chunk.timing, modelId: this.state.profile.modelId, at: Date.now(), promptTokens: chunk.promptTokens, replyTokens: chunk.replyTokens } });
+        }
         yield chunk;
       }
     } catch (cause) {
@@ -150,24 +199,32 @@ export class EngineHost {
 
   async unload(): Promise<void> {
     this.stop();
+    await this.settled;
     await this.interrupt();
     await this.engine?.unload();
+    // An answer that was being written ends first, so its last word cannot arrive after this.
+    await Promise.race([this.turn, new Promise((r) => setTimeout(r, 1000))]);
     this.lastSession = null;
-    this.set({ phase: 'idle', fraction: null, step: null, loadMs: null });
+    this.set({ phase: 'idle', ...UNLOADED });
   }
 
-  async refreshCache(profile: ModelProfile): Promise<boolean> {
-    const cached = await (await this.get()).isCached(profile).catch(() => false);
-    this.set({ cached, profile: this.state.profile ?? profile });
-    return cached;
-  }
-
+  /** Deletes one model's files. The model in memory stays unless it is that one. */
   async removeModel(profile: ModelProfile): Promise<void> {
-    this.stop();
-    await this.interrupt();
-    await (await this.get()).clearCache(profile);
-    this.lastSession = null;
-    this.set({ phase: 'idle', cached: false, fraction: null, step: null, error: null, loadMs: null });
+    const chosen = this.state.profile?.modelId === profile.modelId;
+    if (chosen) {
+      this.stop();
+      await this.settled;
+      await this.unload();
+    }
+    const engine = await this.get();
+    await engine.clearCache(profile);
+    await this.refresh();
+    if (chosen) this.set({ cached: false, error: null });
+  }
+  /** Deletes the files of every model and leaves none in memory. */
+  async removeAllModels(): Promise<void> {
+    await this.unload();
+    for (const profile of MODELS) await this.removeModel(profile);
   }
 }
 

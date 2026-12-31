@@ -19,9 +19,9 @@ function hostSaying(pieces: string[], reason: 'stop' | 'length' = 'stop') {
       said.push(text);
       yield { sessionId, requestId, type: 'text', text };
     }
-    yield { sessionId, requestId, type: 'end', reason: stopped ? 'interrupted' : reason, promptTokens: null, replyTokens: null };
+    yield { sessionId, requestId, type: 'end', reason: stopped ? 'interrupted' : reason, promptTokens: null, replyTokens: null, timing: null };
   }
-  return { said, interrupt, host: { generate, interrupt, countTokens: async (t: string) => t.length / 4 } as unknown as EngineHost };
+  return { said, interrupt, host: { getState: () => ({ profile: null }), generate, interrupt, countTokens: async (t: string) => t.length / 4 } as unknown as EngineHost };
 }
 
 async function answerTo(question: string, model: ReturnType<typeof hostSaying>) {
