@@ -59,7 +59,7 @@ function Card({ agent }: { agent: Agent }) {
       </div>
       <div className="share-side">
         <div className="source-head"><Dialog.Title>Share {manifest.name}</Dialog.Title><Dialog.Close asChild><button type="button" className="icon-btn" aria-label="Close"><Icon name="close" /></button></Dialog.Close></div>
-        <Dialog.Description>{manifest.mint ? 'The mark is drawn from the mint. A token that copies the name gets a different mark.' : 'The mark is drawn from the agent’s id. For a published agent, that is its mint.'}</Dialog.Description>
+        <Dialog.Description>{manifest.mint ? 'The mark is drawn from the mint. A token that copies the name gets a different mark.' : 'This mark was made for our example. A published agent’s mark is drawn from its mint.'}</Dialog.Description>
         <p className="share-address mono">{address}</p>
         <div className="share-actions">
           {native && <button type="button" className="btn btn-primary" onClick={() => void navigator.share(parts).catch(() => {})}><Icon name="share" />Share</button>}

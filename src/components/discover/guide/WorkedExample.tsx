@@ -6,7 +6,7 @@ import { agentFromFixture } from '@/lib/agent';
 import { quoteFor, retrieve, terms, type Excerpt } from '@/lib/retrieval';
 import { Icon } from '../../Icon';
 import { SourceSheet, type SourceTarget } from '../../Notes';
-import { Rosette } from '../../Rosette';
+import { Avatar } from '../../Avatar';
 import { ThreadBand } from '../../ThreadBand';
 import { useRuntime } from '../../Runtime';
 
@@ -41,7 +41,7 @@ export function WorkedExample() {
           </div>
           <div className="worked-stage">
             <div className="worked-agent">
-              <Rosette seed={agent.seed} size={44} />
+              <Avatar seed={agent.seed} size={44} />
               <p><strong>{manifest.name}</strong><span className="mono">${manifest.symbol}</span></p>
               <span className="worked-label">Worked example</span>
             </div>
@@ -75,7 +75,7 @@ export function WorkedExample() {
           </div>
           <div className="worked-stage">
             <div className="answer">
-              <Rosette seed={agent.seed} size={36} />
+              <Avatar seed={agent.seed} size={36} />
               <div className="answer-body">
                 {hit && answer
                   ? <Found excerpt={hit} question={text} answer={answer} onSource={() => setSource({ noteId: hit.noteId, excerpt: hit })} />

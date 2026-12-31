@@ -1,5 +1,5 @@
 /**
- * Things that travel between two places on the page: an agent's rosette between a row and the run
+ * Things that travel between two places on the page: an agent's picture between a row and the run
  * sheet, a message from the composer into the log, and the threads that follow them. Every flight
  * is a copy above the page, so the real elements never leave their layout.
  */
@@ -81,7 +81,7 @@ export function sendThread(from: Point, to: Point, { duration = 620, bow = 0.16,
 
 let aloft: { copy: HTMLElement; end: () => void } | null = null;
 
-/** Moves a rosette from one place to another, turning once on the way. A new flight takes over from the last. */
+/** Moves an agent's picture from one place to another. A rosette turns once on the way, the artwork stays upright. A new flight takes over from the last. */
 export function flyMark(mark: Element, from: Spot, to: Spot, onLand: () => void, duration = 540) {
   const start = aloft ? spotOf(aloft.copy) : from;
   aloft?.end();
@@ -93,13 +93,13 @@ export function flyMark(mark: Element, from: Spot, to: Spot, onLand: () => void,
   copy.style.width = copy.style.height = `${size}px`;
   copy.append(mark.cloneNode(true));
   const points = arc(start, to, to.y < start.y ? 0.16 : -0.16);
-  const way = to.x < start.x ? -1 : 1;
+  const turn = mark instanceof HTMLImageElement ? 0 : to.x < start.x ? -360 : 360;
   if (!document.documentElement.hasAttribute('data-busy')) threadAlong(points, duration, 4, to.size / 2 + 1);
   document.body.append(copy);
   const move = copy.animate(
     points.map((p, i) => {
       const u = settle(i / STEPS);
-      return { transform: `translate3d(${(p.x - size / 2).toFixed(2)}px, ${(p.y - size / 2).toFixed(2)}px, 0) rotate(${(way * 360 * u).toFixed(2)}deg) scale(${((start.size + (to.size - start.size) * u) / size).toFixed(4)})` };
+      return { transform: `translate3d(${(p.x - size / 2).toFixed(2)}px, ${(p.y - size / 2).toFixed(2)}px, 0) rotate(${(turn * u).toFixed(2)}deg) scale(${((start.size + (to.size - start.size) * u) / size).toFixed(4)})` };
     }),
     { duration, fill: 'both' },
   );

@@ -1,4 +1,7 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { FIXTURES } from '@/fixtures';
+import { avatarFor } from '@/lib/avatar';
 import { cardArt } from '@/lib/card-art';
 import { closestPage, distance } from '@/lib/closest';
 import { DEFAULT_PROFILE } from '@/lib/engine/profiles';
@@ -30,11 +33,25 @@ describe('what a screen reader hears while a model starts', () => {
   });
 });
 
+describe('the pictures of the agents', () => {
+  it('has artwork for each example, and a drawn mark for everyone else', () => {
+    const paths = FIXTURES.map((f) => avatarFor(f.id));
+    expect(paths).toEqual(['Lyra', 'Tide', 'Echo', 'Folio'].map((name) => `/brand/agents/Inset-${name}.svg`));
+    for (const path of paths) expect(existsSync(`public${path}`)).toBe(true);
+    for (const seed of ['So11111111111111111111111111111111111111112', '', 'Lyra', 'constructor', 'toString', '__proto__']) expect(avatarFor(seed)).toBeNull();
+  });
+});
+
 describe('the card', () => {
   const art = (seed: string) => cardArt({ seed, width: 1200, height: 630, x: 262, y: 262, r: 178 });
   it('is the same every time for one seed, and different for another', () => {
     expect(art('lyra')).toBe(art('lyra'));
     expect(art('lyra')).not.toBe(art('tide'));
+  });
+  it('leaves the middle free for artwork, and keeps the threads', () => {
+    const bare = cardArt({ seed: 'lyra', width: 1200, height: 630, x: 262, y: 262, r: 178, mark: false });
+    expect(bare).not.toContain('ellipse');
+    expect(art('lyra').startsWith(bare.slice(0, -'</svg>'.length))).toBe(true);
   });
   it('holds numbers only, so a seed cannot write markup into it', () => {
     const svg = art('"><script>alert(1)</script>');

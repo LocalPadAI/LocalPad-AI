@@ -34,6 +34,7 @@ const config: NextConfig = {
       // A worker takes the policy of its own script, so the model worker is limited here.
       { source: '/_next/static/(.*)', headers: [{ key: 'Content-Security-Policy', value: WORKER_CSP }] },
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }, { key: 'Content-Security-Policy', value: "default-src 'none'; connect-src 'self'" }] },
+      { source: '/brand/agents/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       { source: '/models/(.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     ];
   },

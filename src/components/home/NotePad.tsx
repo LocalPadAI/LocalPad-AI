@@ -5,7 +5,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSP
 import { LYRA } from '@/fixtures';
 import { agentFromFixture } from '@/lib/agent';
 import { Icon } from '../Icon';
-import { Rosette } from '../Rosette';
+import { Avatar } from '../Avatar';
 import { useRuntime } from '../Runtime';
 import { addLine, answer, LISTING, LISTING_QUESTION, ORIGINAL, QUESTIONS, rewrite, sameFound, type Line, type Notes, type Result } from './NotePadLogic';
 import { NotePadPage } from './NotePadPage';
@@ -126,7 +126,7 @@ function Reply({ shown, leaving, lifted, onAdd }: { shown: Shown; leaving: boole
   return (
     <div className="np-reply" data-leaving={leaving || undefined}>
       <p className="np-name" id={id}>
-        <motion.span className="np-rosette" layoutId={lifted ? 'run-rosette' : undefined}><Rosette seed={agent.seed} size={36} /></motion.span>
+        <motion.span className="np-rosette" layoutId={lifted ? 'run-rosette' : undefined}><Avatar seed={agent.seed} size={36} /></motion.span>
         {agent.manifest.name}
       </p>
       <div className="np-line" ref={line} tabIndex={-1} data-end-reply="" data-measure="" role="group" aria-labelledby={id}>

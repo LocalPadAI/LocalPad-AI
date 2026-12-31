@@ -67,7 +67,7 @@ kbd { display: inline-grid; place-items: center; min-width: 26px; height: 26px; 
   .index-ask:hover { color: var(--ivory); }
   .index-ask:hover svg { translate: 4px 0; }
 }
-/* On touch the question is always there, and scrolling turns the rosette and lays the thread. */
+/* On touch the question is always there, and scrolling turns a rosette and lays the thread. */
 @media (hover: none) {
   .index-thread { opacity: 0; }
   @media (prefers-reduced-motion: no-preference) {
@@ -110,7 +110,7 @@ kbd { display: inline-grid; place-items: center; min-width: 26px; height: 26px; 
   .views { justify-self: stretch; }
   .views button { flex: 1 1 auto; padding: 0 10px; font-size: 14.5px; }
   .index-row { gap: 14px; min-height: 100px; padding: 18px 0; }
-  .index-rosette, .index-rosette svg { width: 48px; height: 48px; }
+  .index-rosette, .index-rosette :is(svg, .avatar) { width: 48px; height: 48px; }
   .index-name h3 { font-size: 24px; }
   .index-name { gap: 0 10px; }
   .index-job { font-size: 15px; }

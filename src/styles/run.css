@@ -15,7 +15,7 @@
 /* What travels between places: copies above the page, drawn by components/flight.ts. */
 [data-away] { opacity: 0; }
 .flight-mark { position: fixed; z-index: 76; left: 0; top: 0; pointer-events: none; will-change: transform; }
-.flight-mark svg { width: 100%; height: 100%; }
+.flight-mark :is(svg, .avatar) { width: 100%; height: 100%; }
 .flight-threads { position: fixed; z-index: 75; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .flight-threads path { fill: none; stroke: #ffe0ae; stroke-width: 0.9; stroke-opacity: 0.62; }
 .flight-said { position: fixed; z-index: 76; pointer-events: none; color: var(--ivory); overflow-wrap: anywhere; white-space: pre-wrap; will-change: transform; }
@@ -72,7 +72,7 @@
 .turn:last-child { min-height: 100cqh; }
 .said { align-self: flex-end; max-width: 82%; padding: 12px 22px; border-radius: 22px; background: var(--plum); color: var(--ivory); font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
 .answer { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 16px; }
-.answer-mark { height: 36px; border-radius: 50%; will-change: transform; }
+.answer-mark { align-self: start; border-radius: 50%; will-change: transform; }
 .answer-body { display: grid; justify-items: start; gap: 12px; padding-top: 5px; color: var(--ivory); font-size: 16.5px; line-height: 1.6; }
 .answer-body > p:not([class]) { color: var(--ivory); }
 .draft-label { color: var(--rose); font-size: 14px; line-height: 1.4; }
@@ -190,7 +190,7 @@
 @media (max-width: 640px) {
   .run-sheet { width: 100%; height: min(660px, calc(100dvh - 28px)); }
   .run-head { padding: 18px 16px 16px 20px; }
-  .run-rosette, .run-rosette svg { width: 48px; height: 48px; }
+  .run-rosette, .run-rosette :is(svg, .avatar) { width: 48px; height: 48px; }
   .run-body { padding: 22px 20px 24px; }
   .run-actions .btn { flex: 1 1 auto; }
   .run-foot { padding: 0 20px 16px; }
@@ -204,8 +204,9 @@
   .test-panel .chat.compact .offline-line { margin-inline: 18px; }
   .offline-line strong { font-size: 18px; }
   .parted { flex: none; width: 95px; height: 28px; }
-  .answer { grid-template-columns: 30px minmax(0, 1fr); gap: 12px; }
-  .answer > svg, .answer-mark, .answer-mark svg { width: 30px; height: 30px; }
+  /* The artwork stays at 36px. */
+  .answer { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+  .answer > svg, .answer-mark svg { width: 30px; height: 30px; }
   .answer-body { padding-top: 2px; font-size: 16px; }
   .said { max-width: 88%; padding: 11px 18px; }
 }

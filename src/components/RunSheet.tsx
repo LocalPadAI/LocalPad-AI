@@ -19,7 +19,7 @@ const EASE = [0.22, 0.7, 0.2, 1] as const;
 const DRAWER = [0.32, 0.72, 0, 1] as const;
 
 /**
- * The rosette someone pressed Run beside travels into the sheet and goes home when it closes. Its
+ * The picture someone pressed Run beside travels into the sheet and goes home when it closes. Its
  * own place stays empty in the meantime, so there is only ever one of it.
  */
 function useSharedMark(open: boolean, origin: string | null) {
@@ -30,7 +30,7 @@ function useSharedMark(open: boolean, origin: string | null) {
     slot.current = node;
     const panel = node?.closest('.run-sheet');
     const from = origin ? document.querySelector<HTMLElement>(`[data-run-origin="${CSS.escape(origin)}"]`) : null;
-    const mark = node?.querySelector('svg');
+    const mark = node?.querySelector('svg, img');
     if (!node || !panel || !from || !mark || home.current) return;
     home.current = from;
     node.dataset.away = '';
@@ -43,7 +43,7 @@ function useSharedMark(open: boolean, origin: string | null) {
     if (!from || (open && origin)) return;
     home.current = null;
     const node = slot.current;
-    const mark = node?.querySelector('svg');
+    const mark = node?.querySelector('svg, img');
     // Running another agent from the command menu ends the loan without a trip.
     if (open || !node || !mark || !from.isConnected) return void delete from.dataset.away;
     const start = spotOf(node);

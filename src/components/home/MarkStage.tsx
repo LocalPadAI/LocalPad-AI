@@ -1,55 +1,65 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { motion, type MotionValue, type PanInfo } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { Avatar } from '../Avatar';
 import { Rosette } from '../Rosette';
+import { useOffsetStyle, useWheel } from '../useWheel';
 import { startMark, type MarkEngine } from './MarkEngine';
 
+function Picture({ position, index, count, seed }: { position: MotionValue<number>; index: number; count: number; seed: string }) {
+  return <motion.div className="mark-picture" style={useOffsetStyle(position, index, count)}><Avatar seed={seed} /></motion.div>;
+}
+
 /**
- * The large mark. The server sends the plain rosette at full size, and the engraving covers it as
- * soon as it has drawn, so the mark is there before and without WebGL.
+ * The large mark. The examples' artwork turns on a wheel and follows a finger. A typed address draws
+ * its engraving over it: first the plain rosette, which needs no WebGL, then the live one.
  */
-export function MarkStage({ seed, onSwipe }: { seed: string; onSwipe: (by: 1 | -1) => void }) {
+export function MarkStage({ agents, active, typed, ready, onSwipe }: { agents: readonly string[]; active: number; /** The text to draw instead of an agent. */ typed: string | null; /** Text is about to be typed. */ ready: boolean; onSwipe: (by: 1 | -1) => void }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<MarkEngine | null>(null);
-  const start = useRef<{ x: number; y: number } | null>(null);
-  const latest = useRef(seed);
+  const latest = useRef(typed);
+  const wheel = useWheel(agents.length);
+  const pitch = useRef(1);
+  const [started, setStarted] = useState(false);
+  const [drawn, setDrawn] = useState(typed);
+  if (typed !== null && typed !== drawn) setDrawn(typed); // stays while it fades
+  if ((ready || typed !== null) && !started) setStarted(true);
 
+  const { show } = wheel;
+  useEffect(() => { show(active); }, [active]); // eslint-disable-line react-hooks/exhaustive-deps -- it only reads refs
   useEffect(() => {
-    latest.current = seed;
-    engine.current?.show(seed);
-  }, [seed]);
+    latest.current = typed;
+    engine.current?.show(typed);
+  }, [typed]);
   useEffect(() => {
-    // Nothing is compiled until the section is about a screen away.
-    const near = new IntersectionObserver((entries) => {
-      const entry = entries.find((e) => e.isIntersecting);
-      if (!entry?.isIntersecting) return;
-      near.disconnect();
-      engine.current = startMark(stage.current!, canvas.current!, latest.current);
-    }, { rootMargin: '900px 0px' });
-    near.observe(stage.current!);
+    // Nothing is compiled for visitors who never type an address.
+    if (!started) return;
+    engine.current = startMark(stage.current!, canvas.current!, latest.current);
     return () => {
-      near.disconnect();
       engine.current?.stop();
       engine.current = null;
     };
-  }, []);
+  }, [started]);
 
   return (
-    <div
-      className="mark-stage" ref={stage} data-seed={seed} data-run-origin="marks" aria-hidden="true"
-      onPointerDown={(e) => { start.current = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY }; }}
-      onPointerUp={(e) => {
-        const from = start.current;
-        start.current = null;
-        if (!from) return;
-        const dx = e.clientX - from.x;
-        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(e.clientY - from.y) * 1.4) onSwipe(dx < 0 ? 1 : -1);
+    <motion.div
+      className="mark-stage" ref={stage} data-seed={typed ?? agents[active]} data-art={typed === null || undefined} data-run-origin="marks" aria-hidden="true"
+      onPanStart={() => {
+        const el = stage.current!;
+        pitch.current = (el.clientWidth * (parseFloat(getComputedStyle(el).getPropertyValue('--travel')) || 78)) / 100;
+        wheel.grab();
       }}
-      onPointerCancel={() => { start.current = null; }}
+      onPan={(_: PointerEvent, info: PanInfo) => wheel.drag(-info.offset.x / pitch.current)}
+      onPanEnd={(_: PointerEvent, info: PanInfo) => {
+        const step = wheel.release(-info.offset.x / pitch.current, -info.velocity.x / pitch.current);
+        if (step) onSwipe(step);
+      }}
     >
-      <Rosette seed={seed} className="mark-plain" />
+      <div className="mark-wheel">{agents.map((seed, i) => <Picture key={seed} seed={seed} position={wheel.position} index={i} count={agents.length} />)}</div>
+      {drawn !== null && <Rosette seed={drawn} className="mark-plain" />}
       <canvas ref={canvas} />
-    </div>
+    </motion.div>
   );
 }

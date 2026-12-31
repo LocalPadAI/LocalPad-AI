@@ -1,16 +1,16 @@
 'use client';
 
-import { animate, motion, useMotionValue, useTransform, type MotionStyle, type MotionValue, type PanInfo } from 'motion/react';
+import { motion, useTransform, type MotionValue, type PanInfo } from 'motion/react';
 import Link from 'next/link';
 import { useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { FIXTURES } from '@/fixtures';
 import { agentFromFixture } from '@/lib/agent';
 import { firstQuestion } from '@/lib/chat/first-question';
-import { still } from './flight';
+import { Avatar } from './Avatar';
 import { Icon } from './Icon';
-import { Rosette } from './Rosette';
 import { useRuntime } from './Runtime';
 import { PULL, type Pull } from './ThreadField';
+import { useOffset, useOffsetStyle, useWheel } from './useWheel';
 
 const agents = FIXTURES.map(agentFromFixture);
 const COUNT = agents.length;
@@ -18,19 +18,12 @@ const wrap = (i: number) => ((i % COUNT) + COUNT) % COUNT;
 
 const TODAY = 'Four examples run today. Launching a token isn’t open yet.';
 
-/** An agent's distance from the front of the strip, along a loop of all of them. */
-function useOffset(position: MotionValue<number>, index: number) {
-  return useTransform(position, (p) => wrap(index - p + COUNT / 2) - COUNT / 2);
-}
-
 function Coin({ position, index }: { position: MotionValue<number>; index: number }) {
-  // The stylesheet turns the offset into a roll, because a phone's marks are larger and further apart.
-  const style = { '--o': useOffset(position, index) } as MotionStyle;
-  return <motion.div className="strip-coin" style={style}><Rosette seed={agents[index]!.seed} /></motion.div>;
+  return <motion.div className="strip-coin" style={useOffsetStyle(position, index, COUNT)}><Avatar seed={agents[index]!.seed} /></motion.div>;
 }
 
 function Words({ position, index, active, className, children }: { position: MotionValue<number>; index: number; active: boolean; className: string; children: ReactNode }) {
-  const offset = useOffset(position, index);
+  const offset = useOffset(position, index, COUNT);
   const x = useTransform(offset, (o) => o * 44);
   const opacity = useTransform(offset, (o) => Math.max(0, 1 - Math.abs(o) * 1.7));
   return <motion.div className={className} aria-hidden={!active} style={{ x, opacity }}>{children}</motion.div>;
@@ -40,25 +33,26 @@ function Words({ position, index, active, className, children }: { position: Mot
 export function HomeHero() {
   const [target, setTarget] = useState(0);
   const [moved, setMoved] = useState(false);
-  const position = useMotionValue(0);
-  const held = useRef<number | null>(null);
+  const wheel = useWheel(COUNT);
+  const { position } = wheel;
   const strip = useRef<HTMLDivElement>(null);
   const pitch = useRef(70);
   const dragged = useRef(false);
+  const resting = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { openRun } = useRuntime();
   const active = wrap(target);
   const agent = agents[active]!;
   const prompt = agent.manifest.starterPrompts[0];
 
-  const go = (next: number, velocity?: number) => {
-    setTarget(next);
-    if (next !== target) setMoved(true);
-    if (still()) position.jump(next);
-    else animate(position, next, { type: 'spring', stiffness: 210, damping: 25, mass: 1, ...(velocity === undefined ? {} : { velocity }) });
+  const choose = (by: number) => {
+    if (!by) return;
+    setTarget(target + by);
+    setMoved(true);
   };
   const pull = (to: Pull) => strip.current?.dispatchEvent(new CustomEvent<Pull>(PULL, { bubbles: true, detail: to }));
   const move = (by: number) => {
-    go(target + by);
+    wheel.step(by);
+    choose(by);
     pull({ x: by * -46, y: 0 });
     setTimeout(() => pull(null), 130);
   };
@@ -71,27 +65,21 @@ export function HomeHero() {
     move(e.key === 'ArrowRight' ? 1 : -1);
   };
 
-  // The rosette stays under the finger for one agent's width, then resists.
   const grab = () => {
-    position.stop();
-    held.current = position.get();
+    clearTimeout(resting.current);
+    wheel.grab();
     dragged.current = true;
     pitch.current = parseFloat(getComputedStyle(strip.current!).getPropertyValue('--pitch')) || 70;
   };
   const pan = (_: PointerEvent, info: PanInfo) => {
-    held.current ??= position.get();
-    const by = -info.offset.x / pitch.current;
-    const past = Math.max(0, Math.abs(by) - 1);
-    position.set(held.current + Math.sign(by) * (Math.min(1, Math.abs(by)) + past / (3 + past * 3)));
+    wheel.drag(-info.offset.x / pitch.current);
     const soft = (v: number, most: number) => most * Math.tanh((v * 0.55) / most);
     pull({ x: soft(info.offset.x, 90), y: soft(info.offset.y, 40) });
   };
   const release = (_: PointerEvent, info: PanInfo) => {
-    held.current = null;
     pull(null);
-    setTimeout(() => { dragged.current = false; }, 0); // after the click that ends a drag
-    const pushed = -(info.offset.x + info.velocity.x * 0.16) / pitch.current;
-    go(target + (Math.abs(pushed) > 0.5 ? Math.sign(pushed) : 0), Math.max(-14, Math.min(14, -info.velocity.x / pitch.current)));
+    resting.current = setTimeout(() => { dragged.current = false; }, 0); // after the click that ends a drag
+    choose(wheel.release(-info.offset.x / pitch.current, -info.velocity.x / pitch.current));
   };
 
   return (

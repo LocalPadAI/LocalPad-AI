@@ -3,7 +3,7 @@
 import { AlertDialog } from 'radix-ui';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
-import { Rosette } from '@/components/Rosette';
+import { Avatar } from '@/components/Avatar';
 import { useRuntime } from '@/components/Runtime';
 import { cleanSymbol, createDraft, draftSeed, DRAFT_LIMITS, importDraft, type TemplateId } from '@/lib/draft';
 import { dataUrlToBlob, prepareImage } from '@/lib/image';
@@ -100,7 +100,7 @@ function DraftRow({ draft, onOpen, onDelete }: { draft: Draft; onOpen: () => voi
   return (
     <li>
       <button type="button" className="draft-open" onClick={onOpen}>
-        <Rosette seed={draftSeed(draft.id)} size={44} />
+        <Avatar seed={draftSeed(draft.id)} size={44} />
         <span className="draft-id"><strong>{name}</strong><span>{symbol && <span className="mono">${symbol}</span>}<span className="numeric">Edited {ago(draft.updatedAt)}</span></span></span>
       </button>
       <AlertDialog.Root>

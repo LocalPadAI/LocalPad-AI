@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Conversation, useSession, useSessionState } from '@/components/Conversation';
 import { Icon } from '@/components/Icon';
 import { LiveBand } from '@/components/LiveBand';
-import { Rosette } from '@/components/Rosette';
+import { Avatar } from '@/components/Avatar';
 import { RunGate } from '@/components/RunGate';
 import type { Agent } from '@/lib/agent';
 import { CorrectAnswer, type Correction } from './CorrectAnswer';
@@ -32,7 +32,7 @@ export function TestPanel({ agent, stale, onFresh, full, onCorrect }: { agent: A
   return (
     <section className="panel test-panel" ref={panel} aria-label={`Test chat with ${manifest.name}`} tabIndex={-1} data-stale={stale !== null || undefined}>
       <header className="panel-head">
-        <Rosette seed={agent.seed} size={52} />
+        <Avatar seed={agent.seed} size={52} />
         <div className="panel-id"><h2>{manifest.name}</h2><p>{manifest.symbol ? <>${manifest.symbol}<span aria-hidden="true">  ·  </span></> : ''}Preview</p></div>
         <p className="on-device">On device</p>
         <button type="button" className="icon-btn bare" aria-label="Start fresh test" disabled={!messages.length} onClick={fresh}><Icon name="retry" /></button>

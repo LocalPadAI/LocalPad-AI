@@ -5,7 +5,7 @@ import type { Agent } from '@/lib/agent';
 import { firstQuestion } from '@/lib/chat/first-question';
 import { shortAddress } from '@/lib/solana/base58';
 import { Icon } from '../Icon';
-import { Rosette } from '../Rosette';
+import { Avatar } from '../Avatar';
 import { useRuntime } from '../Runtime';
 import { SharedMark, SharedName, useReturnMark } from '../SharedMark';
 import { HairlineThread } from '../ThreadBand';
@@ -19,7 +19,7 @@ export function AgentRow({ agent, place }: { agent: Agent; place: string }) {
   const prompt = manifest.starterPrompts[0];
   return (
     <li className="index-row">
-      <SharedMark seed={agent.seed}><div className="index-rosette" data-run-origin={from} ref={home}><Rosette seed={agent.seed} size={64} /></div></SharedMark>
+      <SharedMark seed={agent.seed}><div className="index-rosette" data-run-origin={from} ref={home}><Avatar seed={agent.seed} size={64} /></div></SharedMark>
       <div className="index-text">
         <div className="index-name">
           <SharedName seed={agent.seed}><h3><Link className="index-link" href={agent.href}>{manifest.name}</Link></h3></SharedName>

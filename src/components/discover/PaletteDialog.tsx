@@ -11,7 +11,7 @@ import { LINKS } from '@/lib/links';
 import { pageActions } from '@/lib/page-actions';
 import type { PaletteView } from '../CommandPalette';
 import { Icon, type IconName } from '../Icon';
-import { Rosette } from '../Rosette';
+import { Avatar } from '../Avatar';
 import { useEngine, useRuntime } from '../Runtime';
 import { usePublished, useShortcutLabel, useStored } from './data';
 import { draftHref, EXAMPLES, matches, queryKind } from './search';
@@ -134,7 +134,7 @@ function Menu({ choose, onKeys }: { choose: (action: () => void) => void; onKeys
           <Command.Group key={g.title} heading={g.title}>
             {g.agents.map((a) => (
               <Command.Item key={a.key} value={`agent:${a.key}`} onSelect={() => run(a)}>
-                <Rosette seed={a.seed} size={34} />
+                <Avatar seed={a.seed} size={34} />
                 <span className="palette-agent"><span className="palette-name">{a.manifest.name}</span><span className="mono">${a.manifest.symbol}</span></span>
                 <span className="palette-note">{a.manifest.mint ? <span className="mono">{shortAddress(a.manifest.mint, 6)}</span> : a.job}</span>
                 <span className="palette-verb"><Icon name="play" size={13} />Run</span>

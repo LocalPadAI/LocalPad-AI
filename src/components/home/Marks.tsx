@@ -9,6 +9,7 @@ import { MarkAddress } from './MarkAddress';
 import { MarkStage } from './MarkStage';
 
 const agents = FIXTURES.map(agentFromFixture);
+const seeds = agents.map((a) => a.seed);
 const ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 /** The same text with its last character moved on by one. */
 const twinOf = (text: string) => text.slice(0, -1) + ALPHABET[(ALPHABET.indexOf(text.slice(-1)) + 1) % ALPHABET.length]!;
@@ -23,7 +24,6 @@ export function Marks() {
 
   const fromAddress = typed && text !== '';
   const twin = text && twinOf(text);
-  const seed = fromAddress ? (twinShown ? twin : text) : agents[active]!.seed;
   const pick = (index: number) => {
     setActive(index);
     setTyped(false);
@@ -33,11 +33,11 @@ export function Marks() {
   return (
     <section className="home-section marks" aria-labelledby="marks-title">
       <div className="marks-head">
-        <h2 className="home-title" id="marks-title">Every mint draws <em>its own mark</em></h2>
-        <p className="home-lede">The mark comes from the token’s address, so two tokens with the same ticker still look different. These four examples have no token. Their names stand in for one.</p>
+        <h2 className="home-title" id="marks-title">Every token gets <em>its own mark</em></h2>
+        <p className="home-lede">These four were made for our examples, which have no token. A token’s mark is drawn from its address, so two tokens with the same ticker still look different. Type an address to see its mark.</p>
       </div>
 
-      <MarkStage seed={seed} onSwipe={(by) => pick((active + by + agents.length) % agents.length)} />
+      <MarkStage agents={seeds} active={active} typed={fromAddress ? (twinShown ? twin : text) : null} ready={typed} onSwipe={(by) => pick((active + by + agents.length) % agents.length)} />
 
       <ul className="marks-agents">
         {agents.map((agent, i) => {

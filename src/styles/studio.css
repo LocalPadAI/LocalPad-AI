@@ -227,7 +227,7 @@ textarea.input { field-sizing: content; max-height: 420px; }
   .studio[data-step='1'] .studio-foot .btn { flex: 1; }
   .panel { border-radius: 24px; }
   .panel-head { margin: 0 18px; padding: 18px 0 16px; }
-  .panel-head > svg { width: 44px; height: 44px; }
+  .panel-head > :is(svg, .avatar) { width: 44px; height: 44px; }
   .panel-id h2 { font-size: 21px; }
   .band { width: calc(100% - 36px); height: 84px; margin: 0 18px; }
   .test-panel .sim-notice { margin: 0 18px; }

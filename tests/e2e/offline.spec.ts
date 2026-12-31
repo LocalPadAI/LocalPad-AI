@@ -31,6 +31,7 @@ test('an agent page reloads and answers with the network off', async ({ page, co
   await expect(page.getByText('Yes, this page and its code are kept')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('h1')!).fontFamily)).toMatch(/geist/i);
+  expect(await page.locator('.agent-mark img').evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 

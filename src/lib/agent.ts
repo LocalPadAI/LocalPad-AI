@@ -6,7 +6,7 @@ export type Agent = {
   /** Stable identity: `example:lyra`, `mainnet-beta:<mint>` or `draft:<id>`. Never the ticker. */
   key: string;
   source: 'example' | 'published' | 'draft';
-  /** Seeds the rosette. The mint for published agents, the fixture id for examples. */
+  /** Picks the artwork or seeds the rosette. The mint for published agents, the fixture id for examples. */
   seed: string;
   href: string;
   manifestHref: string | null;

@@ -37,7 +37,7 @@ function template(id: TemplateId): Seed {
 }
 
 const LYRA_PREFIX = 'lyra-';
-/** Copies of Lyra keep the brand rosette. Every other draft gets its own. */
+/** Copies of Lyra keep Lyra's artwork until they are published. Every other draft gets its own. */
 export function draftSeed(id: string): string {
   return id.startsWith(LYRA_PREFIX) ? 'lyra' : id;
 }

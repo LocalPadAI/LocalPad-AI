@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const WRAPPED_SOL = 'So11111111111111111111111111111111111111112';
-const section = (page: Page) => page.getByRole('region', { name: 'Every mint draws its own mark' });
+const section = (page: Page) => page.getByRole('region', { name: 'Every token gets its own mark' });
 const mark = (page: Page) => section(page).locator('.mark-stage');
 const address = (page: Page) => section(page).getByLabel('Draw the mark for any mint');
 const pixels = async (page: Page) => (await mark(page).screenshot()).toString('base64');
@@ -14,6 +14,8 @@ test.beforeEach(async ({ page }) => {
 
 test('choosing an agent by pointer, focus or click changes the mark and what Run opens', async ({ page }) => {
   await expect(mark(page)).toHaveAttribute('data-seed', 'lyra');
+  await expect(mark(page).locator('img')).toHaveCount(4);
+  await expect(mark(page).locator('svg')).toHaveCount(0);
   const lyra = await pixels(page);
   await section(page).getByRole('button', { name: 'Tide', exact: true }).hover();
   await expect(mark(page)).toHaveAttribute('data-seed', 'tide');
@@ -29,8 +31,12 @@ test('choosing an agent by pointer, focus or click changes the mark and what Run
 });
 
 test('typing draws a mark at once, and only a complete address can be looked up', async ({ page }) => {
+  const artwork = mark(page).locator('.mark-wheel');
+  await expect(artwork).toHaveCSS('opacity', '1');
   await address(page).fill('So1111');
   await expect(mark(page)).toHaveAttribute('data-seed', 'So1111');
+  await expect(artwork).toHaveCSS('opacity', '0');
+  await expect(mark(page).locator('svg ellipse').first()).toBeVisible();
   await expect(section(page).getByRole('status')).toContainText('Not a complete address yet');
   await expect(section(page).getByRole('link')).toHaveCount(0);
   await address(page).fill('So0l');
@@ -38,6 +44,7 @@ test('typing draws a mark at once, and only a complete address can be looked up'
 
   await section(page).getByRole('button', { name: 'Clear the address' }).click();
   await expect(mark(page)).toHaveAttribute('data-seed', 'lyra');
+  await expect(artwork).toHaveCSS('opacity', '1');
   await section(page).getByRole('button', { name: 'Draw wrapped SOL' }).click();
   await expect(address(page)).toHaveValue(WRAPPED_SOL);
   await expect(section(page).getByRole('status')).toContainText('wrapped SOL mint');

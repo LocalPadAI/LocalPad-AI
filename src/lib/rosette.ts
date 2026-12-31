@@ -20,8 +20,6 @@ const TINTS: readonly (readonly [string, string])[] = [
 export type RosetteShape = { petals: number; rx: number; ry: number; offset: number; tilt: number; inner: { petals: number; rx: number; ry: number } | null; tint: readonly [string, string] };
 
 export function rosetteFor(seed: string): RosetteShape {
-  // Lyra is the brand's own example and keeps the rosette drawn in the reference.
-  if (seed === 'lyra') return { petals: 18, rx: 5, ry: 14, offset: 10, tilt: 20, inner: null, tint: TINTS[0]! };
   const r = seededRandom(hashSeed(seed));
   r();
   const petals = 9 + Math.floor(r() * 16);

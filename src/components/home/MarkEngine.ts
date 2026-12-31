@@ -156,10 +156,11 @@ function build(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
 const INK = [0.129, 0.098, 0.133] as const;
 const REST = [-0.52, -0.76] as const;
 
-export type MarkEngine = { show: (seed: string) => void; stop: () => void };
+/** Null shows an example's artwork instead, and the engine rests behind it. */
+export type MarkEngine = { show: (seed: string | null) => void; stop: () => void };
 
 /** Returns null where WebGL 2 is missing. The page then keeps the SVG rosette it already shows. */
-export function startMark(stage: HTMLElement, canvas: HTMLCanvasElement, first: string): MarkEngine | null {
+export function startMark(stage: HTMLElement, canvas: HTMLCanvasElement, first: string | null): MarkEngine | null {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
   if (!gl || gl.isContextLost() || isSoftware(gl)) return null;
   const disc = build(gl, DISC_VERTEX, DISC_FRAGMENT);
@@ -172,7 +173,7 @@ export function startMark(stage: HTMLElement, canvas: HTMLCanvasElement, first: 
 
   const root = document.documentElement;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const spring = new MarkSpring(markFor(first));
+  const spring = new MarkSpring(markFor(first ?? ''));
   const pointer = { x: 0, y: 0 };
   const lean = { x: 0, y: 0, vx: 0, vy: 0 };
   let knot = 0;
@@ -182,6 +183,7 @@ export function startMark(stage: HTMLElement, canvas: HTMLCanvasElement, first: 
   let frame = 0;
   let visible = false;
   let lost = false;
+  let idle = first === null;
   let frames = 0;
   let late = 0;
   let slow = false;
@@ -248,7 +250,7 @@ export function startMark(stage: HTMLElement, canvas: HTMLCanvasElement, first: 
   const paused = () => calm.matches || root.hasAttribute('data-busy');
   const tick = (time: number) => {
     frame = 0;
-    if (!visible || document.hidden) return;
+    if (!visible || idle || document.hidden) return;
     if (paused()) {
       spring.settle();
       knot = 0;
@@ -278,7 +280,7 @@ export function startMark(stage: HTMLElement, canvas: HTMLCanvasElement, first: 
     if (!lost && (!slow || !still)) frame = requestAnimationFrame(tick);
   };
   const wake = () => {
-    if (frame || !visible || lost) return;
+    if (frame || !visible || idle || lost) return;
     last = 0;
     frame = requestAnimationFrame(tick);
   };
@@ -292,7 +294,7 @@ export function startMark(stage: HTMLElement, canvas: HTMLCanvasElement, first: 
     draw();
   };
   const point = (e: PointerEvent) => {
-    if (!visible || calm.matches) return;
+    if (!visible || idle || calm.matches) return;
     const box = stage.getBoundingClientRect();
     const reach = Math.max(box.width, 360);
     const x = (e.clientX - box.left - box.width / 2) / reach;
@@ -330,7 +332,10 @@ export function startMark(stage: HTMLElement, canvas: HTMLCanvasElement, first: 
 
   return {
     show(seed) {
+      if (seed === null) { idle = true; return; }
       spring.aim(markFor(seed));
+      if (idle) { spring.settle(); draw(); }
+      idle = false;
       wake();
     },
     stop() {

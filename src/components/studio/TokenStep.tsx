@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, type DragEvent } from 'react';
 import { Icon } from '@/components/Icon';
-import { Rosette } from '@/components/Rosette';
+import { Avatar } from '@/components/Avatar';
 import { ThreadBand } from '@/components/ThreadBand';
 import { cleanSymbol, DRAFT_LIMITS } from '@/lib/draft';
 import { IMAGE_ACCEPT, prepareImage } from '@/lib/image';
@@ -108,7 +108,7 @@ export function TokenPanel({ draft, seed, update }: { draft: Draft; seed: string
   return (
     <section className="panel token-panel" aria-label={draft.target.kind === 'new' ? 'Token image' : 'Who can publish'}>
       <header className="panel-head">
-        <Rosette seed={seed} size={52} />
+        <Avatar seed={seed} size={52} />
         <div className="panel-id"><h2>{name || 'Your agent'}</h2><p>{symbol ? <>${symbol}<span aria-hidden="true">  ·  </span></> : ''}{draft.target.kind === 'new' ? 'New token' : 'Existing mint'}</p></div>
       </header>
       {draft.target.kind === 'new' ? <ImagePicker draft={draft} update={update} /> : (

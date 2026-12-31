@@ -43,7 +43,7 @@ ul, ol { padding: 0; list-style: none; }
 button, input, textarea, select { font: inherit; letter-spacing: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 button:disabled { cursor: not-allowed; }
-svg { display: block; flex: none; }
+svg, .avatar { display: block; flex: none; }
 ::selection { background: var(--rose); color: var(--ink); }
 :focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
 [hidden] { display: none !important; }

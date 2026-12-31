@@ -36,9 +36,10 @@
 .strip-agent { flex: 1; display: flex; align-items: center; gap: 16px; min-width: 0; margin: -20px 0 -20px -24px; padding: 20px 0 20px 24px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .strip-agent:active { cursor: grabbing; }
 .strip-rosette { display: grid; width: 54px; height: 54px; flex: none; }
-/* --o is the agent's distance from the front. A mark rolls --pitch to make room for the next, and --turn follows from its size. */
-.strip { --pitch: 70px; --turn: 148.5deg; }
-.strip-coin { grid-area: 1 / 1; will-change: transform; --far: max(var(--o), -1 * var(--o)); opacity: calc(1 - var(--far)); transform: translateX(calc(var(--o) * var(--pitch))) rotate(calc(var(--o) * var(--turn))); }
+/* --o is the agent's distance from the front. A picture moves by --pitch to make room for the next. */
+@property --pitch { syntax: '<length>'; inherits: true; initial-value: 70px; } /* so that a script reads it in pixels */
+.strip { --pitch: 70px; }
+.strip-coin { grid-area: 1 / 1; will-change: transform; --far: max(var(--o), -1 * var(--o)); opacity: calc(1 - var(--far)); transform: translateX(calc(var(--o) * var(--pitch))); }
 .strip-text { display: grid; min-width: 0; }
 .strip-words { grid-area: 1 / 1; min-width: 0; }
 .strip-name { display: flex; align-items: baseline; gap: 10px; font-size: 22px; line-height: 1.25; letter-spacing: -0.04em; }
@@ -84,15 +85,14 @@
 
   .strip-area { flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 520px; margin: 0; }
   .strip {
-    --mark: clamp(112px, min(40vw, 23svh), 220px); --pitch: calc(var(--mark) * 1.16); --turn: 132.9deg; --run: 54px;
+    --mark: clamp(112px, min(39.7vw, 23.7svh), 220px); --pitch: calc(var(--mark) * 1.163); --run: 54px;
     flex: 1; position: relative; flex-direction: column; align-items: stretch; gap: 16px; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible;
   }
   .strip-agent { flex-direction: column; justify-content: center; gap: 0; margin: 0 -5.6vw; padding: 0; }
-  .strip-rosette { flex: 1; place-content: center; width: 100%; height: auto; min-height: calc(var(--mark) + 28px); }
-  /* The marks beside it are dimmed over a dark disc, so the threads never show through them. */
-  .strip-coin { border-radius: 50%; background: var(--ground); box-shadow: 0 0 0 6px var(--ground), 0 14px 46px rgba(16, 8, 18, 0.6); opacity: calc((2 - var(--far)) * 3); transform: translateX(calc(var(--o) * var(--pitch))) scale(calc(1 - var(--far) * 0.4)) rotate(calc(var(--o) * var(--turn))); }
-  .strip-coin svg { opacity: calc(1 - var(--far) * 0.58); }
-  .strip-rosette svg { display: block; width: var(--mark); height: var(--mark); }
+  .strip-rosette { flex: 1; place-content: center; width: 100%; height: auto; min-height: calc(clamp(112px, min(40vw, 23svh), 220px) + 28px); }
+  /* The two beside it are 61% as large and at 62%. Near the middle a picture stays solid, so the threads don't show through. The fourth is past the edge, and gone before it changes sides. */
+  .strip-coin { opacity: min(1 - var(--far) * var(--far) * 0.38, (2 - var(--far)) * 3); transform: translateX(calc(var(--o) * var(--pitch))) scale(calc(1 - var(--far) * 0.391)); }
+  .strip-rosette .avatar { display: block; width: var(--mark); height: var(--mark); }
   .strip-text { position: relative; justify-items: center; text-align: center; padding-inline: 74px; }
   .strip-name { justify-content: center; font-size: 25px; }
   .strip-job { margin-top: 2px; font-size: 15px; }

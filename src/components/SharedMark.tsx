@@ -60,8 +60,8 @@ export function useReturnMark<T extends HTMLElement>(seed: string) {
   const home = useRef<T>(null);
   useLayoutEffect(() => {
     const el = home.current;
-    const svg = el?.querySelector('svg');
-    if (!el || !svg || left?.seed !== seed || performance.now() - left.at > 1500 || !isBack()) return;
+    const picture = el?.querySelector('svg, img');
+    if (!el || !picture || left?.seed !== seed || performance.now() - left.at > 1500 || !isBack()) return;
     const from = left.spot;
     el.dataset.away = '';
     let frame = requestAnimationFrame(() => {
@@ -69,7 +69,7 @@ export function useReturnMark<T extends HTMLElement>(seed: string) {
         left = null;
         const to = spotOf(el);
         const seen = to.y > -to.size && to.y < innerHeight + to.size;
-        if (seen) flyMark(svg, from, to, () => { delete el.dataset.away; }, 460);
+        if (seen) flyMark(picture, from, to, () => { delete el.dataset.away; }, 460);
         else delete el.dataset.away;
       });
     });

@@ -1,17 +1,22 @@
 import type { Agent } from './agent';
+import { avatarFor } from './avatar';
 import { cardArt } from './card-art';
 
 export const CARD = { width: 1200, height: 1500 };
 const EDGE = 84;
 const LOGO = 'M29 115L142 1 122 79 44 166ZM130 71L200 139 214 220 160 176ZM0 189L97 156 159 176 121 206Z';
 
+async function load(url: string): Promise<HTMLImageElement> {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  return image;
+}
+
 async function picture(svg: string): Promise<HTMLImageElement> {
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   try {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
-    return image;
+    return await load(url);
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -45,8 +50,11 @@ export async function drawCard(canvas: HTMLCanvasElement, agent: Agent, address:
   const style = getComputedStyle(document.documentElement);
   const sans = getComputedStyle(document.body).fontFamily;
   const mono = `${style.getPropertyValue('--font-geist-mono') || 'monospace'}, monospace`;
-  const [art] = await Promise.all([
-    picture(cardArt({ seed: agent.seed, ...CARD, x: 600, y: 520, r: 318 })),
+  const at = { x: 600, y: 520, r: 318 };
+  const avatar = avatarFor(agent.seed);
+  const [art, artwork] = await Promise.all([
+    picture(cardArt({ seed: agent.seed, ...CARD, ...at, mark: !avatar })),
+    avatar && load(avatar),
     document.fonts.load(`500 100px ${sans}`).catch(() => []),
     document.fonts.load(`400 30px ${mono}`).catch(() => []),
   ]);
@@ -55,6 +63,7 @@ export async function drawCard(canvas: HTMLCanvasElement, agent: Agent, address:
   const c = canvas.getContext('2d');
   if (!c) throw new Error('No 2D canvas');
   c.drawImage(art, 0, 0, CARD.width, CARD.height);
+  if (artwork) c.drawImage(artwork, at.x - at.r, at.y - at.r, at.r * 2, at.r * 2);
   c.textBaseline = 'alphabetic';
   const write = (text: string, x: number, y: number, color: string, size: number, { family = sans, weight = 400, tight = -0.02, right = false } = {}) => {
     c.font = `${weight} ${size}px ${family}`;

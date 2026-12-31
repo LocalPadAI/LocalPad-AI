@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/Icon';
 import { late } from '@/components/late';
-import { Rosette } from '@/components/Rosette';
+import { Avatar } from '@/components/Avatar';
 import { useRuntime } from '@/components/Runtime';
 import { cleanLinks, exportDraft, exportName, manifestBytes, type Problem } from '@/lib/draft';
 import { formatBytes, PROCESSOR_MODEL, resolveProfile } from '@/lib/engine/profiles';
@@ -130,7 +130,7 @@ export function ReviewPanel({ draft, seed, manifest, problems, onGo }: { draft: 
   return (
     <section className="panel review-panel" aria-label="Publish">
       <header className="panel-head">
-        <Rosette seed={seed} size={52} />
+        <Avatar seed={seed} size={52} />
         <div className="panel-id"><h2>{manifest.name || 'Your agent'}</h2><p>{manifest.symbol ? <>${manifest.symbol}<span aria-hidden="true">  ·  </span></> : ''}{published === manifest ? 'Published' : 'Draft'}</p></div>
       </header>
       <dl className="facts">
@@ -139,7 +139,7 @@ export function ReviewPanel({ draft, seed, manifest, problems, onGo }: { draft: 
         <div><dt>Visitors download</dt><dd className="numeric">{formatBytes(resolveProfile(manifest.runtimeProfile).profile.bytes.total)} once, or {formatBytes(PROCESSOR_MODEL.bytes.total)} without a graphics chip</dd></div>
         <div className="stacked"><dt>SHA-256 of this draft</dt><dd className="mono digest">{digest ?? 'Calculating'}</dd></div>
       </dl>
-      <p className="field-hint">Publishing adds the mint, creator and version, so the published digest will differ. The rosette is then drawn from the mint{seed === 'lyra' ? '' : ' too'}.</p>
+      <p className="field-hint">Publishing adds the mint, creator and version, so the published digest will differ. The agent’s mark is then drawn from the mint.</p>
       <div className="publish">
         {open && problems.length === 0 ? (
           PublishPanel ? <PublishPanel draft={draft} manifest={manifest} image={image?.image ?? null} onPublished={() => setPublished(manifest)} />

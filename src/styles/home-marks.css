@@ -1,4 +1,4 @@
-/* Marks: one large engraved mark, the agents it belongs to, and an address to try. */
+/* Marks: one large picture, the agents it belongs to, and an address to draw instead. */
 .marks {
   display: grid; grid-template-columns: minmax(0, 560fr) minmax(0, 620fr); grid-template-rows: auto 1fr auto;
   grid-template-areas: 'stage head' 'stage agents' 'address agents'; column-gap: clamp(48px, 7vw, 104px); overflow-x: clip;
@@ -9,8 +9,15 @@
 .marks-head .home-title em { white-space: nowrap; }
 .marks-head .home-lede { margin-top: 26px; max-width: 470px; }
 
-.mark-stage { grid-area: stage; isolation: isolate; align-self: start; position: relative; width: 100%; max-width: 560px; aspect-ratio: 1; touch-action: pan-y; }
+.mark-stage { grid-area: stage; isolation: isolate; align-self: start; position: relative; width: 100%; max-width: 560px; aspect-ratio: 1; touch-action: pan-y; --travel: 50%; }
 .mark-stage::before { content: ''; position: absolute; inset: -34%; z-index: -1; background: radial-gradient(closest-side, #4b2747 30%, rgba(75, 39, 71, 0.42) 62%, transparent); }
+/* --o is the agent's distance from the front, as in home.css. Beside the heading they travel less, to stay clear of it. */
+.mark-wheel { position: absolute; inset: 0; }
+.mark-picture { position: absolute; inset: 0; will-change: transform; --far: max(var(--o), -1 * var(--o)); opacity: calc(1 - var(--far)); transform: translateX(calc(var(--o) * var(--travel))) scale(calc(1 - var(--far) * 0.391)); }
+.mark-picture .avatar { width: 100%; height: 100%; }
+/* An address covers the artwork and fades with it. Coming back, the artwork is there at once behind the engraving that leaves. */
+.mark-stage:not([data-art]) .mark-wheel { opacity: 0; transition: opacity 260ms var(--ease); }
+.mark-stage[data-art] :is(canvas, .mark-plain) { opacity: 0; }
 .mark-plain { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* 39 / 30: the canvas holds the lace outside the disc. */
 .mark-stage canvas { position: absolute; left: -15%; top: -15%; width: 130%; height: 130%; opacity: 0; pointer-events: none; }
@@ -19,10 +26,10 @@
 /* While it is in the run sheet the mark is not here. components/flight.ts carries it across. */
 .mark-stage[data-away] { visibility: visible; opacity: 1; }
 .mark-stage canvas { transition: opacity 260ms var(--ease); }
-/* The engraving comes up over the plain rosette, so the disc never drops out as it lands. */
-.mark-stage[data-drawn]:not([data-away]) .mark-plain { animation: mark-land 280ms step-end; }
+/* The engraving comes up over the plain rosette, so the disc never drops out. */
+.mark-stage[data-drawn]:not([data-art]) .mark-plain { animation: mark-land 280ms step-end; }
 @keyframes mark-land { from { opacity: 1; } to { opacity: 0; } }
-.mark-stage[data-away] canvas, .mark-stage[data-away] .mark-plain { opacity: 0; transition-duration: 60ms; }
+.mark-stage[data-away] :is(canvas, .mark-plain, .mark-wheel) { opacity: 0; transition-duration: 60ms; }
 
 .marks-agents { grid-area: agents; align-self: end; margin-top: 56px; }
 .marks-agents li { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
@@ -59,7 +66,7 @@
 @media (max-width: 900px) {
   .marks { grid-template: 'head' auto 'stage' auto 'agents' auto 'address' auto / minmax(0, 1fr); }
   .marks-head .home-lede { margin-top: 18px; }
-  .mark-stage { justify-self: center; max-width: 520px; margin-top: 60px; }
+  .mark-stage { justify-self: center; max-width: 520px; margin-top: 60px; --travel: 78%; }
   .marks-agents { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; margin-top: 52px; }
   .marks-agents li { display: contents; }
   .marks-head .home-title { font-size: clamp(38px, 11.6vw, 60px); }

@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { rosetteFor } from '@/lib/rosette';
 
-/** An engraved mark drawn from a stable seed: the mint, or an example's id. */
+/** An engraved mark drawn from a stable seed: a mint, a draft's id or any text. The examples have artwork instead, see Avatar.tsx. */
 export function Rosette({ seed, size = 54, className }: { seed: string; size?: number; className?: string }) {
   const id = useId();
   const { petals, rx, ry, offset, tilt, inner, tint } = rosetteFor(seed);
