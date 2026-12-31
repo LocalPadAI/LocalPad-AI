@@ -98,7 +98,7 @@ export const CHECKS: Checks = {
   },
   standIn: [
     { name: 'Unit and server tests', covers: 'Sign-in, signatures, reused and expired approvals, interrupted publications, note search', passed: 307, total: 307 },
-    { name: 'Browser tests', covers: 'Consent before a download, stop and resume, sources, saved chats, keyboard use, screens from 320 to 1920 pixels, and a search of every request for the question', passed: 155, total: 155 },
+    { name: 'Browser tests', covers: 'Consent before a download, stop and resume, sources, saved chats, keyboard use, screens from 320 to 1920 pixels, and a search of every request for the question', passed: 156, total: 156 },
     { name: 'Publishing tests', covers: 'The whole publishing path with a pretend wallet and a pretend Solana', passed: 8, total: 8 },
   ],
   upstreamCompared: '31 December 2026',

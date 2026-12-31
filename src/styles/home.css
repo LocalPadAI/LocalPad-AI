@@ -36,7 +36,9 @@
 .strip-agent { flex: 1; display: flex; align-items: center; gap: 16px; min-width: 0; margin: -20px 0 -20px -24px; padding: 20px 0 20px 24px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .strip-agent:active { cursor: grabbing; }
 .strip-rosette { display: grid; width: 54px; height: 54px; flex: none; }
-.strip-coin { grid-area: 1 / 1; will-change: transform; }
+/* --o is the agent's distance from the front. A mark rolls --pitch to make room for the next, and --turn follows from its size. */
+.strip { --pitch: 70px; --turn: 148.5deg; }
+.strip-coin { grid-area: 1 / 1; will-change: transform; --far: max(var(--o), -1 * var(--o)); opacity: calc(1 - var(--far)); transform: translateX(calc(var(--o) * var(--pitch))) rotate(calc(var(--o) * var(--turn))); }
 .strip-text { display: grid; min-width: 0; }
 .strip-words { grid-area: 1 / 1; min-width: 0; }
 .strip-name { display: flex; align-items: baseline; gap: 10px; font-size: 22px; line-height: 1.25; letter-spacing: -0.04em; }
@@ -58,36 +60,55 @@
 .hero-foot a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; transition: color var(--fast); }
 .hero-foot a:hover { color: var(--ivory); }
 
+.narrow-only { display: none; }
+
+/*
+ * A phone gets its own composition: the agent's mark is held in the knot of the threads, large
+ * enough for a thumb, and one action sits under it.
+ */
 @media (max-width: 800px) {
-  .hero { min-height: max(660px, 100svh); }
-  .hero::before { background: radial-gradient(circle 80vw at 22% 62%, #4b2748, transparent), radial-gradient(circle 60vw at 100% 12%, #3d2338, transparent); mask-image: none; opacity: 0.8; }
-  .threads:not([data-renderer='gl']), .threads[data-renderer='gl'] .threads-grain { mask-image: linear-gradient(#000 3%, rgba(0, 0, 0, 0.13) 20%, rgba(0, 0, 0, 0.07) 48%, #000 65%); }
+  .wide-only { display: none; }
+  .hero { min-height: max(600px, 100svh); }
+  .hero::before { background: radial-gradient(circle 74vw at 50% 56%, #56305a, transparent), radial-gradient(circle 70vw at 104% 18%, #40243c, transparent); mask-image: none; opacity: 0.85; }
+  .threads:not([data-renderer='gl']), .threads[data-renderer='gl'] .threads-grain {
+    mask-image: linear-gradient(rgba(0, 0, 0, 0.1) calc(var(--held, 55%) - 24%), #000 calc(var(--held, 55%) - 8%), #000 calc(var(--held, 55%) + 12%), rgba(0, 0, 0, 0.3) calc(var(--held, 55%) + 30%));
+  }
+  /* Wider than the screen, so the drift of the still threads never shows where they end. */
+  .threads canvas[data-side] { left: -6px; width: calc(100% + 12px); }
   .hero-main { padding-inline: 5.6vw; }
-  .hero-copy { justify-content: flex-start; padding: clamp(24px, 10.6svh, 96px) 0 24px; }
-  .kicker { gap: 11px; font-size: 13px; }
-  .hero h1 { margin-top: 18px; font-size: min(12.6vw, 74px); line-height: 1.04; }
-  .hero .lede { max-width: 350px; text-wrap: balance; margin: 18px 0 24px; font-size: 16px; line-height: 1.48; }
-  .hero-actions { gap: 16px; }
-  .hero-actions .btn { --h: 46px; font-size: 14.5px; padding-inline: 18px; }
-  .hero-actions .btn-quiet { padding-inline: 6px; }
-  .strip-area { margin-bottom: 0; }
-  .strip { flex-direction: column; align-items: stretch; gap: 14px; padding: 16px; border-radius: 18px; background: rgba(22, 14, 25, 0.95); }
-  .strip-agent { gap: 12px; margin: -16px -16px 0; padding: 16px 16px 0; }
-  .strip-rosette, .strip-rosette svg { width: 44px; height: 44px; }
-  .strip-ask { margin-left: 73px; font-size: 14px; }
-  .strip-name { font-size: 19px; }
-  .strip-job { font-size: 14px; margin-top: 1px; }
-  .strip-run { flex: 1; margin: 0; --h: 44px; }
-  .strip .icon-btn { width: 44px; height: 44px; }
-  .hero-foot { min-height: 56px; padding-inline: 5.6vw; font-size: 13px; }
-  .hero-foot .mono { font-size: 10px; letter-spacing: 0.03em; }
+  .hero-copy { flex: none; padding: clamp(8px, 4svh, 52px) 0 0; }
+  .kicker, .hero-actions, .hero-foot { display: none; }
+  .hero h1 { margin-top: 0; font-size: min(14.2vw, 104px); line-height: 1; }
+  .hero h1 em { white-space: nowrap; }
+  .hero .lede { max-width: 21.5em; text-wrap: balance; margin: 16px 0 0; font-size: 16px; line-height: 1.45; }
+
+  .strip-area { flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 520px; margin: 0; }
+  .strip {
+    --mark: clamp(112px, min(40vw, 23svh), 220px); --pitch: calc(var(--mark) * 1.16); --turn: 132.9deg; --run: 54px;
+    flex: 1; position: relative; flex-direction: column; align-items: stretch; gap: 16px; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; overflow: visible;
+  }
+  .strip-agent { flex-direction: column; justify-content: center; gap: 0; margin: 0 -5.6vw; padding: 0; }
+  .strip-rosette { flex: 1; place-content: center; width: 100%; height: auto; min-height: calc(var(--mark) + 28px); }
+  /* The marks beside it are dimmed over a dark disc, so the threads never show through them. */
+  .strip-coin { border-radius: 50%; background: var(--ground); box-shadow: 0 0 0 6px var(--ground), 0 14px 46px rgba(16, 8, 18, 0.6); opacity: calc((2 - var(--far)) * 3); transform: translateX(calc(var(--o) * var(--pitch))) scale(calc(1 - var(--far) * 0.4)) rotate(calc(var(--o) * var(--turn))); }
+  .strip-coin svg { opacity: calc(1 - var(--far) * 0.58); }
+  .strip-rosette svg { display: block; width: var(--mark); height: var(--mark); }
+  .strip-text { position: relative; justify-items: center; text-align: center; padding-inline: 74px; }
+  .strip-name { justify-content: center; font-size: 25px; }
+  .strip-job { margin-top: 2px; font-size: 15px; }
+  .strip-controls { flex-wrap: wrap; }
+  .strip-run { flex: 1; margin: 0; --h: var(--run); border-color: transparent; background: var(--ivory); color: var(--ground); font-size: 16.5px; }
+  .strip .icon-btn { position: absolute; bottom: calc(var(--run) + 20px); width: 48px; height: 48px; border-color: transparent; }
+  .strip .icon-btn[aria-label='Previous agent'] { left: -4px; }
+  .strip .icon-btn[aria-label='Next agent'] { right: -4px; }
+  .strip-ask { margin: 6px 0 0; justify-items: center; font-size: 15px; }
+
+  .hero-more { display: block; padding-bottom: 18px; text-align: center; }
+  .hero-more a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 4px; padding-inline: 14px; color: var(--ivory); font-size: 15.5px; font-weight: 500; }
+  .hero-more p { font-size: 13px; line-height: 1.4; }
 }
-@media (max-width: 800px) and (max-height: 720px) {
-  .hero-copy { padding: 14px 0 18px; }
-  .hero .lede { margin: 14px 0 18px; }
-  .strip-ask { display: none; }
-  .strip-area { margin-bottom: 6px; }
-}
+@media (max-width: 800px) and (max-height: 760px) { .strip-ask { display: none; } }
+@media (max-width: 800px) and (max-height: 620px) { .hero h1 { font-size: min(13vw, 74px); } .hero .lede { margin-top: 12px; font-size: 15px; } }
 
 /* Shared by every section under the hero. Each section has its own composition and its own file. */
 .home-section { position: relative; padding: clamp(96px, 13vw, 200px) var(--gutter) 0; }

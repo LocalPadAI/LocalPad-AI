@@ -1,14 +1,18 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { closingKnot, drawSheet, sheetsFor, type Arrangement } from '@/lib/threads';
+import { closingKnot, drawSheet, isNarrow, sheetsFor, type Arrangement } from '@/lib/threads';
 import { threadsGL, type ThreadsGL } from '@/lib/threads-gl';
+
+/** Sent from inside the hero while its mark is dragged, so the knot goes along. Null lets it go. */
+export const PULL = 'threads-pull';
+export type Pull = { x: number; y: number } | null;
 
 const finished = new Map<string, HTMLCanvasElement>();
 const introduced = new Set<Arrangement>();
 
 /** The still version: each sheet is drawn once per size, cached, and only moved by a CSS transform. */
-function threads2D(el: HTMLElement, kind: Arrangement) {
+function threads2D(el: HTMLElement, kind: Arrangement, held: () => number | null) {
   const canvases = [0, 1].map((side) => {
     const canvas = document.createElement('canvas');
     canvas.dataset.side = side ? 'right' : 'left';
@@ -23,11 +27,12 @@ function threads2D(el: HTMLElement, kind: Arrangement) {
     if (!w || !h) return;
     const scale = Math.min(window.devicePixelRatio || 1, 2);
     // Small changes, like a phone's address bar, stretch the bitmap instead of redrawing it.
-    const key = `${kind}:${Math.round(w / 40)}x${Math.round(h / 120)}@${scale}`;
+    const knot = held();
+    const key = `${kind}:${Math.round(w / 40)}x${Math.round(h / 120)}@${scale}${knot === null ? '' : `~${Math.round(knot * 100)}`}`;
     if (key === drawn) return;
     drawn = key;
     cancelAnimationFrame(frame);
-    const jobs = sheetsFor(kind, w, h).map((sheet, i) => {
+    const jobs = sheetsFor(kind, w, h, knot).map((sheet, i) => {
       const canvas = canvases[i]!;
       const cached = finished.get(`${key}:${i}`);
       canvas.width = cached?.width ?? Math.round(w * scale);
@@ -90,6 +95,16 @@ export function ThreadField({ arrangement = 'hero', className = 'threads' }: { a
     let live: HTMLCanvasElement | null = null;
     let visible = false;
 
+    // On a phone the hero's knot holds the agent's mark, wherever the layout has put it.
+    const holder = arrangement === 'hero' ? section.querySelector<HTMLElement>('[data-thread-knot]') : null;
+    const held = () => {
+      if (!holder || !isNarrow(el.clientWidth) || !el.clientHeight) return null;
+      const box = holder.getBoundingClientRect();
+      const y = (box.top + box.height / 2 - el.getBoundingClientRect().top) / el.clientHeight;
+      el.style.setProperty('--held', `${(y * 100).toFixed(2)}%`);
+      return y;
+    };
+
     const rest = () => {
       const busy = html.hasAttribute('data-busy') || document.hidden;
       // Never rest half drawn.
@@ -107,7 +122,7 @@ export function ThreadField({ arrangement = 'hero', className = 'threads' }: { a
     const goStill = () => {
       drop();
       el.dataset.renderer = '2d';
-      still = threads2D(el, arrangement);
+      still = threads2D(el, arrangement, held);
     };
     const lost = () => goStill();
     const start = () => {
@@ -117,6 +132,7 @@ export function ThreadField({ arrangement = 'hero', className = 'threads' }: { a
       el.prepend(live);
       gl = threadsGL(live, arrangement, {
         introduce: !introduced.has(arrangement),
+        held,
         onDrawn: () => {
           introduced.add(arrangement);
           el.dataset.ready = 'true';
@@ -161,6 +177,7 @@ export function ThreadField({ arrangement = 'hero', className = 'threads' }: { a
       grip.current.style.translate = `${home.x}px ${home.y}px`;
     });
     resize.observe(el);
+    if (holder) resize.observe(holder);
     const busy = new MutationObserver(rest);
     busy.observe(html, { attributes: true, attributeFilter: ['data-busy'] });
 
@@ -177,8 +194,10 @@ export function ThreadField({ arrangement = 'hero', className = 'threads' }: { a
     section.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') gl?.point(null); }, on);
 
     const handle = grip.current;
-    if (!handle) section.addEventListener('pointermove', (e) => gl?.point(local(e)), on);
-    else {
+    if (!handle) {
+      section.addEventListener('pointermove', (e) => gl?.point(local(e)), on);
+      section.addEventListener(PULL, (e) => { if (isNarrow(el.clientWidth)) gl?.pull((e as CustomEvent<Pull>).detail); }, on);
+    } else {
       let from: { x: number; y: number } | null = null;
       let leaning = false;
       // A pull gets heavier the further it goes.

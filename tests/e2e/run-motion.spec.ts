@@ -24,6 +24,34 @@ test('arrow keys and a swipe change the agent in the strip', async ({ page }) =>
   await expect(page.getByRole('region', { name: 'Example agents' }).getByRole('status')).toHaveText('Lyra. Answers what buyers ask.');
 });
 
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true });
+
+  test('a swipe changes the mark in the knot without running it, and a tap runs it', async ({ page }) => {
+    await page.goto('/');
+    const mark = page.locator('.strip-rosette');
+    await expect(page.locator('.threads')).toHaveAttribute('data-ready', 'true');
+    // The threads meet behind the mark, wherever the layout has put it.
+    const knot = await page.locator('.threads').evaluate((el) => (parseFloat(getComputedStyle(el).getPropertyValue('--held')) / 100) * el.clientHeight);
+    const box = (await mark.boundingBox())!;
+    const y = box.y + box.height / 2;
+    expect(Math.abs(knot - y)).toBeLessThan(3);
+    await expect(page.getByRole('link', { name: 'Explore agents' })).toBeInViewport({ ratio: 1 });
+
+    const touch = await page.context().newCDPSession(page);
+    const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] });
+    await send('touchStart', 250);
+    for (let x = 230; x >= 130; x -= 20) await send('touchMove', x);
+    await send('touchEnd');
+    await expect(page.getByRole('region', { name: 'Example agents' }).getByRole('status')).toHaveText('Tide. Explains token mechanics.');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    // A phone ignores a tap in the moment after a swipe, so wait until the mark has come to rest.
+    await expect.poll(() => page.locator('.strip-coin').nth(1).evaluate((el) => Math.abs(parseFloat((el as HTMLElement).style.getPropertyValue('--o'))))).toBeLessThan(0.001);
+    await page.touchscreen.tap(195, y);
+    await expect(page.getByRole('dialog').getByRole('heading', { name: 'Tide', exact: true })).toBeVisible();
+  });
+});
+
 test('a question in the strip is asked once, after consent', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');

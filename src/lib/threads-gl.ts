@@ -155,13 +155,12 @@ const QUIET = `#version 300 es
 precision highp float;
 in vec2 vPage;
 uniform int uMask;
+uniform float uHeld;
 out vec4 color;
 float quiet(vec2 p) {
   if (uMask == 1) return clamp((length((p - vec2(0.5, 0.43)) / vec2(0.32, 0.35)) - 0.42) / 0.58, 0.0, 1.0);
   if (uMask == 2) {
-    float a = mix(1.0, 0.13, clamp((p.y - 0.03) / 0.17, 0.0, 1.0));
-    a = mix(a, 0.07, clamp((p.y - 0.2) / 0.28, 0.0, 1.0));
-    return mix(a, 1.0, clamp((p.y - 0.48) / 0.17, 0.0, 1.0));
+    return mix(0.1, 1.0, smoothstep(uHeld - 0.24, uHeld - 0.08, p.y)) * mix(1.0, 0.3, smoothstep(uHeld + 0.12, uHeld + 0.3, p.y));
   }
   return smoothstep(0.0, 0.16, p.y) * smoothstep(1.0, 0.8, p.y);
 }
@@ -217,7 +216,7 @@ export type ThreadsGL = {
   stop: () => void;
 };
 
-export function threadsGL(canvas: HTMLCanvasElement, kind: Arrangement, { introduce, onDrawn, onTooSlow }: { introduce: boolean; onDrawn: () => void; onTooSlow: () => void }): ThreadsGL | null {
+export function threadsGL(canvas: HTMLCanvasElement, kind: Arrangement, { introduce, held: heldAt = () => null, onDrawn, onTooSlow }: { introduce: boolean; held?: () => number | null; onDrawn: () => void; onTooSlow: () => void }): ThreadsGL | null {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true, powerPreference: 'low-power' });
   if (!gl || isSoftware(gl)) return null;
   const shader = build(gl, VERTEX, FRAGMENT);
@@ -251,6 +250,7 @@ export function threadsGL(canvas: HTMLCanvasElement, kind: Arrangement, { introd
   let w = 0;
   let h = 0;
   let sheets: Sheet[] = [];
+  let mark: number | null = null; // where the hero's knot holds a mark
   let spans: [number, number][] = [];
   let quality = 2; // the highest pixel ratio
   let share = 1; // of the strands
@@ -308,7 +308,7 @@ export function threadsGL(canvas: HTMLCanvasElement, kind: Arrangement, { introd
     gl.uniform2fv(at('uPull'), shifted);
     gl.uniform2f(at('uPulse'), pulse.at, pulse.power);
     gl.uniform1f(at('uDrawn'), ease(intro));
-    gl.uniform1f(at('uFromEdges'), kind === 'closing' ? 1 : 0);
+    gl.uniform1f(at('uFromEdges'), kind === 'closing' || mark !== null ? 1 : 0);
     sheets.forEach((sheet, i) => {
       gl.uniform4fv(at('uPoint'), sheet.points.flat());
       gl.uniform4f(at('uMap'), ...sheet.map);
@@ -326,7 +326,8 @@ export function threadsGL(canvas: HTMLCanvasElement, kind: Arrangement, { introd
     });
     gl.useProgram(cover.program);
     gl.blendFunc(gl.ZERO, gl.SRC_ALPHA);
-    gl.uniform1i(cover.at('uMask'), kind === 'closing' ? 3 : isNarrow(w) ? 2 : 1);
+    gl.uniform1i(cover.at('uMask'), kind === 'closing' ? 3 : mark !== null ? 2 : 1);
+    gl.uniform1f(cover.at('uHeld'), mark ?? 0);
     gl.bindVertexArray(bare);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
@@ -419,7 +420,8 @@ export function threadsGL(canvas: HTMLCanvasElement, kind: Arrangement, { introd
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       if (!w || !h) return;
-      sheets = sheetsFor(kind, w, h);
+      mark = heldAt();
+      sheets = sheetsFor(kind, w, h, mark);
       spans = sheets.map(spanOf);
       draw();
     },

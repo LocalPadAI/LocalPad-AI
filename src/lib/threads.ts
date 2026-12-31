@@ -30,10 +30,35 @@ export const isNarrow = (w: number) => w <= 800;
 
 const HERO_LIGHT = [[0, 239, 181, 205, 0.4], [0.32, 255, 224, 174, 1], [0.54, 222, 150, 170, 0.267], [1, 194, 135, 177, 0]] as const;
 
+/** On a phone both sheets run through one knot, which holds the agent's mark. `y` is its height as a share of the hero. */
+function heldHero(w: number, h: number, y: number): Sheet[] {
+  const map = [w, h, 0, 0] as const;
+  return [
+    {
+      seed: 57, strands: STRANDS, map, visible: [-0.01, 1.01], lights: 1,
+      light: [[0, 239, 181, 205, 0.62], [0.3, 255, 222, 176, 1], [0.7, 255, 214, 176, 1], [1, 232, 164, 190, 0.6]],
+      points: [
+        [-0.08, y - 0.02, 0, 0.42], [0.1, y + 0.13, 0, 0.1], [0.27, y + 0.05, 0, 0.03],
+        [0.5, y, 0, 0.008],
+        [0.73, y - 0.05, 0, -0.03], [0.88, y - 0.1, 0, -0.12], [1.08, y + 0.1, 0, -0.44],
+      ],
+    },
+    {
+      seed: 90210, strands: 1000, map, visible: [-0.01, 1.01], lights: -1,
+      light: [[0, 214, 140, 178, 0.3], [0.32, 236, 164, 176, 0.8], [0.66, 255, 216, 178, 0.9], [1, 239, 181, 205, 0.4]],
+      points: [
+        [-0.08, y - 0.2, 0, 0.16], [0.12, y - 0.16, 0, 0.09], [0.28, y - 0.05, 0, 0.03],
+        [0.5, y, 0, 0.008],
+        [0.72, y + 0.05, 0, 0.03], [0.86, y + 0.12, 0, 0.12], [1.08, y + 0.14, 0, 0.34],
+      ],
+    },
+  ];
+}
+
 /** Geometry of the Plum reference: the same field twice, the second turned half around. */
-function hero(w: number, h: number): Sheet[] {
-  const narrow = isNarrow(w);
-  const k = narrow ? 0.72 : 0.69;
+function hero(w: number, h: number, held: number | null): Sheet[] {
+  if (held !== null) return heldHero(w, h, held);
+  const k = 0.69;
   const light = HERO_LIGHT.map(([at, ...c]) => [at * 0.68, ...c] as const) as unknown as Sheet['light'];
   const points: Point[] = [
     [-0.12, 0.06, 0, 0.97], [0.18, 0.26, 0, 0.37], [0.07, k, 0, 0.16],
@@ -43,7 +68,7 @@ function hero(w: number, h: number): Sheet[] {
   const base = { strands: STRANDS, points, light, visible: [-0.01, 0.68], lights: 1 } as const;
   return [
     { ...base, seed: 57, map: [w, h, 0, 0] },
-    { ...base, seed: 90210, map: [-w, -h * (narrow ? 0.96 : 1), w, h * (narrow ? 0.875 : 0.95)] },
+    { ...base, seed: 90210, map: [-w, -h, w, h * 0.95] },
   ];
 }
 
@@ -78,7 +103,8 @@ function closing(w: number, h: number): Sheet[] {
   ];
 }
 
-export const sheetsFor = (kind: Arrangement, w: number, h: number): Sheet[] => (kind === 'hero' ? hero(w, h) : closing(w, h));
+/** `held` is the height of the hero's knot when it holds a mark, as a share of the hero. */
+export const sheetsFor = (kind: Arrangement, w: number, h: number, held: number | null = null): Sheet[] => (kind === 'hero' ? hero(w, h, held) : closing(w, h));
 
 const seeded = new Map<string, Float32Array>();
 /** Place in the sheet, opacity and width of every strand, always in the same order. */
