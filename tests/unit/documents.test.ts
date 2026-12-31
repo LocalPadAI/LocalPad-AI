@@ -50,7 +50,7 @@ describe('splitting a document', () => {
 
 describe('reading a file', () => {
   it.each([
-    ['other types', file('a.pdf', 'x'), 'isn’t a .txt or .md file'],
+    ['other types', file('a.docx', 'x'), 'isn’t a .pdf, .txt or .md file'],
     ['broken text', file('a.txt', new Uint8Array([0xff, 0xfe, 0x41])), 'UTF-8'],
     ['binary content', file('a.txt', 'a\u0000b'), 'isn’t a text file'],
     ['an empty file', file('a.md', ' \n '), 'no text in it'],

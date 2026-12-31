@@ -210,3 +210,8 @@
   .said { max-width: 88%; padding: 11px 18px; }
 }
 .run-body p + .field-hint { margin-top: 10px; }
+
+/* The creator's own answer, written over one from the test chat */
+.correct-form { display: grid; gap: 20px; }
+.correct-form .source-head { margin-bottom: -8px; }
+.correct-form .btn { justify-self: start; }

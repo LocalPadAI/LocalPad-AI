@@ -6,7 +6,7 @@ import { Icon } from '@/components/Icon';
 import { DOCUMENT, DocumentError, readFile, toNote, type Piece } from '@/lib/documents';
 import { LIMITS, type Note } from '@/lib/manifest';
 
-type Review = { name: string; pieces: Piece[]; keep: boolean[] };
+type Review = { name: string; pieces: Piece[]; skipped: string | null; keep: boolean[] };
 
 /**
  * Turns a file into notes that are read before they are added. The file is opened in this browser
@@ -18,14 +18,18 @@ export function DocumentImport({ room, fits, onAdd }: { room: number; fits: (add
   const added = useRef(false);
   const [review, setReview] = useState<Review | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const read = async (file: File) => {
     setProblem(null);
+    setBusy(true);
     try {
-      const pieces = await readFile(file);
-      setReview({ name: file.name, pieces, keep: pieces.map((_, i) => i < room) });
+      const { pieces, skipped } = await readFile(file);
+      setReview({ name: file.name, pieces, skipped, keep: pieces.map((_, i) => i < room) });
     } catch (cause) {
       setProblem(cause instanceof DocumentError ? cause.message : `${file.name} couldn’t be read.`);
+    } finally {
+      setBusy(false);
     }
   };
   const chosen = review ? review.pieces.filter((_, i) => review.keep[i]) : [];
@@ -37,8 +41,8 @@ export function DocumentImport({ room, fits, onAdd }: { room: number; fits: (add
   };
   return (
     <>
-      <input ref={input} type="file" id={id} className="visually-hidden file-input" accept={DOCUMENT.accept} disabled={!room} aria-label="Add notes from a text or Markdown file" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void read(file); }} />
-      <label htmlFor={id} className="add" data-disabled={!room || undefined}><Icon name="upload" size={15} />Add from a file</label>
+      <input ref={input} type="file" id={id} className="visually-hidden file-input" accept={DOCUMENT.accept} disabled={!room || busy} aria-label="Add notes from a PDF, text or Markdown file" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void read(file); }} />
+      <label htmlFor={id} className="add" data-disabled={!room || busy || undefined}><Icon name="upload" size={15} />{busy ? 'Reading the file' : 'Add from a file'}</label>
       {problem && <p className="field-error file-problem" role="alert">{problem}</p>}
       <Dialog.Root open={review !== null} onOpenChange={(open) => !open && setReview(null)}>
         <Dialog.Portal>
@@ -55,6 +59,7 @@ export function DocumentImport({ room, fits, onAdd }: { room: number; fits: (add
                     <Dialog.Close asChild><button type="button" className="icon-btn" aria-label="Close without adding"><Icon name="close" /></button></Dialog.Close>
                   </div>
                   <Dialog.Description>The file was read in this browser and wasn’t uploaded. Notes are public once you publish, so leave out anything private.</Dialog.Description>
+                  {review.skipped && <p className="field-error import-skipped">{review.skipped}</p>}
                 </div>
                 <ul className="import-list" tabIndex={0} aria-label="Notes in the file">
                   {review.pieces.map((p, i) => (

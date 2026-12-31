@@ -1,7 +1,7 @@
-import type { Manifest } from './manifest';
+import { passages, type Manifest } from './manifest';
 
 /**
- * Deterministic BM25 over the public notes of one agent revision. There is no index shared between
+ * Deterministic BM25 over the public notes and written answers of one agent revision. There is no index shared between
  * agents: callers pass the manifest, and the result carries the revision it came from.
  */
 export type Chunk = { noteId: string; revision: number; title: string; text: string; start: number; end: number };
@@ -47,7 +47,7 @@ export function terms(text: string, ignore: ReadonlySet<string> = new Set()): st
 const CHUNK_CHARS = 420;
 
 export function chunkManifest(manifest: Manifest): Chunk[] {
-  return manifest.knowledge.flatMap((note) => {
+  return passages(manifest).flatMap((note) => {
     const chunks: Chunk[] = [];
     let start = 0;
     let cursor = 0;
@@ -83,8 +83,9 @@ export function retrieve(manifest: Manifest, question: string): Excerpt[] {
   const chunks = chunkManifest(manifest);
   if (!query.length || !chunks.length) return [];
 
+  const also = new Map(manifest.answers?.map((a) => [a.id, a.also.join(' ')]));
   const docs = chunks.map((c) => {
-    const words = [...terms(c.title), ...terms(c.title), ...terms(c.text)]; // the title counts twice
+    const words = [...terms(c.title), ...terms(c.title), ...terms(also.get(c.noteId) ?? ''), ...terms(c.text)]; // the title counts twice
     const tf = new Map<string, number>();
     for (const w of words) tf.set(w, (tf.get(w) ?? 0) + 1);
     return { chunk: c, tf, length: words.length };

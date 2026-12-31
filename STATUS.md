@@ -41,6 +41,7 @@ Live at https://www.localpadai.fun.
 - Offline, only agent pages opened before load again. The first visit needs a connection, and private browsing may keep nothing.
 - The browser checks the model's compiled code, tokenizer and settings against pinned hashes. WebLLM has no such check for the weights. They come over HTTPS from a pinned commit. On the processor every byte of the weights is checked.
 - On the processor a question that is pasted and sent at once can't be read ahead, so it takes longer than a typed one. Several threads have been tried in test builds of Chromium, Firefox and WebKit on Linux, not in browsers as people install them. A browser that doesn't report its memory, such as Safari or Firefox, can't be turned away in advance when there is too little.
-- Documents are searched by words, not by meaning. PDF and Word files can't be read.
+- Documents are searched by words, not by meaning. A page of a PDF that is only a picture can't be read, and neither can Word files.
+- An answer written by the creator is only given when the question has the same words, apart from small ones. Any other wording goes to the model.
 - Tokens made with Pump's older `create` instruction, which recorded no creator, can't be claimed.
 - Reduced motion and machines without a graphics card get still versions of the live drawings.

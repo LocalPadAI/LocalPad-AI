@@ -5,7 +5,7 @@ import { Dialog } from 'radix-ui';
 import { useEffect, useState } from 'react';
 import type { Agent } from '@/lib/agent';
 import { formatBytes } from '@/lib/engine/profiles';
-import type { Capability } from '@/lib/manifest';
+import { passages, type Capability } from '@/lib/manifest';
 import { useKeepOffline } from '@/lib/offline';
 import { usePageAction } from '@/lib/page-actions';
 import { readMint, useMintRead } from '@/lib/mint-read';
@@ -113,7 +113,7 @@ function Details({ agent }: { agent: Agent }) {
       <p className="field-hint">It cannot browse, post, hold keys or ask your wallet for anything.</p>
       {manifest.mint && manifest.capabilities.includes('read_mint') && <MintReader network={manifest.network} mint={manifest.mint} />}
       <h3>Sources</h3>
-      <ul className="source-list">{manifest.knowledge.map((n) => <li key={n.id}><button type="button" onClick={() => setSource({ noteId: n.id })}>{n.title}<Icon name="arrow-out" size={15} /></button></li>)}</ul>
+      <ul className="source-list">{passages(manifest).map((n) => <li key={n.id}><button type="button" onClick={() => setSource({ noteId: n.id })}>{n.title}<Icon name="arrow-out" size={15} /></button></li>)}</ul>
       <h3>On this device</h3>
       <LocalData agent={agent} />
       <p className="details-links">

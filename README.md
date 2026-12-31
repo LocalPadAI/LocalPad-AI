@@ -28,6 +28,7 @@ GitHub runs the real model [every Monday](https://github.com/LocalPadAI/LocalPad
 | WebGPU and WebAssembly | Let the page use the visitor's own graphics chip and processor |
 | [wllama](https://github.com/ngxson/wllama), with [llama.cpp](https://github.com/ggml-org/llama.cpp) inside, both MIT | Runs the model on the processor when the browser offers no graphics chip |
 | [Hugging Face](https://huggingface.co/mlc-ai/Qwen3-0.6B-q4f32_1-MLC) | Hosts the model files, downloaded once at a pinned commit |
+| [PDF.js](https://github.com/mozilla/pdf.js) by Mozilla, Apache 2.0 | Reads the text of a PDF in the browser |
 | Solana and Pump | Hold the tokens and the record of who created each one |
 | Next.js and PostgreSQL | Serve the pages and the list of published agents. Neither receives a question. |
 

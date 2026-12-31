@@ -42,7 +42,10 @@ function turnsOf(messages: Message[]): Turn[] {
 /** Long enough for the sheet and its rosette to arrive before the first question is laid down. */
 const SETTLE_MS = 760;
 
-export function Conversation({ agent, compact = false, footnote }: { agent: Agent; compact?: boolean; footnote?: string }) {
+type OnCorrect = (from: { question: string; answer: string }) => void;
+
+/** `onCorrect` is for Studio, where the creator can put their own words in place of an answer. */
+export function Conversation({ agent, compact = false, footnote, onCorrect }: { agent: Agent; compact?: boolean; footnote?: string; onCorrect?: OnCorrect }) {
   const session = useSession(agent);
   const { messages, busy } = useSessionState(session);
   const [source, setSource] = useState<SourceTarget | null>(null);
@@ -136,7 +139,7 @@ export function Conversation({ agent, compact = false, footnote }: { agent: Agen
         {turns.map((t) => (
           <div className="turn" key={t.id}>
             {t.asked && <p className="said">{t.asked.text}</p>}
-            {t.answers.map((m) => <Answer key={m.id} message={m} agent={agent} withOwn={documents.length > 0} last={m === last} onSource={setSource} onRetry={retry} />)}
+            {t.answers.map((m) => <Answer key={m.id} message={m} agent={agent} withOwn={documents.length > 0} last={m === last} onSource={setSource} onRetry={retry} asked={t.asked?.text ?? null} onCorrect={onCorrect} />)}
           </div>
         ))}
       </div>
@@ -174,12 +177,13 @@ function CiteStrands({ part }: { part: 'down' | 'across' }) {
     : <svg className="cite-across" viewBox="0 0 28 22" width="28" height="22" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${4.4 + i * 0.7} 0C${4.4 + i * 0.7} ${15 - i * 0.6} ${10 + i * 0.4} ${22 - i * 0.7} 28 21.4`} />)}</svg>;
 }
 
-const Answer = memo(function Answer({ message: m, agent, withOwn, last, onSource, onRetry }: { message: AgentMessage; agent: Agent; withOwn: boolean; last: boolean; onSource: (t: SourceTarget) => void; onRetry: (mode?: Mode) => void }) {
+const Answer = memo(function Answer({ message: m, agent, withOwn, last, onSource, onRetry, asked, onCorrect }: { message: AgentMessage; agent: Agent; withOwn: boolean; last: boolean; onSource: (t: SourceTarget) => void; onRetry: (mode?: Mode) => void; asked: string | null; onCorrect: OnCorrect | undefined }) {
   const { manifest } = agent;
   const { notify } = useRuntime();
   const writing = m.status === 'waiting' || m.status === 'streaming';
   const canDraft = manifest.capabilities.includes('draft_text');
-  const sources = m.excerpts.filter((e, i, all) => all.findIndex((x) => x.noteId === e.noteId) === i);
+  // A written answer is its own source, and the label above it says so.
+  const sources = m.written ? [] : m.excerpts.filter((e, i, all) => all.findIndex((x) => x.noteId === e.noteId) === i);
   // The quote and its source arrive in order only behind an answer that was written just now.
   const [was, setWas] = useState(writing);
   const [arrived, setArrived] = useState(false);
@@ -194,6 +198,7 @@ const Answer = memo(function Answer({ message: m, agent, withOwn, last, onSource
       <AnswerMark seed={agent.seed} alive={writing} />
       <div className="answer-body">
         {m.mode === 'draft' && <p className="draft-label">Draft. Check it before you post it.</p>}
+        {m.written && <p className="draft-label">Written by {manifest.name}’s creator, not by the model</p>}
         {m.status === 'missing' ? (
           <>
             <p>{withOwn ? `Neither ${manifest.name}’s notes nor your documents cover that` : `${manifest.name}’s notes don’t cover that`}{manifest.knowledge.length ? `. ${withOwn ? 'The notes' : 'They'} do cover:` : '.'}</p>
@@ -221,8 +226,9 @@ const Answer = memo(function Answer({ message: m, agent, withOwn, last, onSource
         {!writing && (
           <div className="answer-tools">
             {m.text && <button type="button" onClick={copy}><Icon name="copy" size={16} />Copy</button>}
-            {last && m.status !== 'missing' && <button type="button" onClick={() => onRetry()}><Icon name="retry" size={16} />{m.status === 'done' ? 'Again' : 'Try again'}</button>}
+            {last && m.status !== 'missing' && !m.written && <button type="button" onClick={() => onRetry()}><Icon name="retry" size={16} />{m.status === 'done' ? 'Again' : 'Try again'}</button>}
             {last && m.status === 'missing' && canDraft && <button type="button" onClick={() => onRetry('draft')}><Icon name="note" size={16} />Write a draft instead</button>}
+            {onCorrect && asked && m.mode === 'ask' && m.status !== 'error' && <button type="button" onClick={() => onCorrect({ question: asked, answer: m.written ? m.text : m.quote?.text ?? '' })}><Icon name="note" size={16} />{m.written ? 'Change this answer' : 'Write this answer yourself'}</button>}
           </div>
         )}
       </div>

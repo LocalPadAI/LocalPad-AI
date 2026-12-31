@@ -6,7 +6,7 @@ export const NETWORKS = ['fixture', 'devnet', 'mainnet-beta'] as const;
 export const PUBLIC_NETWORKS = ['devnet', 'mainnet-beta'] as const;
 export const CAPABILITIES = ['search_notes', 'draft_text', 'read_mint'] as const;
 export const RUNTIME_PROFILES = ['compact-v1', 'balanced-v1'] as const;
-export const LIMITS = { name: 32, symbol: 13, role: 60, instructions: 2000, prompt: 100, prompts: 4, notes: 48, noteTitle: 90, noteBody: 1800, bytes: 64 * 1024 } as const;
+export const LIMITS = { name: 32, symbol: 13, role: 60, instructions: 2000, prompt: 100, prompts: 4, notes: 48, noteTitle: 90, noteBody: 1800, answers: 24, answerQuestion: 120, answerText: 600, also: 4, bytes: 64 * 1024 } as const;
 
 export type Network = (typeof NETWORKS)[number];
 export type PublicNetwork = (typeof PUBLIC_NETWORKS)[number];
@@ -24,6 +24,14 @@ export const noteSchema = z.strictObject({
   body: text(LIMITS.noteBody, 'Note text'),
 });
 
+/** A question and the answer its creator wrote for it. `also` holds other ways to ask the same. */
+export const answerSchema = z.strictObject({
+  id: z.string().regex(/^[a-z0-9_-]{1,48}$/, 'Answer id is not valid'),
+  question: text(LIMITS.answerQuestion, 'Question'),
+  answer: text(LIMITS.answerText, 'Written answer'),
+  also: z.array(text(LIMITS.answerQuestion, 'Other wording')).max(LIMITS.also),
+});
+
 const address = z.string().refine(isAddress, 'Address must decode to 32 bytes');
 
 export const manifestSchema = z
@@ -39,6 +47,8 @@ export const manifestSchema = z
     instructions: text(LIMITS.instructions, 'Instructions'),
     starterPrompts: z.array(text(LIMITS.prompt, 'Starter prompt')).min(1, 'Add a starter prompt').max(LIMITS.prompts),
     knowledge: z.array(noteSchema).max(LIMITS.notes, `Keep it to ${LIMITS.notes} notes`),
+    /** Left out when there are none, so an agent without them keeps the digest it always had. */
+    answers: z.array(answerSchema).min(1, 'The list of written answers is empty').max(LIMITS.answers, `Keep it to ${LIMITS.answers} written answers`).optional(),
     capabilities: z.array(z.enum(CAPABILITIES)),
     runtimeProfile: z.enum(RUNTIME_PROFILES),
   })
@@ -46,12 +56,18 @@ export const manifestSchema = z
     const fixture = m.network === 'fixture';
     if (fixture && (m.mint !== null || m.creator !== null)) ctx.addIssue({ code: 'custom', path: ['mint'], message: 'Example agents have no mint or creator' });
     if (!fixture && (m.mint === null || m.creator === null)) ctx.addIssue({ code: 'custom', path: ['mint'], message: 'A published agent needs a mint and a creator' });
-    if (new Set(m.knowledge.map((n) => n.id)).size !== m.knowledge.length) ctx.addIssue({ code: 'custom', path: ['knowledge'], message: 'Two notes share an id' });
+    if (new Set(passages(m).map((n) => n.id)).size !== passages(m).length) ctx.addIssue({ code: 'custom', path: ['knowledge'], message: 'Two notes share an id' });
     if (new Set(m.capabilities).size !== m.capabilities.length) ctx.addIssue({ code: 'custom', path: ['capabilities'], message: 'A capability is listed twice' });
   });
 
 export type Manifest = z.infer<typeof manifestSchema>;
 export type Note = z.infer<typeof noteSchema>;
+export type WrittenAnswer = z.infer<typeof answerSchema>;
+
+/** Everything an answer can come from. A written answer reads like a note that is titled with its question. */
+export function passages(m: { knowledge: readonly Note[]; answers?: readonly WrittenAnswer[] | undefined }): Note[] {
+  return [...m.knowledge, ...(m.answers ?? []).map((a) => ({ id: a.id, title: a.question, body: a.answer }))];
+}
 
 /** NFC, Unix newlines, no half characters, control characters or direction marks that could disguise text. */
 export function normalizeText(value: string): string {
@@ -130,6 +146,12 @@ export function diffManifests(before: Manifest, after: Manifest): FieldChange[] 
     const a = before.knowledge.find((n) => n.id === id);
     const b = after.knowledge.find((n) => n.id === id);
     push(`Note: ${(b ?? a)!.title}`, a ? `${a.title}\n${a.body}` : '', b ? `${b.title}\n${b.body}` : '');
+  }
+  const written = (w: WrittenAnswer | undefined) => (w ? [w.question, ...w.also, w.answer].join('\n') : '');
+  for (const id of new Set([...(before.answers ?? []), ...(after.answers ?? [])].map((w) => w.id))) {
+    const a = before.answers?.find((w) => w.id === id);
+    const b = after.answers?.find((w) => w.id === id);
+    push(`Written answer: ${(b ?? a)!.question}`, written(a), written(b));
   }
   return changes;
 }

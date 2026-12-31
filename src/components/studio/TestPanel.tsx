@@ -1,22 +1,24 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Conversation, useSession, useSessionState } from '@/components/Conversation';
 import { Icon } from '@/components/Icon';
 import { LiveBand } from '@/components/LiveBand';
 import { Rosette } from '@/components/Rosette';
 import { RunGate } from '@/components/RunGate';
 import type { Agent } from '@/lib/agent';
+import { CorrectAnswer, type Correction } from './CorrectAnswer';
 
 /**
  * A live chat with one frozen version of the draft. After an edit that could change an answer, the
  * old conversation stays readable but nothing more can be asked of it.
  */
-export function TestPanel({ agent, stale, onFresh }: { agent: Agent; stale: 'notes' | 'settings' | null; onFresh: () => void }) {
+export function TestPanel({ agent, stale, onFresh, full, onCorrect }: { agent: Agent; stale: 'notes' | 'settings' | null; onFresh: () => void; full: (question: string) => boolean; onCorrect: (c: Correction) => void }) {
   const { manifest } = agent;
   const { messages } = useSessionState(useSession(agent));
   const panel = useRef<HTMLElement>(null);
   const asked = useRef(false);
+  const [correcting, setCorrecting] = useState<Correction | null>(null);
 
   useEffect(() => {
     if (!asked.current) return;
@@ -37,8 +39,9 @@ export function TestPanel({ agent, stale, onFresh }: { agent: Agent; stale: 'not
       </header>
       <LiveBand className="band" agent={agent} />
       <RunGate agent={agent} compact>
-        <Conversation key={manifest.revision} agent={agent} footnote="Only you can see this test chat." />
+        <Conversation key={manifest.revision} agent={agent} footnote="Only you can see this test chat." onCorrect={setCorrecting} />
       </RunGate>
+      <CorrectAnswer from={correcting} full={full} onClose={() => setCorrecting(null)} onSave={(c) => { setCorrecting(null); asked.current = true; onCorrect(c); }} />
       <div role="status" className="stale-region">
         {stale && (
           <div className="stale">

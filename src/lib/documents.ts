@@ -2,11 +2,11 @@ import { byteLength, canonicalize, LIMITS, normalizeText, type Manifest, type No
 import { MAX_EXCERPTS, retrieve, sentences, type Excerpt } from './retrieval';
 
 /**
- * Turns a text or Markdown file into notes, in the browser. A document is only ever data: it is cut
+ * Turns a PDF, text or Markdown file into notes, in the browser. A document is only ever data: it is cut
  * into plain text, shown to the person before anything is kept, and quoted to the model as a note.
  */
 export type Piece = { title: string; body: string };
-export const DOCUMENT = { bytes: 1024 * 1024, accept: '.txt,.md,.markdown,text/plain,text/markdown' } as const;
+export const DOCUMENT = { bytes: 1024 * 1024, pdfBytes: 20 * 1024 * 1024, accept: '.pdf,application/pdf,.txt,.md,.markdown,text/plain,text/markdown' } as const;
 /** Passages one agent can search in a visitor's own files. */
 export const OWN_PIECES = 300;
 /** A note reads well, and is found precisely, at about this length. Sections are never merged to reach it. */
@@ -14,8 +14,12 @@ const COMFORTABLE = 900;
 
 export class DocumentError extends Error {}
 
-export async function readFile(file: File): Promise<Piece[]> {
-  if (!/\.(txt|md|markdown)$/i.test(file.name)) throw new DocumentError(`${file.name} isn’t a .txt or .md file.`);
+/** `skipped` says which pages of a PDF hold no text, because a person would otherwise trust them to be here. */
+export type Reading = { pieces: Piece[]; skipped: string | null };
+
+export async function readFile(file: File): Promise<Reading> {
+  if (/\.pdf$/i.test(file.name)) return readPdfFile(file);
+  if (!/\.(txt|md|markdown)$/i.test(file.name)) throw new DocumentError(`${file.name} isn’t a .pdf, .txt or .md file.`);
   if (file.size > DOCUMENT.bytes) throw new DocumentError(`${file.name} is larger than 1 MB. Split it into smaller files.`);
   let text: string;
   try {
@@ -26,7 +30,32 @@ export async function readFile(file: File): Promise<Piece[]> {
   if (text.includes('\u0000')) throw new DocumentError(`${file.name} isn’t a text file.`);
   const pieces = splitDocument(file.name, text);
   if (!pieces.length) throw new DocumentError(`${file.name} has no text in it.`);
-  return pieces;
+  return { pieces, skipped: null };
+}
+
+async function readPdfFile(file: File): Promise<Reading> {
+  if (file.size > DOCUMENT.pdfBytes) throw new DocumentError(`${file.name} is larger than 20 MB. Split it into smaller files.`);
+  const { readPdf, PdfError, PDF_PAGES } = await import('./pdf');
+  const read = await readPdf(new Uint8Array(await file.arrayBuffer())).catch((cause) => {
+    const why = cause instanceof PdfError ? cause.why : 'broken';
+    throw new DocumentError(why === 'password' ? `${file.name} is locked with a password. Save a copy without one and try again.`
+      : why === 'pages' ? `${file.name} has ${(cause as { count: number }).count} pages, and ${PDF_PAGES} is the most that can be read. Split it into smaller files.`
+        : `${file.name} couldn’t be read. It may be damaged.`);
+  });
+  const pieces = read.pages.flatMap((p) => onPage(splitDocument(file.name.replace(/\.pdf$/i, '.txt'), p.text), p.number));
+  if (!pieces.length) throw new DocumentError(`${file.name} has no text that can be read. Its pages are probably pictures.`);
+  return { pieces, skipped: read.empty.length ? skippedPages(read.empty) : null };
+}
+
+/** The page is part of the title, so it is shown with every quote and survives in a published note. */
+export function onPage(pieces: Piece[], page: number): Piece[] {
+  const where = `, page ${page}`;
+  return pieces.map((p) => ({ title: `${clip(p.title, LIMITS.noteTitle - where.length)}${where}`, body: p.body }));
+}
+export function skippedPages(empty: number[]): string {
+  if (empty.length === 1) return `Page ${empty[0]} has no text that can be read, so it’s left out. It’s probably a picture.`;
+  const some = empty.slice(0, 6).join(', ');
+  return `${empty.length} pages have no text that can be read, so they’re left out: ${some}${empty.length > 6 ? ' and more' : ''}. They’re probably pictures.`;
 }
 
 export function splitDocument(fileName: string, raw: string): Piece[] {
@@ -153,7 +182,7 @@ export function overLimit(manifest: Manifest, adding: Note[]): string | null {
 export function searchBoth(manifest: Manifest, own: readonly Note[], question: string): Excerpt[] {
   const found = retrieve(manifest, question);
   if (!own.length) return found;
-  const mine = retrieve({ ...manifest, knowledge: [...own] }, question).map((e): Excerpt => ({ ...e, own: true }));
+  const mine = retrieve({ ...manifest, knowledge: [...own], answers: undefined }, question).map((e): Excerpt => ({ ...e, own: true }));
   // Scores from two separate searches can't be compared. How much of the question each one covers can.
   return [...found, ...mine].sort((a, b) => b.coverage - a.coverage || Number(a.own ?? 0) - Number(b.own ?? 0) || b.score - a.score).slice(0, MAX_EXCERPTS);
 }

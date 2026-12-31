@@ -11,6 +11,8 @@ const MINT = '9hHkb8oGLbcwWdXAGEAA2tEpkHQxQGWeCiXWe9LFpump';
 const published = { ...lyra, network: 'devnet', mint: MINT, creator: MINT } as Manifest;
 const schema = new Ajv2020({ strict: false }).compile(spec('manifest.schema.json'));
 
+const WRITTEN = { id: 'answer-1', question: 'Is the dev wallet locked?', answer: 'Yes, for 12 months.', also: ['When can the dev sell?'] };
+
 describe('manifest', () => {
   it('ships examples that match the supplied schema', () => {
     for (const f of FIXTURES) expect(schema(f.manifest), f.id).toBe(true);
@@ -22,6 +24,7 @@ describe('manifest', () => {
       lyra, published, { ...lyra, extra: 1 }, { ...lyra, schemaVersion: 2 }, { ...lyra, revision: 0 }, { ...lyra, mint: MINT }, { ...published, mint: null },
       { ...lyra, name: 'x'.repeat(33) }, { ...lyra, symbol: 'x'.repeat(14) }, { ...lyra, starterPrompts: [] }, { ...lyra, capabilities: ['sign_transaction'] },
       { ...lyra, capabilities: ['draft_text', 'draft_text'] }, { ...lyra, runtimeProfile: 'huge-v9' }, { ...lyra, knowledge: [{ id: 'Bad Id', title: 'a', body: 'b' }] },
+      { ...lyra, answers: [WRITTEN] }, { ...lyra, answers: [] }, { ...lyra, answers: [{ ...WRITTEN, also: ['a', 'b', 'c', 'd', 'e'] }] }, { ...lyra, answers: [{ ...WRITTEN, answer: '' }] }, { ...lyra, answers: [{ ...WRITTEN, by: 'x' }] },
     ];
     for (const c of cases) expect(parseManifest(c).ok, JSON.stringify(c).slice(0, 80)).toBe(schema(c));
   });
@@ -53,6 +56,14 @@ describe('manifest', () => {
     const next = structuredClone(lyra);
     next.knowledge[1]!.body = next.knowledge[1]!.body.replace('Thursdays', 'Fridays');
     expect(diffManifests(lyra, next).map((c) => c.field)).toEqual(['Note: Office hours']);
+  });
+
+  it('keeps the digest agents had before written answers existed, and signs the answers of those that have them', async () => {
+    expect(canonicalize({ ...lyra, answers: undefined })).toBe(canonicalize(lyra));
+    const signed = { ...lyra, answers: [WRITTEN] };
+    expect(await manifestDigest(signed)).not.toBe(await manifestDigest(lyra));
+    expect(diffManifests(lyra, signed)).toEqual([{ field: 'Written answer: Is the dev wallet locked?', before: '', after: 'Is the dev wallet locked?\nWhen can the dev sell?\nYes, for 12 months.' }]);
+    expect(parseManifest({ ...lyra, answers: [{ ...WRITTEN, id: lyra.knowledge[0]!.id }] }).ok).toBe(false);
   });
 
   it('normalizes text', () => {

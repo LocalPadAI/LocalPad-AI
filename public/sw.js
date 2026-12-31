@@ -14,8 +14,8 @@ const BUILD = new URL(self.location.href).searchParams.get('build') ?? 'none';
 const LOCAL = ['localhost', '127.0.0.1'].includes(self.location.hostname);
 const AGENT_PAGE = /^\/(examples|agent)\/[\w-]+$/;
 
-/** WebLLM keeps its own copy of the runtime, except on localhost, so only there is it kept here. */
-const isFile = (url) => url.origin === self.location.origin && (/^\/(_next\/static|brand)\//.test(url.pathname) || /^\/icon\b/.test(url.pathname) || (LOCAL && url.pathname.startsWith('/models/')));
+/** WebLLM keeps its own copy of the runtime, except on localhost, so only there is it kept here. The one for the processor always has its own store. */
+const isFile = (url) => url.origin === self.location.origin && (/^\/(_next\/static|brand)\//.test(url.pathname) || /^\/icon\b/.test(url.pathname) || (LOCAL && /^\/models\/(?!wllama)/.test(url.pathname)));
 /**
  * Opening a cache creates it, and a file that is still being written can bring back a cache that was
  * deleted meanwhile. So every use of one happens in here. Erasing takes the lock alone, which waits

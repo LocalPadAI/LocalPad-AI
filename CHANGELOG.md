@@ -13,7 +13,9 @@ Preview. Publishing agents and launching tokens are switched off.
 - An inspector beside the chat, share cards, and link pictures for each agent.
 - On a phone the first screen holds the agent's mark in the knot of the threads. Swipe it to change the agent, tap it to run.
 - The homepage note can be edited, and the answer follows it.
-- Private text and Markdown documents that are searched on the device.
+- Creators can write their own answer to a question. Visitors get it word for word, marked as the creator's, without the model.
+- In Studio, an answer from the test chat can be replaced with your own words.
+- Private PDF, text and Markdown documents that are searched on the device. A passage from a PDF names its page.
 - The pages /technology and /proof, with the log of a real run in `docs/real-run`.
 - 24 fixed questions answered by the real model, with every answer on /proof, the wrong ones too.
 - A registry with wallet sign-in, creator proof and signed revisions, switched off.

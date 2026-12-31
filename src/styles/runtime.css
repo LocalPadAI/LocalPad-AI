@@ -146,6 +146,7 @@ g.context-reply path { stroke: #ffe0ae; }
 .import-sheet { display: flex; flex-direction: column; width: min(720px, calc(100vw - 32px)); max-height: min(760px, calc(100dvh - 48px)); overflow: hidden; }
 .import-head { flex: none; padding: 26px 30px 20px; border-bottom: 1px solid var(--line); }
 .import-head .source-head { margin-bottom: 6px; }
+.import-skipped { margin-top: 10px; }
 .import-list { flex: 1; min-height: 120px; padding: 0 30px; overflow: auto; overscroll-behavior: contain; }
 .import-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 5px 16px; padding: 18px 0 20px; border-top: 1px solid var(--line-soft); }
 .import-list li:first-child { border-top: 0; }

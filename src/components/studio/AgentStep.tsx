@@ -3,6 +3,7 @@
 import { Icon } from '@/components/Icon';
 import type { Shown } from './Field';
 import { Check, TextField } from './Field';
+import { AnswersEditor } from './AnswersEditor';
 import { NotesEditor } from './NotesEditor';
 import { overLimit } from '@/lib/documents';
 import { formatBytes, PROCESSOR_MODEL, PROFILES } from '@/lib/engine/profiles';
@@ -14,7 +15,7 @@ const ABILITIES: [Capability, string, string][] = [
   ['read_mint', 'Read its own mint', 'Adds a button that reads the token’s supply and authorities from Solana. It works once the token exists.'],
 ];
 
-export function AgentStep({ manifest, name, onChange, shown, openNote }: { manifest: Manifest; name: string; onChange: (patch: Partial<Manifest>) => void; shown: Shown; openNote: string | null }) {
+export function AgentStep({ manifest, name, onChange, shown, openNote, openAnswer }: { manifest: Manifest; name: string; onChange: (patch: Partial<Manifest>) => void; shown: Shown; openNote: string | null; openAnswer: string | null }) {
   const prompts = manifest.starterPrompts;
   const setPrompt = (i: number, value: string) => onChange({ starterPrompts: prompts.map((p, at) => (at === i ? value : p)) });
   const abilityError = shown('can-search_notes');
@@ -23,6 +24,7 @@ export function AgentStep({ manifest, name, onChange, shown, openNote }: { manif
       <TextField id="role" label="Role" value={manifest.role} max={LIMITS.role} shown={shown} onChange={(role) => onChange({ role })} placeholder="Community editor" />
       <TextField id="instructions" label="Instructions" value={manifest.instructions} max={LIMITS.instructions} multiline rows={3} shown={shown} onChange={(instructions) => onChange({ instructions })} placeholder="Say what to do, what to keep exact and what to avoid." />
       <NotesEditor notes={manifest.knowledge} fits={(adding) => overLimit(manifest, adding)} onChange={(knowledge) => onChange({ knowledge })} shown={shown} initialOpen={openNote} />
+      <AnswersEditor answers={manifest.answers ?? []} onChange={(answers) => onChange({ answers })} shown={shown} initialOpen={openAnswer} />
 
       <div className="field" role="group" aria-labelledby="prompts-label">
         <div className="field-top">

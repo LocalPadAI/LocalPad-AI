@@ -6,10 +6,13 @@ import { useSession, useSessionState } from '@/components/Conversation';
 import { Icon } from '@/components/Icon';
 import { InspectorPlace } from '@/components/Inspector';
 import type { Agent } from '@/lib/agent';
-import { cleanManifest, draftSeed, staleReason, toPreviewManifest, validateDraft } from '@/lib/draft';
-import { canonicalize, normalizeText } from '@/lib/manifest';
+import { cleanManifest, draftSeed, newAnswer, staleReason, toPreviewManifest, validateDraft } from '@/lib/draft';
+import { canonicalize, LIMITS, normalizeText, type Manifest, type WrittenAnswer } from '@/lib/manifest';
+import { writtenAnswer } from '@/lib/authored';
+import { firstQuestion } from '@/lib/chat/first-question';
 import type { Draft } from '@/lib/store/db';
 import { AgentStep } from './AgentStep';
+import type { Correction } from './CorrectAnswer';
 import { problemsToShow } from './Field';
 import { ReviewDetails, ReviewPanel } from './ReviewStep';
 import { StepMenu, type Step } from './StepMenu';
@@ -68,6 +71,11 @@ export function Editor({ draft, update, step, onStep }: Props) {
     flushSync(() => setView(next));
     scrollTo({ top: next === 'test' ? Math.min(scrollY, top) : editedAt.current });
   };
+  const correct = ({ question, answer }: Correction) => {
+    let next = draft;
+    update((d) => (next = { ...d, manifest: { ...d.manifest, answers: withAnswer(d.manifest, question, answer) } }));
+    test.ask(toPreviewManifest(next), question);
+  };
   const leave = (id: string) => { if (id && !visited.has(id)) setVisited((v) => new Set([...v, id])); };
 
   return (
@@ -86,14 +94,14 @@ export function Editor({ draft, update, step, onStep }: Props) {
         </p>
         <div className="studio-fields">
           {step === 1 && <TokenFields draft={draft} update={update} shown={shown} />}
-          {step === 2 && <AgentStep manifest={draft.manifest} name={name || 'your agent'} shown={shown} openNote={/^note-(?:title|body)-(.+)$/.exec(target ?? '')?.[1] ?? null} onChange={(patch) => update((d) => ({ ...d, manifest: { ...d.manifest, ...patch } }))} />}
+          {step === 2 && <AgentStep manifest={draft.manifest} name={name || 'your agent'} shown={shown} openNote={/^note-(?:title|body)-(.+)$/.exec(target ?? '')?.[1] ?? null} openAnswer={/^answer-(?:question|text|also)-(.+)$/.exec(target ?? '')?.[1] ?? null} onChange={(patch) => update((d) => ({ ...d, manifest: { ...d.manifest, ...patch } }))} />}
           {step === 3 && <ReviewDetails draft={draft} manifest={manifest} problems={problems} onGo={go} />}
         </div>
       </div>
       {step === 2 && <div className="inspector-slot" ref={setPlace} />}
       <div className="studio-side">
         {step === 1 && <TokenPanel draft={draft} seed={seed} update={update} />}
-        {step === 2 && <InspectorPlace value={place}><TestPanel agent={test.agent} stale={test.stale} onFresh={test.fresh} /></InspectorPlace>}
+        {step === 2 && <InspectorPlace value={place}><TestPanel agent={test.agent} stale={test.stale} onFresh={test.fresh} full={(question) => (draft.manifest.answers?.length ?? 0) >= LIMITS.answers && !writtenAnswer(draft.manifest, question)} onCorrect={correct} /></InspectorPlace>}
         {step === 3 && <ReviewPanel draft={draft} seed={seed} manifest={manifest} problems={problems} onGo={go} />}
       </div>
       {step !== 3 && (
@@ -108,11 +116,17 @@ export function Editor({ draft, update, step, onStep }: Props) {
   );
 }
 
+/** Changes the answer that already covers this question, or adds one. */
+function withAnswer(m: Manifest, question: string, answer: string): WrittenAnswer[] {
+  const kept = writtenAnswer(m, question);
+  return kept ? m.answers!.map((a) => (a === kept ? { ...a, answer } : a)) : [...(m.answers ?? []), newAnswer(question, answer)];
+}
+
 /**
  * The version of the draft the test chat runs. It follows the draft while the chat is empty, then
  * freezes with the first question. A fresh test takes the current draft under the next revision.
  */
-function useTest(draft: Draft, seed: string): { agent: Agent; stale: 'notes' | 'settings' | null; fresh: () => void } {
+function useTest(draft: Draft, seed: string): { agent: Agent; stale: 'notes' | 'settings' | null; fresh: () => void; ask: (manifest: Manifest, question: string) => void } {
   const now = useMemo(() => toPreviewManifest(draft), [draft]);
   const [tested, setTested] = useState({ manifest: now, revision: 1 });
   const agent = useMemo<Agent>(() => ({
@@ -125,5 +139,9 @@ function useTest(draft: Draft, seed: string): { agent: Agent; stale: 'notes' | '
     agent,
     stale: messages.length ? staleReason(tested.manifest, now) : null,
     fresh: () => setTested({ manifest: now, revision: tested.revision + 1 }),
+    ask: (manifest, question) => {
+      firstQuestion.choose(agent.key, question);
+      setTested({ manifest, revision: tested.revision + 1 });
+    },
   };
 }

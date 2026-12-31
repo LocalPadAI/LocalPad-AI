@@ -84,9 +84,9 @@ for (const [size, viewport] of Object.entries({ desktop: { width: 1440, height: 
       page.on('request', (r) => { if (/old library|handbook/i.test(`${decodeURIComponent(r.url())}${r.postData() ?? ''}`)) sent.push(r.url()); });
       await page.goto('/create');
       await page.getByRole('button', { name: /Open Lyra as an example/ }).click();
-      const input = page.getByLabel('Add notes from a text or Markdown file');
+      const input = page.getByLabel('Add notes from a PDF, text or Markdown file');
       await input.setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from('x') });
-      await expect(page.getByText('photo.png isn’t a .txt or .md file.')).toBeVisible();
+      await expect(page.getByText('photo.png isn’t a .pdf, .txt or .md file.')).toBeVisible();
       await input.setInputFiles({ name: 'handbook.md', mimeType: 'text/markdown', buffer: Buffer.from('# Meeting place\n\nWe meet in the old library.\n\n# Private\n\nThe door code is 4417.\n') });
       const review = page.getByRole('dialog', { name: '2 notes from handbook.md' });
       await expect(review.getByText('We meet in the old library.')).toBeVisible();

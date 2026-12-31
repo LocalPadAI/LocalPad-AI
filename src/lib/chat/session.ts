@@ -3,9 +3,10 @@ import type { EngineHost } from '@/lib/engine/host';
 import { searchBoth } from '@/lib/documents';
 import { DEFAULT_PROFILE } from '@/lib/engine/profiles';
 import { EngineError, type EngineErrorCode } from '@/lib/engine/types';
+import { writtenAnswer } from '@/lib/authored';
 import { ownDocuments } from '@/lib/store/documents';
 import { beforeLoop, isRefusal, tidyReply } from './tidy';
-import { conflicting, quoteFor, unsupportedFacts, type Excerpt } from '@/lib/retrieval';
+import { chunkManifest, conflicting, quoteFor, unsupportedFacts, type Excerpt } from '@/lib/retrieval';
 import { buildPrompt, detectMode, PromptTooLongError, REPLY_TOKENS, rulesOf, type Mode } from './prompt';
 
 export type UserMessage = { id: string; role: 'user'; text: string; mode: Mode };
@@ -24,6 +25,8 @@ export type AgentMessage = {
   cutShort: boolean;
   /** The model said that the notes hold no answer, although a note matched the question. */
   refused?: boolean;
+  /** The creator wrote this answer and the model was never asked. */
+  written?: boolean;
   error: { code: EngineErrorCode; message: string } | null;
   revision: number;
   firstTokenMs: number | null;
@@ -75,7 +78,7 @@ export class ChatSession {
    */
   async readAhead(raw: string): Promise<void> {
     const text = raw.trim();
-    if (this.state.busy || !this.host.readsAhead) return;
+    if (this.state.busy || !this.host.readsAhead || writtenAnswer(this.agent.manifest, text)) return;
     const found = this.search(text);
     // Until a note matches, only the rules are certain. Reading them twice costs nothing.
     if (!found.length || detectMode(text, this.agent.manifest) !== 'ask') {
@@ -130,7 +133,8 @@ export class ChatSession {
 
   private async answer(text: string, mode: Mode): Promise<void> {
     const { manifest } = this.agent;
-    const found = this.search(text);
+    const ready = mode === 'ask' ? writtenAnswer(manifest, text) : null;
+    const found = ready ? chunkManifest(manifest).filter((c) => c.noteId === ready.id).map((c): Excerpt => ({ ...c, score: 0, coverage: 1 })) : this.search(text);
     this.guess = '';
     this.guesses++;
     const messageId = id();
@@ -138,6 +142,10 @@ export class ChatSession {
       id: messageId, role: 'agent', mode, status: 'waiting', text: '', excerpts: found, conflict: mode === 'ask' && conflicting(text, found), unsupported: [],
       quote: mode === 'ask' && found[0] ? { text: quoteFor(text, found[0]), excerpt: found[0] } : null, cutShort: false, error: null, revision: manifest.revision, firstTokenMs: null,
     };
+    if (ready) {
+      this.set({ messages: [...this.state.messages, { ...base, status: 'done', text: ready.answer, written: true, quote: null, conflict: false }] });
+      return;
+    }
     if (mode === 'ask' && !found.length) {
       this.set({ messages: [...this.state.messages, { ...base, status: 'missing' }] });
       return;

@@ -2,8 +2,9 @@ import { z } from 'zod';
 import { getFixture } from '@/fixtures';
 import {
   byteLength, canonicalize, CAPABILITIES, LIMITS, normalizeText, parsePublishable, PUBLIC_NETWORKS, RUNTIME_PROFILES,
-  type Manifest, type ManifestResult, type Note, type PublicNetwork,
+  passages, type Manifest, type ManifestResult, type Note, type PublicNetwork, type WrittenAnswer,
 } from './manifest';
+import { sameQuestion } from './authored';
 import { isAddress } from './solana/base58';
 import type { Draft } from './store/db';
 
@@ -12,7 +13,7 @@ export const DRAFT_LIMITS = { nameBytes: 32, symbolBytes: 13, description: 500, 
 export const DRAFT_FORMAT = 'localpad-draft/1';
 
 export type TemplateId = 'blank' | 'editor' | 'guide' | 'lyra';
-type Seed = Pick<Manifest, 'name' | 'symbol' | 'role' | 'instructions' | 'starterPrompts' | 'knowledge' | 'capabilities'>;
+type Seed = Pick<Manifest, 'name' | 'symbol' | 'role' | 'instructions' | 'starterPrompts' | 'knowledge' | 'answers' | 'capabilities'>;
 
 const BLANK: Seed = { name: '', symbol: '', role: '', instructions: '', starterPrompts: [''], knowledge: [], capabilities: ['search_notes'] };
 
@@ -52,12 +53,18 @@ export function createDraft(id: TemplateId, options: { mint?: string | null; net
     step: id === 'lyra' && !options.mint ? 2 : 1,
   };
 }
-const pick = ({ name, symbol, role, instructions, starterPrompts, knowledge, capabilities }: Seed): Seed => ({ name, symbol, role, instructions, starterPrompts, knowledge, capabilities });
+const pick = ({ name, symbol, role, instructions, starterPrompts, knowledge, answers, capabilities }: Seed): Seed => ({ name, symbol, role, instructions, starterPrompts, knowledge, ...(answers ? { answers } : {}), capabilities });
 
 export function newNote(from?: Note): Note {
   const id = `note-${crypto.randomUUID().slice(0, 8)}`;
   return from ? { id, title: `${from.title.slice(0, LIMITS.noteTitle - 5)} copy`, body: from.body } : { id, title: '', body: '' };
 }
+
+export const newAnswer = (question = '', answer = ''): WrittenAnswer => ({ id: `answer-${crypto.randomUUID().slice(0, 8)}`, question, answer, also: [] });
+const cleanAnswers = (m: Manifest): WrittenAnswer[] => (m.answers ?? [])
+  .map((a) => ({ id: a.id, question: normalizeText(a.question), answer: normalizeText(a.answer), also: [...new Set(a.also.map(normalizeText).filter(Boolean))] })).filter((a) => a.question || a.answer);
+/** An empty list is left out, which keeps the digest of an agent without written answers as it was. */
+const listed = (answers: WrittenAnswer[]) => (answers.length ? { answers } : {});
 
 export const cleanSymbol = (value: string) => normalizeText(value).replace(/^\$+/, '');
 
@@ -69,6 +76,7 @@ export function cleanManifest(draft: Draft): Manifest {
     name: normalizeText(m.name), symbol: cleanSymbol(m.symbol), role: normalizeText(m.role), instructions: normalizeText(m.instructions),
     starterPrompts: m.starterPrompts.map(normalizeText).filter(Boolean),
     knowledge: m.knowledge.map((n) => ({ id: n.id, title: normalizeText(n.title), body: normalizeText(n.body) })).filter((n) => n.title || n.body),
+    ...listed(cleanAnswers(m)),
     capabilities: CAPABILITIES.filter((c) => m.capabilities.includes(c)), runtimeProfile: m.runtimeProfile,
   };
 }
@@ -77,16 +85,16 @@ export const UNNAMED = 'Your agent';
 
 /** A manifest the test chat can always run, even while the draft is half written. */
 export function toPreviewManifest(draft: Draft, revision = 1): Manifest {
-  const m = cleanManifest(draft);
+  const { answers = [], ...m } = cleanManifest(draft);
   return {
-    ...m, revision, name: m.name || UNNAMED, role: m.role || 'assistant', starterPrompts: [...new Set(m.starterPrompts)],
+    ...m, ...listed(answers.filter((a) => a.question && a.answer)), revision, name: m.name || UNNAMED, role: m.role || 'assistant', starterPrompts: [...new Set(m.starterPrompts)],
     knowledge: m.knowledge.filter((n) => n.body).map((n) => ({ ...n, title: n.title || 'Untitled note' })),
   };
 }
 
 /** What changed since the test chat started, if it could change an answer. */
 export function staleReason(tested: Manifest, now: Manifest): 'notes' | 'settings' | null {
-  if (canonicalize(tested.knowledge) !== canonicalize(now.knowledge)) return 'notes';
+  if (canonicalize([tested.knowledge, tested.answers ?? []]) !== canonicalize([now.knowledge, now.answers ?? []])) return 'notes';
   const rest = (m: Manifest) => canonicalize([m.name, m.symbol, m.role, m.instructions, m.capabilities, m.runtimeProfile]);
   return rest(tested) === rest(now) ? null : 'settings';
 }
@@ -166,6 +174,17 @@ export function validateDraft(draft: Draft): Problem[] {
     check(2, noteField(n.id, 'body'), title ? `“${title.slice(0, 24)}”` : 'Note text', n.body, LIMITS.noteBody, 'Write the note’s text.');
   }
   if (m.knowledge.length > LIMITS.notes) add(2, 'add-note', 'Public notes', 'limit', `There are ${m.knowledge.length} notes. Keep it to ${LIMITS.notes}.`);
+  const answers = cleanAnswers(m);
+  for (const [i, a] of answers.entries()) {
+    const label = a.question ? `“${a.question.slice(0, 24)}”` : 'Your own answer';
+    check(2, answerField(a.id, 'question'), label, a.question, LIMITS.answerQuestion, 'Write the question.');
+    check(2, answerField(a.id, 'text'), label, a.answer, LIMITS.answerText, 'Write your answer.');
+    if (a.also.length > LIMITS.also) add(2, answerField(a.id, 'also'), label, 'limit', `Keep it to ${LIMITS.also} other ways to ask.`);
+    else if (a.also.some((q) => q.length > LIMITS.answerQuestion)) add(2, answerField(a.id, 'also'), label, 'limit', `Shorten each line to ${LIMITS.answerQuestion} characters.`);
+    const asked = [a.question, ...a.also];
+    if (answers.slice(0, i).some((b) => [b.question, ...b.also].some((q) => asked.some((p) => sameQuestion(p, q, m))))) add(2, answerField(a.id, 'question'), label, 'format', 'Another answer already covers this question.');
+  }
+  if (answers.length > LIMITS.answers) add(2, 'add-answer', 'Your own answers', 'limit', `There are ${answers.length} answers. Keep it to ${LIMITS.answers}.`);
   const prompts = m.starterPrompts.map(normalizeText);
   if (!prompts.some(Boolean)) add(2, 'prompt-0', 'Welcome prompts', 'empty', 'Write at least one prompt for visitors to start with.');
   prompts.forEach((p, i) => {
@@ -179,6 +198,7 @@ export function validateDraft(draft: Draft): Problem[] {
 }
 
 export const noteField = (id: string, part: 'title' | 'body') => `note-${part}-${id}`;
+export const answerField = (id: string, part: 'question' | 'text' | 'also') => `answer-${part}-${id}`;
 export const manifestBytes = (m: Manifest) => byteLength(canonicalize(m));
 
 /* Export and import */
@@ -219,6 +239,7 @@ const envelopeSchema = z.strictObject({
       name: loose, symbol: loose, role: loose, instructions: loose,
       starterPrompts: z.array(loose).max(LIMITS.prompts),
       knowledge: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9_-]{1,48}$/), title: loose, body: loose })).max(LIMITS.notes),
+      answers: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9_-]{1,48}$/), question: loose, answer: loose, also: z.array(loose) })).max(LIMITS.answers).optional(),
       capabilities: z.array(z.enum(CAPABILITIES)),
       runtimeProfile: z.enum(RUNTIME_PROFILES),
     }),
@@ -243,7 +264,7 @@ export function importDraft(text: string, now = Date.now()): ImportResult {
   const parsed = envelopeSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, errors: [...new Set(parsed.error.issues.map((i) => explain(i.path)))].slice(0, 4) };
   const { rosette, ...d } = parsed.data.draft;
-  if (new Set(d.manifest.knowledge.map((n) => n.id)).size !== d.manifest.knowledge.length) return { ok: false, errors: ['Two notes in the file share an id.'] };
+  if (new Set(passages(d.manifest).map((n) => n.id)).size !== passages(d.manifest).length) return { ok: false, errors: ['Two notes in the file share an id.'] };
   const manifest = { ...d.manifest, capabilities: [...new Set(d.manifest.capabilities)], starterPrompts: d.manifest.starterPrompts.length ? d.manifest.starterPrompts : [''], revision: 1 };
   return { ok: true, image: parsed.data.image, draft: { ...d, manifest, id: newId(rosette === 'lyra'), createdAt: now, updatedAt: now, imageId: null, step: 2 } };
 }
@@ -251,6 +272,7 @@ export function importDraft(text: string, now = Date.now()): ImportResult {
 const PLACES: [string, string][] = [
   ['draft.manifest.capabilities', 'The agent asks for an ability LocalPad does not have.'],
   ['draft.manifest.knowledge', 'A note is missing its id, title or text, is too long, or there are more than 48 notes.'],
+  ['draft.manifest.answers', 'A written answer is missing its question or text, or there are more than 24.'],
   ['draft.manifest.starterPrompts', 'The welcome prompts are not a list of up to 4 lines of text.'],
   ['draft.manifest.runtimeProfile', 'The agent names a model LocalPad does not offer.'],
   ['draft.manifest.mint', 'The agent already has a mint. A draft must not.'],

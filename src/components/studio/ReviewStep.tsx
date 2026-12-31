@@ -77,6 +77,11 @@ export function ReviewDetails({ draft, manifest: m, problems, onGo }: { draft: D
           ? <ul className="review-notes">{m.knowledge.map((n) => <li key={n.id}><h3>{n.title || 'Untitled note'}</h3><p className="plain">{n.body || <Missing />}</p></li>)}</ul>
           : <p>{m.name || 'The agent'} has nothing to answer from. Visitors would see that its notes don’t cover their question.</p>}
       </Section>
+      {m.answers && (
+        <Section title={m.answers.length === 1 ? 'One answer of your own' : `${m.answers.length} answers of your own`} onEdit={() => onGo(2)}>
+          <ul className="review-notes">{m.answers.map((a) => <li key={a.id}><h3>{a.question || <Missing />}</h3><p className="plain">{a.answer || <Missing />}</p>{a.also.length > 0 && <p className="field-hint">Also asked as: {a.also.join(' / ')}</p>}</li>)}</ul>
+        </Section>
+      )}
       <Section title="Ownership">
         <p>{target.kind === 'new'
           ? 'The wallet that creates the token becomes its creator. Only that wallet can publish or change this agent.'
