@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   alternates: { canonical: './' },
   // No title or description here, so that each page shares its own.
   openGraph: { siteName: 'LocalPad', type: 'website' },
-  twitter: { card: 'summary_large_image' },
+  twitter: { card: 'summary_large_image', site: '@LocalPadAI' },
 };
 export const viewport: Viewport = { themeColor: '#160e19', colorScheme: 'dark', viewportFit: 'cover', interactiveWidget: 'resizes-content' };
 

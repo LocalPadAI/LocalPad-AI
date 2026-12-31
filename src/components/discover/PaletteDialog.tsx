@@ -102,6 +102,8 @@ function Menu({ choose, onKeys }: { choose: (action: () => void) => void; onKeys
   const tools = [
     ...(engine.phase === 'ready' ? [{ id: 'unload', label: 'Unload the model from memory', icon: 'device' as IconName, words: 'free stop engine', run: () => choose(unload) }] : []),
     { id: 'keys', label: 'Keyboard shortcuts', icon: 'more' as IconName, words: 'keys help', run: onKeys },
+    ...(LINKS.x ? [{ id: 'x', label: 'LocalPad on X', icon: 'arrow-out' as IconName, words: 'twitter follow news', run: () => choose(() => void window.open(LINKS.x!, '_blank', 'noopener')) }] : []),
+    ...(LINKS.telegram ? [{ id: 'telegram', label: 'LocalPad on Telegram', icon: 'arrow-out' as IconName, words: 'chat group community', run: () => choose(() => void window.open(LINKS.telegram!, '_blank', 'noopener')) }] : []),
     ...(LINKS.github ? [{ id: 'github', label: 'Source code on GitHub', icon: 'arrow-out' as IconName, words: 'repository open', run: () => choose(() => void window.open(LINKS.github!, '_blank', 'noopener')) }] : []),
   ].filter((t) => !q || `${t.label} ${t.words}`.toLowerCase().includes(words));
   const actions = here.filter((a) => !q || a.label.toLowerCase().includes(words));

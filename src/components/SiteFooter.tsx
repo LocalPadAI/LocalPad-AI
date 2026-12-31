@@ -12,8 +12,7 @@ const PAGES: readonly Group[] = [
   { title: 'Legal', links: [{ href: '/terms', label: 'Terms' }, { href: '/privacy', label: 'Privacy' }] },
 ];
 const OUTSIDE: readonly { title: string; links: readonly (readonly [PublicLink, string])[] }[] = [
-  { title: 'Follow', links: [['x', 'X'], ['telegram', 'Telegram']] },
-  { title: 'Code', links: [['github', 'GitHub'], ['security', 'Security']] },
+  { title: 'Follow', links: [['x', 'X'], ['telegram', 'Telegram'], ['github', 'GitHub'], ['security', 'Security']] },
 ];
 
 /** Groups of `lib/links.ts` that have at least one address. */
@@ -38,7 +37,7 @@ export function SiteFooter() {
             <ul aria-labelledby={`footer-${title.toLowerCase()}`}>
               {links.map(({ href, label }) => (
                 <li key={href}>
-                  {href.startsWith('/') ? <Link href={href} prefetch={false}>{label}</Link> : <a href={href} target={href.startsWith('https:') ? '_blank' : undefined} rel="noreferrer">{href === LINKS.github && <TechMark name="github" size={17} />}{label}</a>}
+                  {href.startsWith('/') ? <Link href={href} prefetch={false}>{label}</Link> : <a href={href} target={href.startsWith('https:') ? '_blank' : undefined} rel="noreferrer">{href === LINKS.x && <TechMark name="x" size={16} />}{href === LINKS.telegram && <TechMark name="telegram" size={17} />}{href === LINKS.github && <TechMark name="github" size={17} />}{label}</a>}
                 </li>
               ))}
             </ul>

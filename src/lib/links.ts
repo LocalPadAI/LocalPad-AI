@@ -5,8 +5,8 @@
 export type PublicLink = 'x' | 'telegram' | 'github' | 'security';
 
 export const LINKS: Record<PublicLink, string | null> = {
-  x: null,
-  telegram: null,
+  x: 'https://x.com/LocalPadAI',
+  telegram: 'https://t.me/LocalPad',
   /** The public repository. */
   github: 'https://github.com/LocalPadAI/LocalPad-AI',
   /** A private way to report a security problem. Not the issue tracker, which everyone can read. */
