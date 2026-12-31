@@ -338,9 +338,10 @@ export function threadsGL(canvas: HTMLCanvasElement, kind: Arrangement, { introd
     o.y += o.vy * dt;
   };
 
-  const step = (dt: number) => {
+  const step = (dt: number, gap: number) => {
     clock += dt;
-    if (intro < 1) intro = Math.min(1, intro + dt / 1.6);
+    // The entrance follows the clock on the wall, so late frames shorten it instead of stretching it.
+    if (intro < 1) intro = Math.min(1, intro + Math.min(gap, 0.4) / 1.6);
     else awake = Math.min(1, awake + dt / 3.5);
     if (intro >= 1 && !told) {
       told = true;
@@ -409,7 +410,7 @@ export function threadsGL(canvas: HTMLCanvasElement, kind: Arrangement, { introd
       const goal = Math.min(1, Math.max(0, top / h));
       gather += (goal - gather) * (1 - Math.exp(-gap * 7));
     }
-    step(Math.min(gap, 1 / 20));
+    step(Math.min(gap, 1 / 20), gap);
     draw();
   };
 
