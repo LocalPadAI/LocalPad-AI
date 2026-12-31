@@ -1,0 +1,12 @@
+name: Something is broken
+description: A page, button or download that doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened, description: "The steps, what you expected and what you saw instead." }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Browser and device, placeholder: "Chrome 148 on a MacBook Air" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Page, placeholder: "https://www.localpadai.fun/discover" }

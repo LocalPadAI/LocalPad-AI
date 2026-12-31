@@ -1,0 +1,14 @@
+name: Real device
+description: How the model ran on your laptop or phone
+body:
+  - type: input
+    attributes: { label: Device and graphics chip, placeholder: "ThinkPad X1, Intel Iris Xe" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Browser and system, placeholder: "Edge 148, Windows 11" }
+    validations: { required: true }
+  - type: dropdown
+    attributes: { label: Did it answer, options: ["Yes", "It loaded, but didn't answer", "It didn't load"] }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: The figures under the chat, description: "Time to the first token and tokens a second, as shown." }

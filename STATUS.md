@@ -28,10 +28,11 @@ Live at https://www.localpadai.fun.
 
 ## Before a release
 
-1. Set `LOCALPAD_ORIGIN` to `https://www.localpadai.fun`. Sign-in messages are tied to that address. Until then the site uses the address Vercel reports.
-2. Run an agent on real hardware: a laptop and a phone, in Chrome, Edge and Safari. `QA.md` lists what is untested.
-3. Publish one agent on devnet with a real wallet extension.
-4. Have the registry and the launch transaction reviewed by someone independent.
+1. When launching opens, change the sentence under the headline in `HomeHero.tsx`, the description in `layout.tsx` and the table in the README. They say that it isn't open.
+2. Set `LOCALPAD_ORIGIN` to `https://www.localpadai.fun`. Sign-in messages are tied to that address. Until then the site uses the address Vercel reports.
+3. Run an agent on real hardware: a laptop and a phone, in Chrome, Edge and Safari. `QA.md` lists what is untested.
+4. Publish one agent on devnet with a real wallet extension.
+5. Have the registry and the launch transaction reviewed by someone independent.
 
 ## Known limits
 

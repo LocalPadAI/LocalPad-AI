@@ -213,7 +213,7 @@ function Results({ checks: { real, standIn, updated } }: { checks: Checks }) {
           ))}
         </ul>
       </div>
-      <p className="proof-aside">Last updated {updated}. The full record is <Source path="QA.md" />, and every suite is under <Source path="tests" />.</p>
+      <p className="proof-aside">Last updated {updated}. The full record is <Source path="QA.md" />, the raw log and pictures of the real run are in <Source path="docs/real-run" />, and every suite is under <Source path="tests" />.</p>
     </section>
   );
 }

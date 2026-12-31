@@ -1,0 +1,14 @@
+name: A wrong answer
+description: An agent said something its notes don't
+body:
+  - type: input
+    attributes: { label: Agent, placeholder: Lyra }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Your question, description: "Issues are public. Leave out anything private." }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What it answered }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What the notes say }

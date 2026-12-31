@@ -1,10 +1,20 @@
 # LocalPad
 
-Solana tokens with their own AI agent. The agent answers from its project's public notes, in the visitor's browser, on their own graphics hardware. No chat text is sent to a server.
+An AI agent for a Solana token that runs in the visitor's own browser. It answers from the project's public notes with a small open model. No chat text is sent to a server.
+
+| Works today | Not open yet |
+| --- | --- |
+| Four example agents, answered by the real model | Publishing an agent: written, switched off |
+| Writing, testing and exporting an agent in Studio | Launching a token: prepared, but the step that sends it isn't written |
+| Answers with the network off | |
+
+LocalPad has no token of its own.
 
 **[Open LocalPad](https://www.localpadai.fun)**
 
-![The LocalPad home page](docs/qa/home-1440.jpg)
+![Lyra answers a question about office hours with the network off](docs/real-run/2026-12-31/lyra-offline.jpg)
+
+The real model, with the network blocked. [The log of that run](docs/real-run/2026-12-31/proof.json) and [what else we tested](QA.md).
 
 ## What runs it
 
@@ -54,11 +64,15 @@ A visitor needs a browser with WebGPU, and about 400 MB of free storage for the 
 | Command | What it covers |
 | --- | --- |
 | `npm run check` | Lint, types, unit tests, production build |
-| `npm run test:e2e` | Every page and flow in Chromium, with a simulated engine that only repeats notes. Build first. |
+| `npm run test:e2e` | Every page and flow in Chromium, with a stand-in engine that only repeats notes. Build with `npm run build:test` first. |
 | `npm run test:publish` | Publishing with a pretend wallet and a pretend Solana. Stop other dev servers in this folder first. |
 | `npm run test:real` | The real model on WebGPU, with all outbound traffic blocked after loading. Build first. |
 | `node scripts/qa-shots.mjs` | Retakes the pictures in `docs/qa` |
 | `npm run measure:model` | Re-measures the pinned models: download sizes, file hashes, what they need and their structure |
+
+### The simulated engine is a test tool
+
+Interface tests can't download a 353 MB model for every click, so they use a stand-in that repeats lines from the notes (`src/lib/engine/simulated.ts`). It is left out of the live build, and the checks on GitHub fail if it gets in. Every screen that uses it says so. No answer it gives is recorded as a result.
 
 `QA.md` records what was tested and how. `STATUS.md` lists what is finished, what is switched off and what a release still needs.
 

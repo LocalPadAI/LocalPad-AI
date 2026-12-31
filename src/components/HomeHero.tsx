@@ -82,9 +82,9 @@ export function HomeHero() {
   return (
     <>
       <section className="hero-copy">
-        <p className="kicker"><Icon name="solana" />Solana launchpad</p>
+        <p className="kicker"><Icon name="solana" />For Solana tokens</p>
         <h1>AI agents,<br /><em>on your device.</em></h1>
-        <p className="lede">Launch a Solana token with its own AI agent. Anyone with a compatible browser can run it locally.</p>
+        <p className="lede">Ask a token’s AI agent, and a small open model answers from its notes inside your browser. Four examples run today. Launching a token isn’t open yet.</p>
         <form className="hero-actions" action="/">
           <Link href="/discover" className="btn btn-primary">Explore agents<Icon name="arrow" /></Link>
           <button name="run" value={agent.seed} className="btn btn-quiet" onClick={run}>Try {agent.manifest.name}</button>

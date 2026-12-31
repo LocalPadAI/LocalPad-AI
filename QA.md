@@ -16,6 +16,8 @@ Two kinds of test, never mixed. **Simulated** tests use a stand-in engine that r
 | Switching to a second agent while offline | Passed in the same run. Tide said that its notes don't cover Lyra's question. Its own question, "Can two tokens share a ticker?", gave "Can two tokens share a ticker? Yes." in 546 s, with no model file fetched again. The app now leaves out a repeated question. |
 | The question never leaves the device | Passed in the same run. The addresses and contents of all requests were searched for the words of both questions, and none held them. |
 
+The raw log and pictures of the run with the network blocked are in [docs/real-run](docs/real-run/2026-12-31).
+
 ## Not tested
 
 | What | Status |
@@ -47,7 +49,7 @@ The server tests cover wrong domains, reused and expired nonces, other signers, 
 
 ## Pictures
 
-Taken from the production build with the simulated engine. The dashed notice in them appears only with that engine. `node scripts/qa-shots.mjs` retakes them.
+Taken from a test build with the simulated engine. The dashed notice in them appears only with that engine. `node scripts/qa-shots.mjs` retakes them.
 
 | State | 1440 | 390 |
 | --- | --- | --- |

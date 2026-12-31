@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-31T03:23:19.665Z",
+  "cachedAtStart": true,
+  "adapter": "google swiftshader  ",
+  "loadMs": 2888,
+  "weightRequests": {
+    "firstLoad": 2,
+    "cachedReload": 1
+  },
+  "lyra": {
+    "question": "When are office hours?",
+    "status": "done",
+    "text": "Office hours are on Thursdays at 17:00 UTC.",
+    "firstTextMs": 404563,
+    "totalMs": 512759
+  },
+  "tideAskedAboutLyra": {
+    "question": "When are office hours?",
+    "status": "missing",
+    "text": "",
+    "firstTextMs": 66,
+    "totalMs": 82
+  },
+  "tide": {
+    "question": "Can two tokens share a ticker?",
+    "status": "done",
+    "text": "Can two tokens share a ticker? Yes.",
+    "firstTextMs": 485700,
+    "totalMs": 545624
+  },
+  "requestsAfterBlocking": [
+    "http://localhost:3220/examples/lyra",
+    "http://localhost:3220/?_rsc=27gcMZETRzRxBpHw",
+    "http://localhost:3220/discover?_rsc=27gcMZETRzRxBpHw",
+    "http://localhost:3220/how-it-works?_rsc=27gcMZETRzRxBpHw",
+    "http://localhost:3220/technology?_rsc=27gcMZETRzRxBpHw",
+    "http://localhost:3220/proof?_rsc=27gcMZETRzRxBpHw",
+    "http://localhost:3220/create?_rsc=27gcMZETRzRxBpHw",
+    "http://localhost:3220/examples/tide?_rsc=27gcMZETRzRxBpHw"
+  ],
+  "hosts": [
+    "localhost:3220"
+  ]
+}

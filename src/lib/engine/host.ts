@@ -247,10 +247,10 @@ export class EngineHost {
 
 let host: EngineHost | null = null;
 
-/** The page-wide host. The real engine is the default; tests opt into the stand-in from the server. */
+/** The page-wide host. The stand-in for tests exists only in builds made with LOCALPAD_ENGINE=simulated. */
 export function engineHost(): EngineHost {
   host ??= new EngineHost(async () => {
-    if (document.documentElement.dataset.engine === 'simulated') return new (await import('./simulated')).SimulatedEngine();
+    if (process.env.LOCALPAD_TEST_ENGINE && document.documentElement.dataset.engine === 'simulated') return new (await import('./simulated')).SimulatedEngine();
     return new (await import('./webllm')).WebLLMEngine();
   });
   return host;

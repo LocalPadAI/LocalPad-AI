@@ -1,4 +1,4 @@
-// node scripts/qa-shots.mjs   Takes the pictures listed in QA.md. Needs a server with the simulated engine.
+// node scripts/qa-shots.mjs   Takes the pictures listed in QA.md. Needs `npm run build:test` and a server with LOCALPAD_ENGINE=simulated.
 import { mkdir } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 const BASE = process.env.BASE ?? 'http://localhost:3100';

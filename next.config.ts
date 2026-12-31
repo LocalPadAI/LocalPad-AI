@@ -8,7 +8,8 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 process.env.LOCALPAD_BUILD ??= (process.env.VERCEL_GIT_COMMIT_SHA ?? Date.now().toString(36)).slice(0, 12);
 
 const config: NextConfig = {
-  env: { LOCALPAD_BUILD: process.env.LOCALPAD_BUILD },
+  // The stand-in engine for interface tests is left out of every build that doesn't ask for it.
+  env: { LOCALPAD_BUILD: process.env.LOCALPAD_BUILD, LOCALPAD_TEST_ENGINE: process.env.LOCALPAD_ENGINE === 'simulated' ? '1' : '' },
   turbopack: { root },
   outputFileTracingRoot: root,
   poweredByHeader: false,

@@ -24,6 +24,8 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run build
+      - name: The live build must not contain the stand-in engine
+        run: npm run build && test -n "$(ls .next/static/chunks)" && ! grep -rlq localpad-simulated-cache .next/static
+      - run: npm run build:test
       - run: npm run test:e2e
       - run: npm run test:publish

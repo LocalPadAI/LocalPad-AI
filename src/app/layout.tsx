@@ -29,7 +29,7 @@ const mono = localFont({ src: '../fonts/GeistMono-Variable.woff2', weight: '100 
 // Gelasio has Georgia's metrics, so the italic keeps the width and baseline of the reference.
 const gelasio = localFont({ src: '../fonts/gelasio-latin-400-italic.woff2', style: 'italic', weight: '400', variable: '--font-gelasio', display: 'swap', adjustFontFallback: 'Times New Roman' });
 
-const description = 'Launch a Solana token with its own AI agent. Anyone with a compatible browser can run it locally.';
+const description = 'AI agents for Solana tokens that answer inside your browser. Four examples run today. Publishing agents and launching tokens aren’t open yet.';
 export const metadata: Metadata = {
   metadataBase: new URL(getConfig().origin ?? 'http://localhost:3100'),
   title: { default: 'LocalPad: AI agents, on your device', template: '%s · LocalPad' },
@@ -45,7 +45,7 @@ export const viewport: Viewport = { themeColor: '#160e19', colorScheme: 'dark', 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   await headers(); // the CSP nonce is per request, so every page renders per request
   return (
-    <html lang="en" className={`${geist.variable} ${mono.variable} ${gelasio.variable}`} data-build={process.env.LOCALPAD_BUILD} data-engine={process.env.LOCALPAD_ENGINE === 'simulated' ? 'simulated' : undefined}>
+    <html lang="en" className={`${geist.variable} ${mono.variable} ${gelasio.variable}`} data-build={process.env.LOCALPAD_BUILD} data-engine={process.env.LOCALPAD_TEST_ENGINE && process.env.LOCALPAD_ENGINE === 'simulated' ? 'simulated' : undefined}>
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
         <RuntimeProvider>

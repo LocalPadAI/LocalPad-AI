@@ -13,7 +13,7 @@ import { useDraft, type SaveState } from './useDraft';
 const SAVE: Record<SaveState, string> = { idle: 'Draft on this device', saving: 'Saving', saved: 'Saved on this device', blocked: 'Not saved: storage is blocked' };
 
 /** The address holds the draft and the step, so the browser's Back button moves between steps. */
-export function Studio() {
+export function Studio({ publishOpen }: { publishOpen: boolean }) {
   const params = useSearchParams();
   const id = params.get('draft');
   const wanted = Number(params.get('step'));
@@ -26,7 +26,7 @@ export function Studio() {
   return (
     <>
       <SiteHeader ruled end={<span className="header-status">Drafts stay on this device</span>} />
-      <main id="main" className="page studio-page"><div className="page-wash" /><StudioHome mint={params.get('mint')} network={params.get('network') === 'devnet' ? 'devnet' : 'mainnet-beta'} onOpen={open} /></main>
+      <main id="main" className="page studio-page"><div className="page-wash" /><StudioHome publishOpen={publishOpen} mint={params.get('mint')} network={params.get('network') === 'devnet' ? 'devnet' : 'mainnet-beta'} onOpen={open} /></main>
     </>
   );
 }
