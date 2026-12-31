@@ -10,13 +10,13 @@ Two kinds of test, never mixed. **Simulated** tests use a stand-in engine that r
 | Browser | Chrome for Testing 159 |
 | Model | Qwen3 0.6B, `Qwen3-0.6B-q4f32_1-MLC`, at the commit pinned in `src/lib/engine/model-lock.json` |
 | First download | 353 MB with real progress, ready in about 10 s on a data-centre connection |
-| Start from the browser's store | Under 6 s, no model file fetched again |
-| Answer with all network access blocked | Passed. "When are office hours?" gave "Office hours are on Thursdays at 17:00 UTC.", with the Office hours note as its source, in 513 s on this machine. An earlier run with a random word added to the question failed: the model wrote "The notes don't say." about 30 times until its length limit. The prompt has changed since, and the app now stops a repeating answer and shows the closest line of the notes (`tests/unit/session.test.ts`). Unusual wording can still make this small model refuse a question it could answer. |
-| Opening an agent again with no connection | Passed, in a separate run. The page was reloaded with the network off, and the model started from the browser's store in 2.4 s. It answered "When are office hours?" by repeating the question, then "Office hours are on Thursdays at 17:00 UTC, and you should bring a draft of fewer than 200 words." after 691 s. The inspector reported 465 s to the first token, then 0.16 tokens a second, on two processor cores shared with other work. |
-| Switching to a second agent while offline | Passed in the same run. Tide said that its notes don't cover Lyra's question. Its own question, "Can two tokens share a ticker?", gave "Can two tokens share a ticker? Yes." in 546 s, with no model file fetched again. The app now leaves out a repeated question. |
+| Start from the browser's store | Under 10 s, no model file fetched again |
+| Answer with all network access blocked | Passed. "Who can read this chat?" gave "Only you can read this chat.", with the note This chat as its source, in 689 s on this machine. A run the same day with an older version of Lyra's notes also passed. An earlier run with a random word added to the question failed: the model wrote "The notes don't say." about 30 times until its length limit. The prompt has changed since, and the app now stops a repeating answer and shows the closest line of the notes (`tests/unit/session.test.ts`). Unusual wording can still make this small model refuse a question it could answer. |
+| Opening an agent again with no connection | Passed, in a separate run. The page was reloaded with the network off, and the model started from the browser's store in 2.4 s. It answered "When are office hours?", from the notes Lyra had then, by repeating the question, then "Office hours are on Thursdays at 17:00 UTC, and you should bring a draft of fewer than 200 words." after 691 s. The inspector reported 465 s to the first token, then 0.16 tokens a second, on two processor cores shared with other work. |
+| Switching to a second agent while offline | Passed in the same run. Tide was asked "How much does the dev hold?", which only Lyra's notes cover, and said that its notes don't cover it. Its own question, "Can two tokens share a ticker?", gave "Yes." in 508 s, with no model file fetched again. |
 | The question never leaves the device | Passed in the same run. The addresses and contents of all requests were searched for the words of both questions, and none held them. |
 
-The raw log and pictures of the run with the network blocked are in [docs/real-run](docs/real-run/2026-12-31).
+The raw logs and pictures of both runs with the network blocked are in [docs/real-run](docs/real-run).
 
 ## Not tested
 
@@ -37,7 +37,7 @@ The raw log and pictures of the run with the network blocked are in [docs/real-r
 | Suite | Result |
 | --- | --- |
 | Lint, types, production build | Clean |
-| Unit and server tests, `npm test` | 269 of 269 pass. The registry tests also passed on PostgreSQL 16. |
+| Unit and server tests, `npm test` | 271 of 271 pass. The registry tests also passed on PostgreSQL 16. |
 | Browser tests against the production build, `npm run test:e2e` | 143 of 143 pass in Chromium 153 |
 | Publishing with a pretend wallet and a pretend Solana, `npm run test:publish` | 8 of 8 pass |
 

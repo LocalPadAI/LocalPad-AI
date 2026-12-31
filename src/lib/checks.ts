@@ -47,12 +47,12 @@ export const CHECKS: Checks = {
     browser: 'Chrome for Testing 159',
     model: 'Qwen3 0.6B',
     readySeconds: 10,
-    cachedStartSeconds: 6,
+    cachedStartSeconds: 10,
     offline: {
-      question: 'When are office hours?',
-      answer: 'Office hours are on Thursdays at 17:00 UTC.',
-      source: 'Office hours',
-      seconds: 513,
+      question: 'Who can read this chat?',
+      answer: 'Only you can read this chat.',
+      source: 'This chat',
+      seconds: 689,
     },
     failed: {
       how: 'An earlier run failed. We had added a random word to the question, and the model said',
@@ -61,11 +61,11 @@ export const CHECKS: Checks = {
     },
     offlineSwitch: {
       ranOn: '31 December 2026', passed: true, keptApart: true, requestsWithQuestion: 0,
-      own: { question: 'Can two tokens share a ticker?', answer: 'Can two tokens share a ticker? Yes.', seconds: 546 },
+      own: { question: 'Can two tokens share a ticker?', answer: 'Yes.', seconds: 508 },
     },
   },
   standIn: [
-    { name: 'Unit and server tests', covers: 'Sign-in, signatures, reused and expired approvals, interrupted publications, note search', passed: 269, total: 269 },
+    { name: 'Unit and server tests', covers: 'Sign-in, signatures, reused and expired approvals, interrupted publications, note search', passed: 271, total: 271 },
     { name: 'Browser tests', covers: 'Consent before a download, stop and resume, sources, saved chats, keyboard use, screens from 320 to 1920 pixels, and a search of every request for the question', passed: 143, total: 143 },
     { name: 'Publishing tests', covers: 'The whole publishing path with a pretend wallet and a pretend Solana', passed: 8, total: 8 },
   ],

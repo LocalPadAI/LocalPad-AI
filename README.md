@@ -12,9 +12,9 @@ LocalPad has no token of its own.
 
 **[Open LocalPad](https://www.localpadai.fun)**
 
-![Lyra answers a question about office hours with the network off](docs/real-run/2026-12-31/lyra-offline.jpg)
+![Offline, Lyra answers “Who can read this chat?” with “Only you can read this chat.”](docs/real-run/2026-12-31-token-questions/lyra-offline.jpg)
 
-The real model, with the network blocked. [The log of that run](docs/real-run/2026-12-31/proof.json) and [what else we tested](QA.md).
+The real model, with the network blocked. [The log of that run](docs/real-run/2026-12-31-token-questions/proof.json) and [what else we tested](QA.md).
 
 ## What runs it
 

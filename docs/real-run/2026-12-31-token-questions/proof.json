@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-31T04:14:10.272Z",
+  "cachedAtStart": true,
+  "adapter": "google swiftshader  ",
+  "loadMs": 9305,
+  "weightRequests": {
+    "firstLoad": 3,
+    "cachedReload": 1
+  },
+  "lyra": {
+    "question": "Who can read this chat?",
+    "status": "done",
+    "text": "Only you can read this chat.",
+    "firstTextMs": 625683,
+    "totalMs": 688767
+  },
+  "tideAskedAboutLyra": {
+    "question": "How much does the dev hold?",
+    "status": "missing",
+    "text": "",
+    "firstTextMs": 62,
+    "totalMs": 122
+  },
+  "tide": {
+    "question": "Can two tokens share a ticker?",
+    "status": "done",
+    "text": "Yes.",
+    "firstTextMs": 495718,
+    "totalMs": 507632
+  },
+  "requestsAfterBlocking": [
+    "http://localhost:3220/examples/lyra",
+    "http://localhost:3220/?_rsc=27gcMZETRzRxBpHw",
+    "http://localhost:3220/discover?_rsc=27gcMZETRzRxBpHw",
+    "http://localhost:3220/how-it-works?_rsc=27gcMZETRzRxBpHw",
+    "http://localhost:3220/technology?_rsc=27gcMZETRzRxBpHw",
+    "http://localhost:3220/proof?_rsc=27gcMZETRzRxBpHw",
+    "http://localhost:3220/create?_rsc=27gcMZETRzRxBpHw",
+    "http://localhost:3220/examples/tide?_rsc=27gcMZETRzRxBpHw"
+  ],
+  "hosts": [
+    "localhost:3220"
+  ]
+}
