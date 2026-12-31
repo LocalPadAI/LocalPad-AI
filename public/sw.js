@@ -16,6 +16,13 @@ const AGENT_PAGE = /^\/(examples|agent)\/[\w-]+$/;
 
 /** WebLLM keeps its own copy of the runtime, except on localhost, so only there is it kept here. */
 const isFile = (url) => url.origin === self.location.origin && (/^\/(_next\/static|brand)\//.test(url.pathname) || /^\/icon\b/.test(url.pathname) || (LOCAL && url.pathname.startsWith('/models/')));
+/**
+ * Opening a cache creates it, so a file that arrives while the visitor erases could bring a deleted
+ * cache back. Erasing holds the same lock and deletes the page cache first. A cache opened before
+ * that can still be written to, but nobody sees it again.
+ */
+const openWhileKept = (...names) => navigator.locks.request('localpad-offline', async () => ((await caches.has(PAGES)) ? Promise.all(names.map((n) => caches.open(n))) : null));
+
 /** `run` only opens the sheet, so it is not part of the page's address. */
 function pageKey(url) {
   const network = url.searchParams.get('network');
@@ -43,8 +50,8 @@ async function page(request, url) {
   try {
     return await fetch(request);
   } catch (error) {
-    if (!(await caches.has(PAGES))) throw error;
-    const pages = await caches.open(PAGES);
+    const [pages] = (await openWhileKept(PAGES)) ?? [];
+    if (!pages) throw error;
     return (AGENT_PAGE.test(url.pathname) && (await pages.match(pageKey(url)))) || offlinePage(pages);
   }
 }
@@ -55,9 +62,9 @@ async function file(request) {
   if (kept) return kept;
   const response = await fetch(request);
   // Erasing deletes the page cache, and from then on nothing is kept until an agent page asks again.
-  if (response.ok && (await caches.has(PAGES))) {
+  if (response.ok) {
     const copy = response.clone();
-    await caches.open(FILES + BUILD).then((c) => c.put(request.url, copy)).catch(() => {});
+    await openWhileKept(FILES + BUILD).then((open) => open?.[0].put(request.url, copy)).catch(() => {});
   }
   return response;
 }
@@ -65,7 +72,7 @@ async function file(request) {
 async function find(url) {
   for (const name of await caches.keys()) {
     if (!name.startsWith(FILES)) continue;
-    const kept = await (await caches.open(name)).match(url, { ignoreVary: true });
+    const kept = await caches.match(url, { cacheName: name, ignoreVary: true });
     if (kept) return kept;
   }
   return undefined;
@@ -87,7 +94,9 @@ async function keep(path, files) {
   // A tab from before a deployment would mix two builds. It keeps what it had.
   if (!html.includes(`data-build="${BUILD}"`)) return 'outdated';
 
-  const store = await caches.open(FILES + BUILD);
+  const open = await openWhileKept(PAGES, FILES + BUILD);
+  if (!open) return 'failed'; // erased while this was running
+  const [pages, store] = open;
   const have = new Set((await store.keys()).map((r) => r.url));
   const wanted = new Set([...html.matchAll(/(?:src|href)=\\?"(\/[^"\\]+)/g)].map((m) => m[1]).concat(files));
   const add = async (ref, from) => {
@@ -106,9 +115,8 @@ async function keep(path, files) {
   };
   await Promise.all([...wanted].map((ref) => add(ref, self.location.origin)));
 
-  if (!(await caches.has(PAGES))) return 'failed'; // erased while this was running
-  const pages = await caches.open(PAGES);
   await pages.put(pageKey(url), response);
+  if (!(await caches.match(pageKey(url), { cacheName: PAGES, ignoreVary: true }))) return 'failed'; // erased since
   // Files of a build that no kept page belongs to are never needed again.
   const builds = new Set([BUILD]);
   for (const request of await pages.keys()) {

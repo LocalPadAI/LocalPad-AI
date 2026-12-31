@@ -48,10 +48,16 @@ test.describe('with a worker', () => {
   test('erasing while a page is being kept leaves nothing', async ({ page, context }) => {
     await context.route('**/_next/static/**', async (r) => { if (r.request().serviceWorker()) await new Promise((f) => setTimeout(f, 1500)); await r.fallback(); });
     await page.goto('/examples/lyra');
-    await expect.poll(() => page.evaluate(async () => (await caches.keys()).some((n) => n.startsWith('localpad-offline-files'))), { timeout: 15_000 }).toBe(true);
+    await expect.poll(() => page.evaluate(async () => (await caches.keys()).some((n) => n.startsWith('localpad-offline-files'))), { timeout: 15_000, intervals: [50] }).toBe(true);
     // The same calls as forgetOffline() in src/lib/offline.ts, from a second tab as /device would make them.
     const other = await context.newPage(); await other.goto('/device');
-    await other.evaluate(async () => { for (const n of await caches.keys()) if (n.startsWith('localpad-offline-')) await caches.delete(n); for (const r of await navigator.serviceWorker.getRegistrations()) if (r.active?.scriptURL.includes('/sw.js')) await r.unregister(); });
+    await other.evaluate(async () => {
+      await navigator.locks.request('localpad-offline', async () => {
+        await caches.delete('localpad-offline-pages');
+        for (const n of await caches.keys()) if (n.startsWith('localpad-offline-')) await caches.delete(n);
+      });
+      for (const r of await navigator.serviceWorker.getRegistrations()) if (r.active?.scriptURL.includes('/sw.js')) await r.unregister();
+    });
     await other.waitForTimeout(5000);
     const left = await other.evaluate(() => caches.keys());
     expect(left.filter((n) => n.startsWith('localpad-offline-'))).toEqual([]);

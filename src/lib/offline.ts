@@ -75,14 +75,18 @@ export function useKeepOffline(path: string | null, ready: boolean): void {
 
 /** The addresses of the pages kept here. */
 export async function offlinePages(): Promise<string[]> {
-  if (!('caches' in window) || !(await caches.has(PAGES))) return [];
-  return (await (await caches.open(PAGES)).keys()).map((r) => r.url);
+  if (!('caches' in window)) return [];
+  return navigator.locks.request('localpad-offline', async () => ((await caches.has(PAGES)) ? (await (await caches.open(PAGES)).keys()).map((r) => r.url) : []));
 }
 
 export async function forgetOffline(): Promise<void> {
   turn++;
   set('off');
   if (!('caches' in window)) return;
-  for (const name of await caches.keys()) if (name.startsWith(PREFIX)) await caches.delete(name);
+  // The worker takes the same lock to open a cache, and opens none once the page cache is gone.
+  await navigator.locks.request('localpad-offline', async () => {
+    await caches.delete(PAGES);
+    for (const name of await caches.keys()) if (name.startsWith(PREFIX)) await caches.delete(name);
+  });
   for (const r of (await navigator.serviceWorker?.getRegistrations()) ?? []) if (r.active?.scriptURL.includes('/sw.js')) await r.unregister();
 }
