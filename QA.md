@@ -109,4 +109,4 @@ Taken from a test build with the simulated engine. The dashed notice in them app
 | Studio, review step | [studio-review](docs/qa/studio-review-1440.jpg) | [studio-review](docs/qa/studio-review-390.jpg) |
 | Longest name allowed | [studio-long-name](docs/qa/studio-long-name-1440.jpg) | [studio-long-name](docs/qa/studio-long-name-390.jpg) |
 
-Also at 320, 768 and 1280: `home-full` and `conversation`. At 1440: [reduced motion](docs/qa/home-reduced-motion-1440.jpg) and [no WebGPU](docs/qa/no-gpu-1440.jpg). The first screen was compared side by side with the supplied design.
+Also at 320, 768 and 1280: `home-full` and `conversation`. At 1440: [reduced motion](docs/qa/home-reduced-motion-1440.jpg), [no graphics chip](docs/qa/no-gpu-1440.jpg) and [a browser that can't run a model](docs/qa/cannot-run-1440.jpg). The first screen was compared side by side with the supplied design.
