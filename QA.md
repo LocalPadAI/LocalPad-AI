@@ -1,0 +1,59 @@
+# QA record, 31 December 2026
+
+Two kinds of test, never mixed. **Simulated** tests use a stand-in engine that repeats lines from the notes. It exists to test the interface. **Real** tests run the actual model on WebGPU.
+
+## Real model
+
+| | |
+| --- | --- |
+| Device | Cloud Linux machine without a graphics card. WebGPU ran on the processor, so every time below is far slower than on real hardware. |
+| Browser | Chrome for Testing 159 |
+| Model | Qwen3 0.6B, `Qwen3-0.6B-q4f32_1-MLC`, at the commit pinned in `src/lib/engine/model-lock.json` |
+| First download | 353 MB with real progress, ready in about 10 s on a data-centre connection |
+| Start from the browser's store | Under 6 s, no model file fetched again |
+| Answer with all network access blocked | "When are office hours?" gave "The office hours are on Thursdays at 17:00 UTC, and you should bring a draft of fewer than 200 words.", with the Office hours note as its source. 741 s on this machine. |
+| Switching to a second agent while offline | Not finished. An earlier run crashed here because the page's code for the run sheet had not been fetched. It is now fetched early. The repeat run is in progress. |
+| The question never leaves the device | Checked at the end of the same run, so not finished. The simulated browser tests pass this check. |
+
+## Not tested
+
+| What | Status |
+| --- | --- |
+| The real model on a physical graphics card, laptop or phone | Untested |
+| Speed on real hardware: first word, words per second, 60 frames per second | Untested |
+| Safari, Firefox, Edge, Android, iPhone | Untested |
+| A real wallet extension (Phantom, Solflare, Backpack) | Untested |
+| Publishing against a real Solana RPC and HTTP storage | Untested |
+| Sending a token launch | Not written |
+| A real graphics driver reset or a full disk | Untested. The simulated engine covers how the interface reacts. |
+| Screen readers | Untested by ear. Names, roles, focus and announcements are checked in the browser tests. |
+
+## Simulated and automated
+
+| Suite | Result |
+| --- | --- |
+| Lint, types, production build | Clean |
+| Unit and server tests, `npm test` | 154 of 154 pass. The registry tests also passed on PostgreSQL 16. |
+| Browser tests against the production build, `npm run test:e2e` | 67 of 67 pass in Chromium 153 |
+| Publishing with a pretend wallet and a pretend Solana, `npm run test:publish` | 8 of 8 pass |
+
+The browser tests cover consent before any download, stop and resume, a lost graphics device, no WebGPU, a full browser store, sources, missing notes, switching projects, saved chats, focus and Back, keyboard use, long names, reduced motion, and sideways scroll from 320 to 1920 pixels. They also check that neither a question nor draft text appears in any request.
+
+The server tests cover wrong domains, reused and expired nonces, other signers, changed signatures, unknown models and abilities, stale revisions, duplicate and interrupted publications, and recovery when the token exists but publishing failed.
+
+## Pictures
+
+Taken from the production build with the simulated engine. The dashed notice in them appears only with that engine. `node scripts/qa-shots.mjs` retakes them.
+
+| State | 1440 | 390 |
+| --- | --- | --- |
+| Home, first screen | [home](docs/qa/home-1440.jpg) | [home](docs/qa/home-390.jpg) |
+| Home, whole page | [home-full](docs/qa/home-full-1440.jpg) | [home-full](docs/qa/home-full-390.jpg) |
+| Discover | [discover](docs/qa/discover-1440.jpg) | [discover](docs/qa/discover-390.jpg) |
+| Consent | [consent](docs/qa/consent-1440.jpg) | [consent](docs/qa/consent-390.jpg) |
+| Conversation | [conversation](docs/qa/conversation-1440.jpg) | [conversation](docs/qa/conversation-390.jpg) |
+| Studio, agent step | [studio](docs/qa/studio-1440.jpg) | [studio](docs/qa/studio-390.jpg) |
+| Studio, review step | [studio-review](docs/qa/studio-review-1440.jpg) | [studio-review](docs/qa/studio-review-390.jpg) |
+| Longest name allowed | [studio-long-name](docs/qa/studio-long-name-1440.jpg) | [studio-long-name](docs/qa/studio-long-name-390.jpg) |
+
+Also at 320, 768 and 1280: `home-full` and `conversation`. At 1440: [reduced motion](docs/qa/home-reduced-motion-1440.jpg) and [no WebGPU](docs/qa/no-gpu-1440.jpg). The first screen was compared side by side with the supplied design.

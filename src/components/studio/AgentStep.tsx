@@ -1,0 +1,64 @@
+'use client';
+
+import { Icon } from '@/components/Icon';
+import type { Shown } from './Field';
+import { Check, TextField } from './Field';
+import { NotesEditor } from './NotesEditor';
+import { formatBytes, PROFILES } from '@/lib/engine/profiles';
+import { LIMITS, type Capability, type Manifest } from '@/lib/manifest';
+
+const ABILITIES: [Capability, string, string][] = [
+  ['search_notes', 'Search its notes', 'Finds the note behind each answer. Without this, it can only write drafts.'],
+  ['draft_text', 'Draft text', 'Writes posts and announcements when someone asks. Each one is labelled as a draft.'],
+  ['read_mint', 'Read its own mint', 'Adds a button that reads the token’s supply and authorities from Solana. It works once the token exists.'],
+];
+
+export function AgentStep({ manifest, name, onChange, shown, openNote }: { manifest: Manifest; name: string; onChange: (patch: Partial<Manifest>) => void; shown: Shown; openNote: string | null }) {
+  const prompts = manifest.starterPrompts;
+  const setPrompt = (i: number, value: string) => onChange({ starterPrompts: prompts.map((p, at) => (at === i ? value : p)) });
+  const abilityError = shown('can-search_notes');
+  return (
+    <>
+      <TextField id="role" label="Role" value={manifest.role} max={LIMITS.role} shown={shown} onChange={(role) => onChange({ role })} placeholder="Community editor" />
+      <TextField id="instructions" label="Instructions" value={manifest.instructions} max={LIMITS.instructions} multiline rows={3} shown={shown} onChange={(instructions) => onChange({ instructions })} placeholder="Say what to do, what to keep exact and what to avoid." />
+      <NotesEditor notes={manifest.knowledge} onChange={(knowledge) => onChange({ knowledge })} shown={shown} initialOpen={openNote} />
+
+      <div className="field" role="group" aria-labelledby="prompts-label">
+        <div className="field-top">
+          <span className="field-label" id="prompts-label">Welcome prompts</span>
+          <button type="button" className="add" disabled={prompts.length >= LIMITS.prompts} onClick={() => onChange({ starterPrompts: [...prompts, ''] })}><Icon name="plus" size={15} />Add prompt</button>
+        </div>
+        <p className="field-hint">Visitors can tap one of these to start.</p>
+        {prompts.map((p, i) => (
+          <TextField
+            key={i} id={`prompt-${i}`} label={`Prompt ${i + 1}`} hideLabel value={p} max={LIMITS.prompt} shown={shown} onChange={(v) => setPrompt(i, v)} placeholder="When are office hours?"
+            end={prompts.length > 1 && <button type="button" className="icon-btn bare" aria-label={`Remove prompt ${i + 1}`} onClick={() => onChange({ starterPrompts: prompts.filter((_, at) => at !== i) })}><Icon name="close" size={16} /></button>}
+          />
+        ))}
+      </div>
+
+      <fieldset className="field choices">
+        <legend className="field-label">What {name} can do</legend>
+        {ABILITIES.map(([id, label, hint]) => (
+          <Check key={id} id={`can-${id}`} label={label} hint={hint} checked={manifest.capabilities.includes(id)}
+            onChange={(on) => onChange({ capabilities: on ? [...manifest.capabilities, id] : manifest.capabilities.filter((c) => c !== id) })} />
+        ))}
+        {abilityError && <p className="field-error" role="alert">{abilityError}</p>}
+      </fieldset>
+
+      <fieldset className="field choices">
+        <legend className="field-label">Model</legend>
+        {(['compact-v1', 'balanced-v1'] as const).map((id) => {
+          const p = PROFILES[id];
+          return (
+            <div className="choice" key={id}>
+              <input id={id} type="radio" name="model" checked={manifest.runtimeProfile === id && p.offered} disabled={!p.offered} onChange={() => onChange({ runtimeProfile: id })} aria-describedby={`${id}-hint`} />
+              <label htmlFor={id}>{p.label}</label>
+              <p className="field-hint" id={`${id}-hint`}>{p.offered ? `${p.family}. Visitors download ${formatBytes(p.bytes.total)} once and reuse it for every agent.` : `${p.family}. Not verified yet.`}</p>
+            </div>
+          );
+        })}
+      </fieldset>
+    </>
+  );
+}

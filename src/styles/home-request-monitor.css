@@ -1,0 +1,66 @@
+/* The frame is the tab. What you type stays inside it, and the number outside counts what leaves. */
+.monitor-stage { position: relative; display: grid; grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); }
+.monitor-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.monitor-tab { position: relative; display: flex; flex-direction: column; min-height: 660px; padding: 44px 46px 32px; border: 1px solid var(--line); border-radius: 26px; }
+.monitor-stage[data-drawn] .monitor-tab { border-color: transparent; }
+.monitor-tab .home-title { font-size: clamp(44px, 5vw, 76px); }
+.monitor-tab .home-title em { display: block; }
+
+.monitor-field { position: relative; margin-top: 32px; padding-bottom: 9px; box-shadow: 0 1px 0 var(--line-field); transition: box-shadow var(--fast); }
+.monitor-field:hover { box-shadow: 0 1px 0 var(--line-strong); }
+.monitor-field:focus-within { box-shadow: 0 2px 0 var(--ivory); }
+.monitor-field textarea, .monitor-mirror { width: 100%; height: 84px; padding: 0; border: 0; font: 400 28px/42px var(--sans); letter-spacing: -0.03em; white-space: pre-wrap; overflow-wrap: break-word; }
+.monitor-field textarea {
+  display: block; resize: none; border-radius: 0; background: none; color: var(--ivory); caret-color: #ffe0ae; outline: none; scrollbar-width: none;
+}
+.monitor-field textarea::placeholder { color: #a08f9b; opacity: 1; }
+.monitor-mirror { position: absolute; inset: 0 auto auto 0; height: auto !important; visibility: hidden; pointer-events: none; }
+
+.monitor-typed { display: flex; align-items: center; gap: 18px; min-height: 44px; margin-top: auto; font-size: 15px; }
+.monitor-typed strong { font-weight: 500; }
+.monitor-typed button { min-height: 44px; }
+
+.monitor-out { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; padding-left: clamp(40px, 6.4vw, 104px); }
+.monitor-count {
+  --size: clamp(300px, 37vw, 560px);
+  position: relative; display: block; clip-path: inset(-3% -12%); height: calc(var(--size) * 0.74); margin-left: calc(var(--size) * -0.05); color: var(--ivory);
+  font-size: var(--size); font-weight: 500; font-variant-numeric: tabular-nums; line-height: 0.74; letter-spacing: -0.07em; transition: color 500ms;
+}
+.monitor-count[data-digits='2'] { font-size: calc(var(--size) * 0.56); line-height: calc(0.74 / 0.56); }
+.monitor-count[data-digits='3'] { font-size: calc(var(--size) * 0.38); line-height: calc(0.74 / 0.38); }
+.monitor-count[data-idle] { color: #5b4257; }
+.monitor-count span { display: inline-block; }
+.monitor-label { margin: 34px 0 24px; color: var(--ivory); font-size: 19px; line-height: 1.35; letter-spacing: -0.02em; }
+
+.monitor-below { display: grid; grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); margin-top: 44px; font-size: 14.5px; line-height: 1.55; }
+.monitor-log { padding-inline: 46px 0; }
+.monitor-log h3 { font-size: 15px; letter-spacing: -0.015em; line-height: 1.55; }
+.monitor-log ul { margin-top: 10px; }
+.monitor-log li { display: grid; grid-template-columns: minmax(0, 1fr) 92px 104px 86px; gap: 20px; padding: 9px 0; border-top: 1px solid var(--line-soft); }
+.monitor-log li:first-child { border-top: 0; }
+.monitor-log li > :nth-child(n + 3) { text-align: right; }
+.monitor-log li[data-new] { color: var(--ivory); animation: log-in 420ms var(--ease); }
+.monitor-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 13px; letter-spacing: 0; line-height: 1.72; }
+.monitor-empty { margin-top: 18px; }
+.monitor-why { display: grid; align-content: start; gap: 14px; padding-left: clamp(40px, 6.4vw, 104px); }
+.monitor-host { color: var(--ivory); overflow-wrap: anywhere; }
+@keyframes log-in { from { opacity: 0; transform: translateY(-10px); } }
+
+@media (max-width: 800px) {
+  .monitor-stage, .monitor-below { grid-template-columns: minmax(0, 1fr); }
+  .monitor-tab { min-height: 640px; padding: 28px 20px 0; }
+  .monitor-tab .home-title { font-size: clamp(34px, 11vw, 60px); }
+  .monitor-field { margin-top: 20px; }
+  .monitor-field textarea, .monitor-mirror { height: 102px; font-size: 22px; line-height: 34px; }
+  .monitor-typed { margin-top: 4px; }
+  .monitor-out { align-items: center; padding: 72px 0 0; text-align: center; }
+  .monitor-count { --size: min(76vw, 420px); margin-left: calc(var(--size) * -0.07); }
+  .monitor-label { margin: 26px 0 20px; font-size: 18px; }
+  .monitor-below { gap: 40px; margin-top: 56px; }
+  .monitor-log { padding: 0; }
+  .monitor-log li { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 10px 0; }
+  .monitor-log li > :nth-child(2) { grid-area: 2 / 1; }
+  .monitor-log li > :nth-child(3) { grid-area: 1 / 2; }
+  .monitor-log li > :nth-child(4) { grid-area: 2 / 2; }
+  .monitor-why { order: -1; padding: 0; font-size: 15px; }
+}

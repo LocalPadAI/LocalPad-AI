@@ -1,0 +1,37 @@
+/* Closing on the home page. The heading takes the two corners that the threads leave free. */
+.closing {
+  --size: clamp(64px, 8.7vw, 150px);
+  position: relative; isolation: isolate; overflow: clip; display: flex; flex-direction: column;
+  min-height: max(780px, min(100svh, 1100px)); margin-top: clamp(96px, 13vw, 200px); padding: clamp(84px, 9vw, 150px) var(--gutter) 40px;
+}
+.closing::before {
+  content: ''; position: absolute; inset: 0; z-index: -2;
+  background: radial-gradient(circle 44vw at 4% 88%, #4d2849, transparent), radial-gradient(circle 46vw at 98% 16%, #5a3550, transparent);
+  mask-image: linear-gradient(transparent, #000 26%, #000 72%, transparent);
+}
+.closing-threads { position: absolute; inset: 0; z-index: -1; }
+.closing-threads canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.closing-threads[data-renderer='2d'], .closing-threads .threads-grain { mask-image: linear-gradient(transparent, #000 16%, #000 80%, transparent); }
+.knot-grip { position: absolute; left: -70px; top: -70px; width: 140px; height: 140px; border-radius: 50%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+/* Nothing to pull when the threads are a still picture. */
+.closing-threads:not([data-renderer='gl']) + .knot-grip { display: none; }
+.knot-grip[data-held] { cursor: grabbing; }
+
+.closing-title { flex: 1; display: flex; flex-direction: column; justify-content: space-between; font-size: var(--size); line-height: 0.96; }
+.closing-title span { margin-left: -0.015em; }
+.closing-title em { white-space: nowrap; align-self: flex-end; margin-right: -0.025em; }
+/* As wide as the words above it. */
+.closing-end { align-self: flex-end; display: flex; align-items: center; justify-content: space-between; gap: 24px; width: calc(var(--size) * 5.28); margin-top: 34px; }
+.closing-end p { max-width: 330px; font-size: 16px; line-height: 1.5; }
+.closing-actions { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-right: -4px; }
+
+@media (max-width: 1380px) {
+  .closing-end { flex-direction: column; align-items: flex-start; gap: 22px; }
+}
+@media (max-width: 800px) {
+  .closing { --size: min(16.6vw, 132px); min-height: max(680px, min(100svh, 900px)); margin-top: 104px; padding: 60px 5.6vw 28px; }
+  .closing-title span { max-width: 5em; }
+  .closing-title em { align-self: flex-start; margin-left: -0.02em; }
+  .closing-end { width: 100%; margin-top: 22px; }
+  .closing-actions { gap: 8px 18px; }
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1, "revision": 1, "network": "fixture", "mint": null, "creator": null,
+  "name": "Echo", "symbol": "ECHO", "role": "Community answers",
+  "instructions": "Answer questions from newcomers to a volunteer translation group. Be friendly and brief. If the notes do not cover something, say so.",
+  "starterPrompts": ["How do I join a translation round?", "Which languages are open?", "Draft a thank-you note"],
+  "knowledge": [
+    {"id":"rounds","title":"Translation rounds","body":"A translation round opens on the first Monday of each month and closes ten days later. To join, reply to the round post with your language and the page you want."},
+    {"id":"languages","title":"Open languages","body":"Portuguese, Turkish and Vietnamese are open. Korean is full until March."},
+    {"id":"review","title":"Review","body":"Every page needs two reviewers before it is published. Reviewers cannot approve their own pages."}
+  ],
+  "capabilities": ["search_notes","draft_text"], "runtimeProfile": "compact-v1"
+}

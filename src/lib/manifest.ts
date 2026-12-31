@@ -1,0 +1,135 @@
+import { z } from 'zod';
+import { isAddress } from './solana/base58';
+
+/** Mirrors tests/fixtures/spec/manifest.schema.json. tests/unit/manifest.test.ts checks the two agree. */
+export const NETWORKS = ['fixture', 'devnet', 'mainnet-beta'] as const;
+export const PUBLIC_NETWORKS = ['devnet', 'mainnet-beta'] as const;
+export const CAPABILITIES = ['search_notes', 'draft_text', 'read_mint'] as const;
+export const RUNTIME_PROFILES = ['compact-v1', 'balanced-v1'] as const;
+export const LIMITS = { name: 32, symbol: 13, role: 60, instructions: 2000, prompt: 100, prompts: 4, notes: 48, noteTitle: 90, noteBody: 1800, bytes: 64 * 1024 } as const;
+
+export type Network = (typeof NETWORKS)[number];
+export type PublicNetwork = (typeof PUBLIC_NETWORKS)[number];
+export type Capability = (typeof CAPABILITIES)[number];
+export type RuntimeProfile = (typeof RUNTIME_PROFILES)[number];
+
+const text = (max: number, label: string) =>
+  z.string().min(1, `${label} is empty`).max(max, `${label} is longer than ${max} characters`)
+    .refine((v) => v.trim().length > 0, `${label} is empty`)
+    .refine((v) => v === normalizeText(v), `${label} has unusual characters or spacing`);
+
+export const noteSchema = z.strictObject({
+  id: z.string().regex(/^[a-z0-9_-]{1,48}$/, 'Note id is not valid'),
+  title: text(LIMITS.noteTitle, 'Note title'),
+  body: text(LIMITS.noteBody, 'Note text'),
+});
+
+const address = z.string().refine(isAddress, 'Address must decode to 32 bytes');
+
+export const manifestSchema = z
+  .strictObject({
+    schemaVersion: z.literal(1),
+    revision: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+    network: z.enum(NETWORKS),
+    mint: address.nullable(),
+    creator: address.nullable(),
+    name: text(LIMITS.name, 'Name'),
+    symbol: text(LIMITS.symbol, 'Symbol'),
+    role: text(LIMITS.role, 'Role'),
+    instructions: text(LIMITS.instructions, 'Instructions'),
+    starterPrompts: z.array(text(LIMITS.prompt, 'Starter prompt')).min(1, 'Add a starter prompt').max(LIMITS.prompts),
+    knowledge: z.array(noteSchema).max(LIMITS.notes, `Keep it to ${LIMITS.notes} notes`),
+    capabilities: z.array(z.enum(CAPABILITIES)),
+    runtimeProfile: z.enum(RUNTIME_PROFILES),
+  })
+  .superRefine((m, ctx) => {
+    const fixture = m.network === 'fixture';
+    if (fixture && (m.mint !== null || m.creator !== null)) ctx.addIssue({ code: 'custom', path: ['mint'], message: 'Example agents have no mint or creator' });
+    if (!fixture && (m.mint === null || m.creator === null)) ctx.addIssue({ code: 'custom', path: ['mint'], message: 'A published agent needs a mint and a creator' });
+    if (new Set(m.knowledge.map((n) => n.id)).size !== m.knowledge.length) ctx.addIssue({ code: 'custom', path: ['knowledge'], message: 'Two notes share an id' });
+    if (new Set(m.capabilities).size !== m.capabilities.length) ctx.addIssue({ code: 'custom', path: ['capabilities'], message: 'A capability is listed twice' });
+  });
+
+export type Manifest = z.infer<typeof manifestSchema>;
+export type Note = z.infer<typeof noteSchema>;
+
+/** NFC, Unix newlines, no control characters or direction overrides that could disguise text. */
+export function normalizeText(value: string): string {
+  return value
+    .normalize('NFC')
+    .replace(/\r\n?/g, '\n')
+    .replace(/\t/g, ' ')
+    .replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
+    .trim();
+}
+
+export function byteLength(value: string): number {
+  return new TextEncoder().encode(value).length;
+}
+
+export type ManifestResult = { ok: true; manifest: Manifest } | { ok: false; errors: string[] };
+
+export function parseManifest(input: unknown): ManifestResult {
+  const result = manifestSchema.safeParse(input);
+  if (!result.success) return { ok: false, errors: [...new Set(result.error.issues.map((i) => i.message))] };
+  if (byteLength(canonicalize(result.data)) > LIMITS.bytes) return { ok: false, errors: ['The agent is larger than 64 KB'] };
+  return { ok: true, manifest: result.data };
+}
+
+/** Only real networks can be published. Fixtures are rejected here, whatever the UI allowed. */
+export function parsePublishable(input: unknown): ManifestResult {
+  const result = parseManifest(input);
+  if (result.ok && result.manifest.network === 'fixture') return { ok: false, errors: ['Example agents cannot be published'] };
+  return result;
+}
+
+/**
+ * Canonical JSON: keys sorted by code unit, no whitespace. Manifests hold only strings, integers,
+ * arrays and null, for which this output equals RFC 8785.
+ */
+export function canonicalize(value: unknown): string {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') return JSON.stringify(value);
+  if (typeof value === 'number') {
+    if (!Number.isSafeInteger(value)) throw new Error('Only integers can be canonicalized');
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) return `[${value.map(canonicalize).join(',')}]`;
+  if (typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>).filter(([, v]) => v !== undefined);
+    entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalize(v)}`).join(',')}}`;
+  }
+  throw new Error('Value cannot be canonicalized');
+}
+
+export async function sha256Hex(data: string | Uint8Array): Promise<string> {
+  const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+  const hash = await crypto.subtle.digest('SHA-256', bytes as BufferSource);
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export function manifestDigest(manifest: Manifest): Promise<string> {
+  return sha256Hex(canonicalize(manifest));
+}
+
+export type FieldChange = { field: string; before: string; after: string };
+
+/** What changed between two revisions, for the review step and the revision list. */
+export function diffManifests(before: Manifest, after: Manifest): FieldChange[] {
+  const changes: FieldChange[] = [];
+  const push = (field: string, a: string, b: string) => { if (a !== b) changes.push({ field, before: a, after: b }); };
+  push('Name', before.name, after.name);
+  push('Symbol', before.symbol, after.symbol);
+  push('Role', before.role, after.role);
+  push('Instructions', before.instructions, after.instructions);
+  push('Starter prompts', before.starterPrompts.join('\n'), after.starterPrompts.join('\n'));
+  push('Capabilities', [...before.capabilities].sort().join(', '), [...after.capabilities].sort().join(', '));
+  push('Model', before.runtimeProfile, after.runtimeProfile);
+  const ids = new Set([...before.knowledge, ...after.knowledge].map((n) => n.id));
+  for (const id of ids) {
+    const a = before.knowledge.find((n) => n.id === id);
+    const b = after.knowledge.find((n) => n.id === id);
+    push(`Note: ${(b ?? a)!.title}`, a ? `${a.title}\n${a.body}` : '', b ? `${b.title}\n${b.body}` : '');
+  }
+  return changes;
+}

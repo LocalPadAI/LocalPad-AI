@@ -1,0 +1,36 @@
+# Status
+
+Live at https://localpad-psi.vercel.app.
+
+## Finished
+
+- **Running an agent:** consent, real download progress, stop and resume, streaming answers, quoted sources, drafts, saved chats, unload and delete. It works from the home page, Discover, agent pages and Studio.
+- **Home:** live threads, a note whose edits change the answer, marks drawn from any mint address, a look at Studio, and a live count of the page's requests.
+- **Discover:** search by name, ticker or mint, command menu, saved and recent agents, unknown and invalid mints.
+- **Studio:** token, agent and review steps, fresh tests after each edit, undo, image handling, import and export. Drafts stay in the browser.
+- **Registry:** wallet sign-in, proof of the original creator, signed revisions, reports, and a script that verifies a published agent.
+- **Token launch, prepared only:** it builds, inspects and simulates the transaction and lists its costs. No code sends a transaction.
+
+## Switched off
+
+| What | What it needs |
+| --- | --- |
+| Publishing agents | A Postgres database with `npm run db:migrate` applied, HTTP storage, `SESSION_SECRET`, a Solana RPC, `LOCALPAD_ORIGIN` and `LOCALPAD_PUBLISH_ENABLED=true` |
+| Preparing a token launch | The same, plus `LOCALPAD_LAUNCH_ENABLED=true` |
+| Sending a launch | Release approval, then a route that sends the signed transaction. It is not written. |
+
+`.env.example` describes each setting. Without them the live site says that publishing isn't open yet, and Discover shows only the examples.
+
+## Before a release
+
+1. Attach the domain in Vercel, then set `LOCALPAD_ORIGIN` to it. Sign-in messages are tied to that address.
+2. Run an agent on real hardware: a laptop and a phone, in Chrome, Edge and Safari. `QA.md` lists what is untested.
+3. Publish one agent on devnet with a real wallet extension.
+4. Have the registry and the launch transaction reviewed by someone independent.
+
+## Known limits
+
+- The model is small (Qwen3 0.6B). It can miss an answer that is in the notes, so the matching line of the note is always shown beside the reply.
+- An agent already open keeps working offline. Reloading the page offline does not.
+- Tokens made with Pump's older `create` instruction, which recorded no creator, can't be claimed.
+- Reduced motion and machines without a graphics card get still versions of the live drawings.

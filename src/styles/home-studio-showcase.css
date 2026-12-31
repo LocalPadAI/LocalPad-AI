@@ -1,0 +1,71 @@
+/* Three real pictures of the Studio as sheets on a table. The pile starts tilted and settles flat as it scrolls in. */
+.showcase { --strip: 58px; --column: 33.333%; }
+.showcase-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px 64px; }
+.showcase-go { display: grid; justify-items: start; gap: 22px; width: min(380px, 100%); padding-bottom: 8px; }
+.showcase-go p { font-size: 16px; line-height: 1.5; }
+.showcase-stage { margin-top: 52px; view-timeline: --showcase block; perspective: 1500px; perspective-origin: 50% 30%; }
+.showcase-stack { display: grid; padding-top: calc(var(--strip) * 2); transform-origin: 50% 100%; }
+
+.showcase-sheet {
+  --d: 0;
+  grid-area: 1 / 1; position: relative; z-index: 3; overflow: clip; border: 1px solid var(--line); border-radius: 24px; background: #2c1c2d; transform-origin: 50% 0;
+  transform: translateY(calc(var(--d) * var(--strip) * -1)) scale(calc(1 - var(--d) * 0.045));
+  box-shadow: 0 -14px 40px rgba(10, 4, 12, 0.34);
+  transition: transform 620ms var(--ease), background-color 420ms;
+}
+.showcase-sheet[data-depth='0'] { box-shadow: 0 -14px 40px rgba(10, 4, 12, 0.4); }
+.showcase-sheet[data-depth='1'] { --d: 1; z-index: 2; background: #221624; }
+.showcase-sheet[data-depth='2'] { --d: 2; z-index: 1; background: #1b111d; }
+/* The sheet that was in front drops towards you, then turns up again behind the others. */
+.showcase-sheet[data-leaving] { animation: sheet-leave 620ms var(--ease); }
+@keyframes sheet-leave {
+  0% { z-index: 6; opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  20% { opacity: 1; }
+  42% { z-index: 6; opacity: 0; transform: translateY(34%) scale(1.06); animation-timing-function: step-end; }
+  43% { z-index: 1; opacity: 0; transform: translateY(calc(var(--d) * var(--strip) * -0.55)) scale(calc(1 - var(--d) * 0.045)); }
+  100% { z-index: 1; opacity: 1; }
+}
+
+.showcase-sheet h3 { height: var(--strip); }
+.showcase-sheet h3 button {
+  display: flex; align-items: center; width: 100%; height: 100%; padding-left: calc(24px + var(--column) * var(--at)); border-radius: 23px 23px 0 0;
+  color: var(--body); font-size: 26px; font-weight: 500; letter-spacing: -0.045em; text-align: left; transition: color var(--fast), background-color var(--fast);
+}
+.showcase-sheet { --at: 0; }
+.showcase-sheet[data-step='agent'] { --at: 1; }
+.showcase-sheet[data-step='review'] { --at: 2; }
+.showcase-sheet h3 button:hover { color: var(--ivory); background: rgba(250, 233, 206, 0.045); }
+.showcase-sheet h3 button[aria-expanded='true'] { color: var(--ivory); background: none; cursor: default; }
+.showcase-sheet h3 button:focus-visible { outline-offset: -5px; }
+
+.showcase-page p {
+  position: absolute; top: 0; left: calc(24px + var(--column) * var(--at) + var(--word)); display: flex; align-items: center; height: var(--strip); padding-top: 3px;
+  color: var(--body); font-size: 15.5px; white-space: nowrap; pointer-events: none; transition: opacity 260ms 180ms;
+}
+.showcase-sheet[data-step='token'] { --word: 92px; }
+.showcase-sheet[data-step='agent'] { --word: 94px; }
+.showcase-sheet[data-step='review'] { --word: 105px; }
+.showcase-sheet:not([data-depth='0']) .showcase-page p { opacity: 0; transition-delay: 0ms; }
+.showcase-page img { display: block; width: 100%; height: auto; border-top: 1px solid var(--line-soft); }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .showcase-stack { animation: showcase-settle linear both; animation-timeline: --showcase; animation-range: entry 0% cover 46%; }
+  }
+}
+@keyframes showcase-settle {
+  from { transform: rotateX(56deg) scale(0.88); animation-timing-function: cubic-bezier(0.35, 0.3, 0.6, 1); }
+  to { transform: none; }
+}
+
+@media (max-width: 1160px) {
+  .showcase-page p { position: static; height: auto; padding: 0 24px 16px; white-space: normal; }
+}
+@media (max-width: 800px) {
+  .showcase { --strip: 52px; }
+  .showcase-top { flex-direction: column; align-items: flex-start; }
+  .showcase-stage { margin-top: 36px; }
+  .showcase-sheet { border-radius: 20px; }
+  .showcase-sheet h3 button { padding-left: calc(18px + var(--column) * var(--at)); border-radius: 19px 19px 0 0; font-size: 21px; }
+  .showcase-page p { padding: 0 18px 14px; font-size: 15px; }
+}

@@ -1,0 +1,49 @@
+import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
+import { headers } from 'next/headers';
+import type { ReactNode } from 'react';
+import { CommandPalette } from '@/components/CommandPalette';
+import { RuntimeProvider } from '@/components/Runtime';
+import '@/styles/base.css';
+import '@/styles/shell.css';
+import '@/styles/home.css';
+import '@/styles/home-note-pad.css';
+import '@/styles/home-marks.css';
+import '@/styles/home-studio-showcase.css';
+import '@/styles/home-request-monitor.css';
+import '@/styles/home-closing.css';
+import '@/styles/run.css';
+import '@/styles/agent.css';
+import '@/styles/discover.css';
+import '@/styles/studio.css';
+import '@/styles/guide.css';
+
+const geist = localFont({ src: '../fonts/Geist-Variable.woff2', weight: '100 900', variable: '--font-geist', display: 'swap', adjustFontFallback: 'Arial' });
+const mono = localFont({ src: '../fonts/GeistMono-Variable.woff2', weight: '100 900', variable: '--font-geist-mono', display: 'swap', preload: false });
+// Gelasio has Georgia's metrics, so the italic keeps the width and baseline of the reference.
+const gelasio = localFont({ src: '../fonts/gelasio-latin-400-italic.woff2', style: 'italic', weight: '400', variable: '--font-gelasio', display: 'swap', adjustFontFallback: 'Times New Roman' });
+
+const description = 'Launch a Solana token with its own AI agent. Anyone with a compatible browser can run it locally.';
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.LOCALPAD_ORIGIN ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3100')),
+  title: { default: 'LocalPad: AI agents, on your device', template: '%s · LocalPad' },
+  description,
+  openGraph: { title: 'LocalPad: AI agents, on your device', description, siteName: 'LocalPad', type: 'website' },
+  twitter: { card: 'summary_large_image' },
+};
+export const viewport: Viewport = { themeColor: '#160e19', colorScheme: 'dark', viewportFit: 'cover', interactiveWidget: 'resizes-content' };
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  await headers(); // the CSP nonce is per request, so every page renders per request
+  return (
+    <html lang="en" className={`${geist.variable} ${mono.variable} ${gelasio.variable}`} data-engine={process.env.LOCALPAD_ENGINE === 'simulated' ? 'simulated' : undefined}>
+      <body>
+        <a className="skip-link" href="#main">Skip to content</a>
+        <RuntimeProvider>
+          {children}
+          <CommandPalette />
+        </RuntimeProvider>
+      </body>
+    </html>
+  );
+}
