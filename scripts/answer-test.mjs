@@ -59,7 +59,7 @@ async function ask(q) {
       return info ? [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(' ') : null;
     });
     const model = simulated ? 'simulated' : gpu === null ? processor.modelId : lock.modelId;
-    const device = gpu === null && !simulated ? `The processor, one thread, no WebGPU adapter, Chromium ${context.browser()?.version() ?? ''}`.trim() : `${/swiftshader|llvmpipe|lavapipe/i.test(gpu ?? '') ? 'WebGPU on the processor, no graphics card' : 'WebGPU'} (${gpu ?? 'no adapter'}), Chromium ${context.browser()?.version() ?? ''}`.trim();
+    const device = gpu === null && !simulated ? `The processor, no WebGPU adapter, Chromium ${context.browser()?.version() ?? ''}`.trim() : `${/swiftshader|llvmpipe|lavapipe/i.test(gpu ?? '') ? 'WebGPU on the processor, no graphics card' : 'WebGPU'} (${gpu ?? 'no adapter'}), Chromium ${context.browser()?.version() ?? ''}`.trim();
     if (result.items.length && (result.model !== model || result.device !== device)) throw Object.assign(new Error(`${OUT} holds answers from ${result.model} on ${result.device}. Move it away first.`), { fatal: true });
     Object.assign(result, { model, device });
     await start.click();

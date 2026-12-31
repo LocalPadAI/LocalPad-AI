@@ -4,16 +4,20 @@ import { lookAtDevice } from './probe';
 import { loadingMark } from './processor';
 import type { Ask, Finished, Tell, Timings } from './processor-messages';
 import type { ModelProfile } from './profiles';
+import { beforeWorker, refreshWorkerFiles } from './start-worker';
 import { stripThinking } from './thinking';
-import { EngineError, type LocalEngine, type PrepareProgress, type RunTiming, type StreamChunk, type StreamRequest } from './types';
+import { EngineError, type ChatMessage, type LocalEngine, type PrepareProgress, type RunTiming, type StreamChunk, type StreamRequest } from './types';
 
 const aborted = () => new DOMException('Stopped', 'AbortError');
 const measured = (n: number) => (Number.isFinite(n) && n > 0 ? n : null);
 
-/** llama.cpp times the prompt up to the first token. Every question starts from an empty context, so nothing counts as cached unless llama.cpp says so. */
+/** Fewer tokens than this say nothing about a speed. */
+const SPEED_FROM = 16;
+
+/** llama.cpp times the prompt up to the first token. Its speed counts only what was read after the question was sent, not what was read ahead. */
 export function readTimings(t: Timings): RunTiming {
   return {
-    firstTokenSeconds: measured(t.prompt_ms / 1000), promptPerSecond: measured(t.prompt_per_second),
+    firstTokenSeconds: measured(t.prompt_ms / 1000), promptPerSecond: t.prompt_n >= SPEED_FROM ? measured(t.prompt_per_second) : null,
     replyPerSecond: t.predicted_n > 1 ? measured(t.predicted_per_second) : null, contextTokens: t.cache_n + t.prompt_n + t.predicted_n,
   };
 }
@@ -28,6 +32,7 @@ type Pending = { resolve: (value: number | Finished | null) => void; reject: (ca
 export class WllamaEngine implements LocalEngine {
   readonly kind = 'wllama';
   readonly runsOn = 'processor';
+  threads: number | null = null;
   private worker: Worker | null = null;
   private pending = new Map<number, Pending>();
   private last = 0;
@@ -53,20 +58,25 @@ export class WllamaEngine implements LocalEngine {
     if (profile.runsOn !== 'processor') throw new EngineError('no-adapter', 'No graphics adapter is available to this browser.', false);
     this.terminate();
     if (signal.aborted) throw aborted();
+    await beforeWorker();
+    if (signal.aborted) throw aborted();
     const worker = new Worker(new URL('./processor-worker.ts', import.meta.url), { type: 'module', name: 'localpad-processor' });
     this.worker = worker;
     worker.onmessage = (e: MessageEvent<Tell>) => this.hear(e.data);
-    worker.onerror = () => this.terminate(new EngineError('network', 'The runtime could not be loaded. Check your connection and try again.'));
+    worker.onerror = () => {
+      void refreshWorkerFiles();
+      this.terminate(new EngineError('network', 'The runtime could not be loaded. Check your connection and try again.'));
+    };
     // Ending the worker is what really stops a download or a start.
     const stop = () => this.terminate(aborted());
     signal.addEventListener('abort', stop, { once: true });
     try {
-      await this.ask({ do: 'start', model: profile }, {
+      this.threads = (await this.ask({ do: 'start', model: profile }, {
         onProgress: (p) => {
           if (p.phase === 'compiling') loadingMark.set();
           if (!signal.aborted) onProgress(p);
         },
-      });
+      })) as number;
       this.ready = true;
       this.used = false;
     } catch (cause) {
@@ -116,6 +126,11 @@ export class WllamaEngine implements LocalEngine {
       sessionId, requestId, type: 'end', reason: this.interrupted ? 'interrupted' : reason, promptTokens: timings && timings.cache_n + timings.prompt_n, replyTokens: timings?.predicted_n ?? null,
       timing: timings && readTimings(timings),
     };
+  }
+
+  async readAhead(messages: ChatMessage[]): Promise<void> {
+    this.used = true;
+    await this.ask({ do: 'read', messages });
   }
 
   async interrupt(): Promise<void> {

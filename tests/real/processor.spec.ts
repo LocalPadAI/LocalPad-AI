@@ -30,7 +30,7 @@ test('runs on the processor, answers from the notes with the network blocked, an
     viewport: { width: 1440, height: 900 }, executablePath: process.env.CHROMIUM_PATH, proxy,
   });
   closing = () => context.close();
-  const page = await context.newPage();
+  let page = await context.newPage();
   const requests: { url: string; body: string; range: string | null; afterBlock: boolean }[] = [];
   let blocked = false;
   context.on('request', (r) => requests.push({ url: r.url(), body: r.postData() ?? '', range: r.headers().range ?? null, afterBlock: blocked }));
@@ -43,10 +43,12 @@ test('runs on the processor, answers from the notes with the network blocked, an
   const save = () => writeFileSync(`${OUT}/proof.json`, JSON.stringify(log, null, 2));
 
   await page.goto(`${BASE}/examples/lyra`);
+  log.isolated = await page.evaluate(() => crossOriginIsolated); // without it the model gets one thread
   const start = page.getByRole('button', { name: /Download & run|Start with cached model|Resume download/ });
   await start.waitFor({ timeout: 60_000 });
   log.browser = `Chromium ${context.browser()?.version() ?? (await page.evaluate(() => navigator.userAgent)).match(/Chrome\/([\d.]+)/)?.[1]}, headless`;
   log.adapter = await page.evaluate(async () => Boolean(await (navigator as unknown as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu?.requestAdapter()));
+  expect(log.isolated).toBe(true);
   expect(log.adapter, 'this browser must not offer a graphics adapter').toBe(false);
   await expect(page.getByText('so the model will run on your processor. It’s slower.')).toBeVisible();
   await expect(page.locator('.sim-notice')).toHaveCount(0);
@@ -76,8 +78,11 @@ test('runs on the processor, answers from the notes with the network blocked, an
   log.firstLoadMs = Date.now() - loading;
   step('model loaded');
 
-  // A reload starts from the cache and asks for no model file again.
+  // A second visit starts from the cache and asks for no model file again. It gets a tab of its own,
+  // because Playwright goes on waiting for the threads of a page that was left, and then can't block the network.
   const afterLoad = downloads().length;
+  await page.close();
+  page = await context.newPage();
   await page.goto(`${BASE}/examples/lyra`);
   await page.getByRole('button', { name: 'Start with cached model' }).waitFor({ timeout: 60_000 });
   loading = Date.now();

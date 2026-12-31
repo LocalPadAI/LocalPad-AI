@@ -1,7 +1,7 @@
 import { runsOn, whyNot } from './compat';
 import { lookAtDevice } from './probe';
 import { ALL_MODELS, fitting, type ModelProfile } from './profiles';
-import { EngineError, type AdapterFacts, type DeviceFacts, type LocalEngine, type ProcessorFacts, type RunTiming, type StreamChunk, type StreamRequest } from './types';
+import { EngineError, type AdapterFacts, type ChatMessage, type DeviceFacts, type LocalEngine, type ProcessorFacts, type RunTiming, type StreamChunk, type StreamRequest } from './types';
 import { toEngineError } from './webllm-errors';
 
 export type EnginePhase = 'idle' | 'checking' | 'consent' | 'fetching' | 'compiling' | 'ready' | 'stopped' | 'error' | 'unsupported';
@@ -27,6 +27,8 @@ export type EngineState = {
   storage: { usage: number; quota: number } | null;
   generating: boolean;
   loadMs: number | null;
+  /** How many threads the loaded model uses. Null where the engine doesn't say. */
+  threads: number | null;
   /** Where the last start read the model from. */
   loadedFrom: 'network' | 'cache' | null;
   /** Null until this device has been looked at. */
@@ -35,11 +37,11 @@ export type EngineState = {
 };
 
 const INITIAL: EngineState = {
-  phase: 'idle', kind: null, runsOn: null, profile: null, cached: null, fraction: null, step: null, error: null, device: null, processor: null, storage: null, generating: false, loadMs: null,
+  phase: 'idle', kind: null, runsOn: null, profile: null, cached: null, fraction: null, step: null, error: null, device: null, processor: null, storage: null, generating: false, loadMs: null, threads: null,
   loadedFrom: null, models: null, lastRun: null,
 };
 export const SERVER_STATE = INITIAL;
-const UNLOADED = { fraction: null, step: null, loadMs: null, loadedFrom: null, lastRun: null } as const;
+const UNLOADED = { fraction: null, step: null, loadMs: null, threads: null, loadedFrom: null, lastRun: null } as const;
 
 /**
  * One model and one generation per tab. Agents share the loaded weights; the conversation held in
@@ -148,7 +150,7 @@ export class EngineHost {
         },
       });
       this.lastSession = null;
-      this.set({ phase: 'ready', cached: true, fraction: null, step: null, loadMs: performance.now() - started, loadedFrom });
+      this.set({ phase: 'ready', cached: true, fraction: null, step: null, loadMs: performance.now() - started, threads: engine.threads ?? null, loadedFrom });
     } catch (cause) {
       const cached = await this.engine?.isCached(profile).catch(() => false);
       if (controller.signal.aborted) this.set({ phase: 'stopped', fraction: null, step: null, cached: cached ?? null });
@@ -209,6 +211,19 @@ export class EngineHost {
       this.set({ generating: false });
       release();
     }
+  }
+
+  /** Reading takes most of the time on the processor, so there it starts while the question is being typed. */
+  get readsAhead(): boolean {
+    return this.state.phase === 'ready' && !this.active && Boolean(this.engine?.readAhead);
+  }
+  async readAhead(sessionId: string, messages: ChatMessage[]): Promise<void> {
+    if (!this.readsAhead) return;
+    const engine = this.engine!;
+    const other = this.lastSession !== sessionId;
+    this.lastSession = sessionId;
+    // A guess that fails costs nothing. The question itself reports what is wrong.
+    await Promise.all([other ? engine.reset() : null, engine.readAhead!(messages)]).catch(() => {});
   }
 
   async interrupt(): Promise<void> {

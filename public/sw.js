@@ -49,8 +49,13 @@ self.addEventListener('fetch', (event) => {
 /**
  * A worker takes its address from the response, and that one has lost the part after `#`, where Next.js
  * puts the worker's settings. A response without an address makes the browser use the one it asked for.
+ * An isolated page also needs this header on it, and copies kept by older versions lack it.
  */
-const unnamed = (response) => new Response(response.body, { status: response.status, statusText: response.statusText, headers: response.headers });
+function unnamed(response) {
+  const headers = new Headers(response.headers);
+  headers.set('cross-origin-embedder-policy', 'require-corp');
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
 
 async function page(request, url) {
   try {

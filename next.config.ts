@@ -26,6 +26,8 @@ const config: NextConfig = {
       { key: 'Referrer-Policy', value: 'no-referrer' },
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
       { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+      // Together with the line above it lets the model use several cores. src/lib/engine/start-worker.ts is the other half.
+      { key: 'Cross-Origin-Embedder-Policy', value: 'require-corp' },
     ];
     return [
       { source: '/(.*)', headers: shared },

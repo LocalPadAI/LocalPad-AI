@@ -24,13 +24,13 @@ The way for browsers without a graphics adapter. `npm run test:real:cpu` runs al
 
 | | |
 | --- | --- |
-| Device | Cloud Linux machine, four cores at 2.3 GHz shared with other work, load 5.7 at the start. The model uses one thread. |
+| Device | Cloud Linux machine, four cores at 2.3 GHz shared with other work, load 2.4 at the start. The model used two threads. |
 | Browser | Headless Chromium 159, which offers no WebGPU adapter |
 | Model | `Qwen3-0.6B-Q4_K_M` through wllama 4.1.0, at the commit pinned in `src/lib/engine/processor-lock.json` |
-| First download | 407 MB, stopped part way and resumed from byte 58,720,256, ready 16.3 s after the first press on a data-centre connection |
-| Start from the browser's store | 6.1 s, no model file fetched |
-| Lyra, all outside addresses blocked | "Who can read this chat?" gave "Only you can read this chat, because it stays on your device." First words after 16.3 s, whole answer after 19.1 s. The inspector showed 13.5 tokens a second for reading the prompt and 5.22 for writing. |
-| Tide, still blocked | "How much does the dev hold?" was answered with "Tide's notes don't cover that." "Can two tokens share a ticker?" gave "Yes, two tokens can share a ticker." after 14.9 s, with no model file fetched. |
+| First download | 407 MB, stopped part way and resumed from byte 58,720,256, ready 7.8 s after the first press on a data-centre connection |
+| Start from the browser's store | 3.4 s, no model file fetched |
+| Lyra, all outside addresses blocked | "Who can read this chat?" gave "Only you can read this chat, because it stays on your device." It was asked the moment the model was ready, so little had been read ahead. First words after 5.4 s, whole answer after 6.2 s. The inspector showed 42.8 tokens a second for reading the prompt and 13.0 for writing. |
+| Tide, still blocked | "How much does the dev hold?" was answered with "Tide's notes don't cover that." "Can two tokens share a ticker?" gave "Yes, two tokens can share a ticker." after 9.1 s, with no model file fetched. |
 | Stop during an answer | The interface stopped in 0.1 s |
 | The question never leaves the device | The addresses and contents of all requests were searched. None held a question. |
 | Removing the files | No model file was left in the browser |
@@ -39,14 +39,26 @@ The same day, on the same machine, the built app also gave real answers in two o
 
 | Engine | Ready, download included | "Who can read this chat?" | "How much does the dev hold?" | Start from the store |
 | --- | --- | --- | --- | --- |
-| Playwright's Firefox 155.0 on Linux | 34.8 s | Right, 17.5 s | Right, 24.2 s | 11.2 s |
-| Playwright's WebKit 26.6 on Linux | 25.4 s | Right, 24.9 s | Right, 20.7 s | 25.2 s |
+| Playwright's Firefox 155.0 on Linux | 11.8 s | Right, 8.0 s | Right, 8.9 s | 5.1 s |
+| Playwright's WebKit 26.6 on Linux | 13.4 s | Right, 8.6 s | Right, 8.7 s | 17.7 s |
 
-The same test also passed on a machine of GitHub's, where everyone can see it: [run 52911645662](https://github.com/LocalPadAI/LocalPad-AI/actions/runs/52911645662), 31 December 2026. "Who can read this chat?" took 13.2 s with the network blocked, and Tide's question 14.7 s. `.github/workflows/real-model.yml` repeats it every Monday.
+The same test also passed on a machine of GitHub's, where everyone can see it: [run 52911645662](https://github.com/LocalPadAI/LocalPad-AI/actions/runs/52911645662), 31 December 2026, when the model still used one thread and read nothing ahead. "Who can read this chat?" took 13.2 s with the network blocked, and Tide's question 14.7 s. `.github/workflows/real-model.yml` repeats it every Monday.
 
-wllama's second build, for older browsers, was tried in Chromium with stack switching taken away. It answered the first question rightly in 33.2 s. No old browser has run it.
+wllama's second build, for older browsers, was tried in Chromium with stack switching taken away. It answered the first question rightly in 11.3 s, with two threads. No old browser has run it.
 
-The raw log and pictures are in [docs/real-run/2026-12-31-processor](docs/real-run/2026-12-31-processor).
+### Reading ahead, and several threads
+
+The model reads the agent's rules and the notes that match while a question is being typed, on up to four threads. Measured in Chromium on the same machine, with two threads, from sending a question to its first words:
+
+| | One thread, nothing read ahead | Now |
+| --- | --- | --- |
+| "How much does the dev hold?", typed | 10.9 s | 3.3 s |
+| "Who can mint more tokens?", typed | 10.8 s | 1.8 s |
+| The first suggested question, some seconds after the start | not timed | 0.2 s |
+
+The 24 questions below were asked again this way, and all 24 answers were word for word the same. Memory stayed at about 930 MB over nine answers.
+
+The raw log and pictures are in [docs/real-run/2026-12-31-processor-threads](docs/real-run/2026-12-31-processor-threads). The run from before is in [docs/real-run/2026-12-31-processor](docs/real-run/2026-12-31-processor).
 
 ## How often it is right
 
@@ -82,7 +94,7 @@ These numbers come from a second run. In the first, "Can anyone else read this c
 | Suite | Result |
 | --- | --- |
 | Lint, types, production build | Clean |
-| Unit and server tests, `npm test` | 307 of 307 pass. The registry tests also passed on PostgreSQL 16. |
+| Unit and server tests, `npm test` | 314 of 314 pass. The registry tests also passed on PostgreSQL 16. |
 | Browser tests against the production build, `npm run test:e2e` | 156 of 156 pass in Chromium 153 |
 | Publishing with a pretend wallet and a pretend Solana, `npm run test:publish` | 8 of 8 pass |
 

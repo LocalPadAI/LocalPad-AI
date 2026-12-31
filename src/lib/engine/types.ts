@@ -64,6 +64,8 @@ export interface LocalEngine {
   readonly kind: 'webllm' | 'wllama' | 'simulated';
   /** Which kind of model it runs. Graphics when it doesn't say. */
   readonly runsOn?: ModelProfile['runsOn'];
+  /** How many threads the loaded model uses, where the processor runs it. */
+  readonly threads?: number | null;
   /** What the browser says about this device. Downloads nothing. */
   look(): Promise<DeviceFacts>;
   /** Bytes of this model already in the browser's cache. */
@@ -72,6 +74,8 @@ export interface LocalEngine {
   prepare(profile: ModelProfile, options: { onProgress: (p: PrepareProgress) => void; signal: AbortSignal }): Promise<void>;
   countTokens(text: string): Promise<number>;
   stream(request: StreamRequest): AsyncIterable<StreamChunk>;
+  /** Reads a likely prompt before it is asked, where reading is slow. Anything else that is asked ends it. */
+  readAhead?(messages: ChatMessage[]): Promise<void>;
   interrupt(): Promise<void>;
   /** Clears the conversation held in the model. */
   reset(): Promise<void>;

@@ -24,6 +24,9 @@ function system(manifest: Manifest, mode: Mode): string {
   return `You are ${manifest.name}, the ${manifest.role} for ${manifest.name}. ${manifest.instructions}\n${rules}\nYou cannot browse, publish, sign or send anything.`;
 }
 
+/** The part of the prompt that every question to this agent begins with. */
+export const rulesOf = (manifest: Manifest): ChatMessage => ({ role: 'system', content: plain(system(manifest, 'ask')) });
+
 function notes(excerpts: readonly Excerpt[]): string {
   return excerpts.map((e, i) => `[${i + 1}] ${e.title}: ${e.text.replace(/\s+/g, ' ')}`).join('\n');
 }

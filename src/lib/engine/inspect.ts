@@ -49,12 +49,12 @@ export function inspect(state: EngineState, sessionId?: string): Inspection {
         : run?.firstTokenSeconds ? `First token in ${seconds(run.firstTokenSeconds)}` : state.generating ? 'Measuring this answer' : 'Not measured yet',
     answer: [
       { id: 'first', label: 'First token', ...measured(run?.firstTokenSeconds, seconds) },
-      { id: 'prompt', label: 'Reading the prompt', ...measured(run?.promptPerSecond, speed) },
+      { id: 'prompt', label: 'Reading the prompt', ...measured(run?.promptPerSecond, speed, model.runsOn === 'processor' ? 'Most of it was read before you sent the question.' : undefined) },
       { id: 'reply', label: 'Writing the reply', ...measured(run?.replyPerSecond, speed, 'The reply was too short to time.') },
       { id: 'context', label: 'Context in use', ...measured(context?.used, (n) => `${count(n)} of ${count(context!.window)} tokens`) },
     ],
     model: modelReadings(state, model, simulated, loaded),
-    graphics: simulated ? [{ id: 'gpu', label: 'Graphics adapter', value: null, why: 'Simulated engine. Your hardware was not read.' }] : model.runsOn === 'processor' ? processorReadings(state.processor, model) : graphicsReadings(state.device, model),
+    graphics: simulated ? [{ id: 'gpu', label: 'Graphics adapter', value: null, why: 'Simulated engine. Your hardware was not read.' }] : model.runsOn === 'processor' ? processorReadings(state.processor, model, state.threads) : graphicsReadings(state.device, model),
   };
 }
 
@@ -83,11 +83,11 @@ function modelReadings(state: EngineState, model: ModelProfile, simulated: boole
 
 const NAMES = [['vendor', 'Vendor'], ['architecture', 'Architecture'], ['device', 'Device'], ['description', 'Description']] as const;
 
-function processorReadings(processor: ProcessorFacts | null, model: ProcessorModel): Reading[] {
+function processorReadings(processor: ProcessorFacts | null, model: ProcessorModel, threads: number | null): Reading[] {
   const { cores = null, memoryGB = null } = processor ?? {};
   return [
     { id: 'cpu', label: 'Runs on', value: 'Your processor', why: 'This browser offers no graphics adapter.' },
-    { id: 'threads', label: 'Threads', value: '1', why: cores ? `The browser reports ${cores} cores. wllama uses one here.` : 'wllama uses one here.' },
+    { id: 'threads', label: 'Threads', value: threads === null ? null : String(threads), why: `${threads === null ? 'Known once the model runs. ' : ''}${cores ? `The browser reports ${cores} cores. ` : ''}LocalPad uses at most half of them, and never more than four.` },
     { id: 'build', label: 'Compiled for', value: model.build === 'main' ? 'Current browsers' : 'Older browsers', why: model.wasm },
     { id: 'memory', label: 'Memory the runtime holds', value: `About ${formatBytes(model.memory)}`, why: 'Measured when this model was pinned, not on your device.' },
     { id: 'ram', label: 'Memory of this device', value: memoryGB === null ? null : `${memoryGB} GB`, why: memoryGB === null ? 'This browser doesn’t tell pages.' : 'As the browser reports it, rounded.' },

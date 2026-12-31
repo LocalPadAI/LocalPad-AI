@@ -6,7 +6,7 @@ import { EngineError, type EngineErrorCode } from '@/lib/engine/types';
 import { ownDocuments } from '@/lib/store/documents';
 import { beforeLoop, isRefusal, tidyReply } from './tidy';
 import { conflicting, quoteFor, unsupportedFacts, type Excerpt } from '@/lib/retrieval';
-import { buildPrompt, detectMode, PromptTooLongError, REPLY_TOKENS, type Mode } from './prompt';
+import { buildPrompt, detectMode, PromptTooLongError, REPLY_TOKENS, rulesOf, type Mode } from './prompt';
 
 export type UserMessage = { id: string; role: 'user'; text: string; mode: Mode };
 export type AgentMessage = {
@@ -67,6 +67,39 @@ export class ChatSession {
     await this.answer(text, mode);
   }
 
+  private guess = '';
+  private guesses = 0;
+  /**
+   * Lets a slow device read the rules and the notes while the question is still being typed. The notes
+   * are searched with the words so far. Everything before the question is reused once it is sent.
+   */
+  async readAhead(raw: string): Promise<void> {
+    const text = raw.trim();
+    if (this.state.busy || !this.host.readsAhead) return;
+    const found = this.search(text);
+    // Until a note matches, only the rules are certain. Reading them twice costs nothing.
+    if (!found.length || detectMode(text, this.agent.manifest) !== 'ask') {
+      if (!this.guess) await this.host.readAhead(this.id, [rulesOf(this.agent.manifest)]);
+      return;
+    }
+    const turn = ++this.guesses;
+    const prompt = await this.prompt(text, 'ask', found, this.state.messages).catch(() => null);
+    const before = JSON.stringify(prompt?.messages.slice(0, -1));
+    if (!prompt || turn !== this.guesses || this.state.busy || before === this.guess) return;
+    this.guess = before;
+    await this.host.readAhead(this.id, prompt.messages);
+  }
+  private search(text: string): Excerpt[] {
+    const { manifest, key } = this.agent;
+    return manifest.capabilities.includes('search_notes') ? searchBoth(manifest, ownDocuments.peek(key).flatMap((d) => d.notes), text) : [];
+  }
+  private prompt(text: string, mode: Mode, excerpts: Excerpt[], history: Message[]) {
+    return buildPrompt({
+      manifest: this.agent.manifest, mode, text, excerpts, previousDraft: mode === 'draft' ? lastDraft(history) : null,
+      contextWindow: (this.host.getState().profile ?? DEFAULT_PROFILE).contextWindow, countTokens: (t) => this.host.countTokens(t),
+    });
+  }
+
   /** Runs the last question again and replaces its answer. */
   async retry(mode?: Mode): Promise<void> {
     if (this.state.busy) return;
@@ -89,13 +122,17 @@ export class ChatSession {
 
   erase(): void {
     this.request = null;
+    this.guess = '';
+    this.guesses++;
     this.set({ messages: [], busy: false });
     void this.host.forget(this.id);
   }
 
   private async answer(text: string, mode: Mode): Promise<void> {
     const { manifest } = this.agent;
-    const found = manifest.capabilities.includes('search_notes') ? searchBoth(manifest, ownDocuments.peek(this.agent.key).flatMap((d) => d.notes), text) : [];
+    const found = this.search(text);
+    this.guess = '';
+    this.guesses++;
     const messageId = id();
     const base: AgentMessage = {
       id: messageId, role: 'agent', mode, status: 'waiting', text: '', excerpts: found, conflict: mode === 'ask' && conflicting(text, found), unsupported: [],
@@ -115,10 +152,7 @@ export class ChatSession {
     let firstTokenMs: number | null = null;
     let looped = false;
     try {
-      const prompt = await buildPrompt({
-        manifest, mode, text, excerpts: found, previousDraft: mode === 'draft' ? lastDraft(history) : null,
-        contextWindow: (this.host.getState().profile ?? DEFAULT_PROFILE).contextWindow, countTokens: (t) => this.host.countTokens(t),
-      });
+      const prompt = await this.prompt(text, mode, found, history);
       if (!current()) return;
       this.patch(messageId, { excerpts: prompt.excerpts });
       const stream = this.host.generate({ sessionId: this.id, requestId, messages: prompt.messages, maxTokens: REPLY_TOKENS[mode], temperature: mode === 'ask' ? 0 : 0.6 }, current);
@@ -152,6 +186,7 @@ export class ChatSession {
       if (current()) {
         this.request = null;
         this.set({ busy: false });
+        void this.readAhead('');
       }
     }
   }

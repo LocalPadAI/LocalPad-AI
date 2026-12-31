@@ -43,7 +43,7 @@ export function RuntimeLayers() {
         <Bore />
         <ol>{STRATA.map((s) => <li key={s.name}><h3>{s.name}</h3><p>{s.what}</p><p>{s.why}</p></li>)}</ol>
       </div>
-      <p className="tech-aside">Some browsers offer no graphics chip. There wllama {processor.wllama} takes the place of the last three layers. It is llama.cpp compiled to WebAssembly, and it runs Qwen3 0.6B on one thread of your processor, from a file of {size(processor.bytes)}. It’s slower, and it takes about {size(processor.runtime.main.memory)} of memory.</p>
+      <p className="tech-aside">Some browsers offer no graphics chip. There wllama {processor.wllama} takes the place of the last three layers. It is llama.cpp compiled to WebAssembly, and it runs Qwen3 0.6B on up to four threads of your processor, never more than half your cores, from a file of {size(processor.bytes)}. It’s slower, so it reads the notes while you’re still typing. It takes about {size(processor.runtime.main.memory)} of memory.</p>
       <p className="tech-aside">Three builds of Qwen3 can run on a graphics chip, and one on the processor. <Link className="text-link" href="/device">Device settings</Link> shows which ones fit your browser, and lets you choose.</p>
     </section>
   );

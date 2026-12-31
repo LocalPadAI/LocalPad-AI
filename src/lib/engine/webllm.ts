@@ -3,6 +3,7 @@ import { isModelCached, removeModelFiles, storedBytes, wasmUrl } from './cache';
 import { FILES } from './files';
 import { lookAtDevice } from './probe';
 import type { ModelProfile } from './profiles';
+import { beforeWorker, refreshWorkerFiles } from './start-worker';
 import { stripThinking } from './thinking';
 import { toEngineError } from './webllm-errors';
 import { EngineError, type LocalEngine, type PrepareProgress, type RunTiming, type StreamChunk, type StreamRequest } from './types';
@@ -57,12 +58,16 @@ export class WebLLMEngine implements LocalEngine {
     if (profile.runsOn !== 'graphics') throw new EngineError('unknown', 'This model runs on the processor.', false);
     this.terminate();
     const { WebWorkerMLCEngine: Client } = await import('@mlc-ai/web-llm');
+    await beforeWorker();
     if (signal.aborted) throw aborted();
     const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'localpad-engine' });
     this.worker = worker;
     this.crashed = new Promise<never>((_, reject) => {
       this.crash = reject;
-      worker.addEventListener('error', (e) => reject(new Error(e.message || 'Worker failed to load: network')));
+      worker.addEventListener('error', (e) => {
+        if (!e.message) void refreshWorkerFiles();
+        reject(new Error(e.message || 'Worker failed to load: network'));
+      });
     });
     this.crashed.catch(() => {});
     const engine = new Client(worker, {

@@ -94,6 +94,13 @@ export function Conversation({ agent, compact = false, footnote }: { agent: Agen
   }, [session]);
   const retry = useCallback((mode?: Mode) => void session.retry(mode), [session]);
 
+  // The first of the suggested questions is the likeliest, until something is typed.
+  const starter = manifest.starterPrompts[0];
+  const typing = useCallback((text: string) => void session.readAhead(text), [session]);
+  useEffect(() => {
+    if (!firstQuestion.read(agent.key)) void session.readAhead(session.getState().messages.length ? '' : (starter ?? ''));
+  }, [session, starter, agent.key]);
+
   // A question picked before the model was ready.
   useEffect(() => {
     if (!firstQuestion.read(agent.key)) return;
@@ -135,7 +142,7 @@ export function Conversation({ agent, compact = false, footnote }: { agent: Agen
       </div>
       {/* A new element each time, so the same words twice in a row are read twice. */}
       <p className="visually-hidden" role="status"><span key={announced}>{announcement}</span></p>
-      <Composer agent={agent} busy={busy} recall={messages.findLast((m) => m.role === 'user')?.text ?? ''} onSend={ask} onStop={() => session.stop()} />
+      <Composer agent={agent} busy={busy} recall={messages.findLast((m) => m.role === 'user')?.text ?? ''} onSend={ask} onStop={() => session.stop()} onTyping={typing} />
       <div className="chat-foot"><p>{footnote ?? 'Answers are written on this device and can be wrong.'}</p></div>
       <Inspector agent={agent} sessionId={session.id} last={last?.role === 'agent' ? last : null}>{takesOwn && <OwnDocuments agent={agent} />}</Inspector>
       <SourceSheet manifest={manifest} own={documents.flatMap((d) => d.notes)} target={source} onClose={() => setSource(null)} />
@@ -227,8 +234,17 @@ function SourceChip({ title, own, onClick }: { title: string; own?: boolean; onC
   return <button type="button" className="chip" data-own={own} onClick={onClick}><Icon name={own ? 'device' : 'source'} size={16} /><span>{title}</span>{own && <small>Yours</small>}<Icon name="arrow-out" size={15} /></button>;
 }
 
-function Composer({ agent, busy, recall, onSend, onStop }: { agent: Agent; busy: boolean; recall: string; onSend: (text: string, from: Element | null) => void; onStop: () => void }) {
+function Composer({ agent, busy, recall, onSend, onStop, onTyping }: { agent: Agent; busy: boolean; recall: string; onSend: (text: string, from: Element | null) => void; onStop: () => void; onTyping: (text: string) => void }) {
   const [text, setText] = useState('');
+  // While someone types, the words so far are looked at twice a second.
+  const words = useRef('');
+  useEffect(() => { words.current = text; }, [text]);
+  const writing = text !== '';
+  useEffect(() => {
+    if (!writing) return;
+    const t = setInterval(() => onTyping(words.current), 500);
+    return () => clearInterval(t);
+  }, [writing, onTyping]);
   // A question picked earlier shows here for the moment before it is sent.
   const picked = useFirstQuestion(agent.key);
   const field = useRef<HTMLTextAreaElement>(null);

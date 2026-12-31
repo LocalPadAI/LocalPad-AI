@@ -6,7 +6,7 @@ Live at https://www.localpadai.fun.
 
 - **Running an agent:** consent, real download progress, stop and resume, streaming answers, quoted sources, drafts, saved chats, unload and delete. It works from the home page, Discover, agent pages and Studio.
 - **Models:** a choice of three pinned Qwen3 builds, checked against what the browser reports, with the reason when one can't run. Two of them are marked untested.
-- **Without a graphics chip:** the model runs on the processor through wllama, from its own pinned file. Every part of that file is checked before it is used. It is slower, and one thread does the work.
+- **Without a graphics chip:** the model runs on the processor through wllama, from its own pinned file. Every part of that file is checked before it is used. It is slower, so it uses up to four threads, at most half the cores, and reads the agent's rules and matching notes while the question is still being typed. A phone gets one thread.
 - **Runtime inspector:** measured speed, sizes, storage and hardware facts under each chat and in Device settings. A figure that wasn't measured stays blank, with the reason.
 - **Documents:** a visitor can give an agent a private text or Markdown file. Studio can turn a file into notes, after review.
 - **Offline:** opened agent pages load again without a connection.
@@ -40,7 +40,7 @@ Live at https://www.localpadai.fun.
 - The default model is small (Qwen3 0.6B). It can miss or misstate an answer that is in the notes, so the matching line of the note is always shown beside the reply.
 - Offline, only agent pages opened before load again. The first visit needs a connection, and private browsing may keep nothing.
 - The browser checks the model's compiled code, tokenizer and settings against pinned hashes. WebLLM has no such check for the weights. They come over HTTPS from a pinned commit. On the processor every byte of the weights is checked.
-- On the processor each question starts from an empty context, so the first word takes as long for the second question as for the first. A browser that doesn't report its memory, such as Safari or Firefox, can't be turned away in advance when there is too little.
+- On the processor a question that is pasted and sent at once can't be read ahead, so it takes longer than a typed one. Several threads have been tried in test builds of Chromium, Firefox and WebKit on Linux, not in browsers as people install them. A browser that doesn't report its memory, such as Safari or Firefox, can't be turned away in advance when there is too little.
 - Documents are searched by words, not by meaning. PDF and Word files can't be read.
 - Tokens made with Pump's older `create` instruction, which recorded no creator, can't be claimed.
 - Reduced motion and machines without a graphics card get still versions of the live drawings.

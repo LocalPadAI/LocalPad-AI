@@ -49,3 +49,42 @@ describe('ChatSession', () => {
     expect(await answerTo('How much does the dev hold?', hostSaying(['5% of the supply and'], 'length'))).toMatchObject({ status: 'done', cutShort: true });
   });
 });
+
+describe('reading ahead', () => {
+  /** A host on the processor: it notes what it was given to read. */
+  const slow = (readsAhead = true) => {
+    const read: string[][] = [];
+    const readAhead = vi.fn(async (_id: string, messages: { content: string }[]) => { read.push(messages.map((m) => m.content)); });
+    const model = hostSaying(['5% of the supply.']);
+    return { read, host: Object.assign(model.host, { readsAhead, readAhead }) };
+  };
+  it('reads the notes while the question is typed, and only again when other notes match', async () => {
+    const { read, host } = slow();
+    const session = new ChatSession(lyra, host);
+    await session.readAhead('How much does the dev hold');
+    await session.readAhead('How much does the dev hold?');
+    expect(read).toHaveLength(1);
+    expect(read[0]!.join()).toContain('5%');
+    await session.readAhead('Who can read this chat?');
+    expect(read).toHaveLength(2);
+  });
+  it('starts with the same words as the question that follows, up to the question', async () => {
+    const { read, host } = slow();
+    const asked: string[][] = [];
+    const generate = host.generate.bind(host);
+    host.generate = ((request: StreamRequest) => { asked.push(request.messages.map((m) => m.content)); return generate(request); }) as EngineHost['generate'];
+    const session = new ChatSession(lyra, host);
+    await session.readAhead('How much does the dev hold');
+    await session.ask('How much does the dev hold?');
+    expect(asked[0]!.slice(0, -1)).toEqual(read[0]!.slice(0, -1));
+    expect(asked[0]![0]).toBe(read.at(-1)![0]); // after the answer, the rules alone
+  });
+  it('reads only the rules while nothing matches, and nothing where reading is fast', async () => {
+    const { read, host } = slow();
+    await new ChatSession(lyra, host).readAhead('zzz');
+    expect(read[0]).toHaveLength(1);
+    const fast = slow(false);
+    await new ChatSession(lyra, fast.host).readAhead('How much does the dev hold?');
+    expect(fast.read).toEqual([]);
+  });
+});

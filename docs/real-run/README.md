@@ -10,4 +10,6 @@ Each folder holds the unedited log and pictures of one run. The first two are ru
 
 **2026-12-31.** An earlier run, with the notes Lyra had then. In `tide-offline.jpg` the model repeated the question before its answer. LocalPad has left such a repeat out since.
 
-**2026-12-31-processor.** A run of `npm run test:real:cpu` ([the script](../../tests/real/processor.spec.ts)), in a browser without a graphics adapter. The model ran through wllama on one processor core.
+**2026-12-31-processor.** A run of `npm run test:real:cpu` ([the script](../../tests/real/processor.spec.ts)), in a browser without a graphics adapter. The model ran through wllama on one processor core, and read nothing ahead.
+
+**2026-12-31-processor-threads.** The same test after LocalPad began to use several threads and to read ahead. Here it used two. The site quotes this run.
