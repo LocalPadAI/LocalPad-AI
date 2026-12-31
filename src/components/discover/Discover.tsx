@@ -9,6 +9,7 @@ import { shortAddress } from '@/lib/solana/base58';
 import { store } from '@/lib/store/db';
 import { Icon } from '../Icon';
 import { Rosette } from '../Rosette';
+import { useRuntime } from '../Runtime';
 import { AgentRow } from './AgentRow';
 import { usePublished, useShortcutLabel, useStored, type Published, type StoredItem } from './data';
 import { draftHref, EXAMPLES, matches, openPalette, queryKind } from './search';
@@ -233,6 +234,7 @@ function StoredAgents({ name, q, onAll }: { name: 'saved' | 'recents'; q: string
 
 /** A saved mint whose agent could not be read. It stays listed, because the list is the visitor's. */
 function LostRow({ item, removable }: { item: StoredItem; removable: boolean }) {
+  const { notify } = useRuntime();
   const id = item.key.split(':')[1] ?? item.key;
   return (
     <li className="index-row lost">
@@ -241,7 +243,7 @@ function LostRow({ item, removable }: { item: StoredItem; removable: boolean }) 
         <div className="index-name"><h3 className="mono" title={id}>{id.length > 20 ? shortAddress(id, 6) : id}</h3></div>
         <p className="index-job">{item.gone ? 'This agent is no longer listed.' : 'This agent didn’t load. Reload the page to try again.'}</p>
       </div>
-      {removable && <button type="button" className="btn btn-small index-run" aria-label={`Remove ${id} from saved`} onClick={() => void store.saved.toggle(item.key)}><Icon name="trash" size={16} /><span>Remove</span></button>}
+      {removable && <button type="button" className="btn btn-small index-run" aria-label={`Remove ${id} from saved`} onClick={() => void store.saved.toggle(item.key).catch(() => notify('This browser is blocking storage, so nothing changed'))}><Icon name="trash" size={16} /><span>Remove</span></button>}
     </li>
   );
 }

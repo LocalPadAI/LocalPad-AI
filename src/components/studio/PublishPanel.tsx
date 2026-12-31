@@ -9,7 +9,7 @@ import { agentFromPublished } from '@/lib/agent';
 import { cleanLinks, toPublishable } from '@/lib/draft';
 import { diffManifests, normalizeText, type Manifest } from '@/lib/manifest';
 import { createMintKey } from '@/lib/pump/mint-key';
-import type { PreparedLaunch } from '@/lib/pump/types';
+import type { PreparedLaunch, UnprovenReason } from '@/lib/pump/types';
 import { shortAddress } from '@/lib/solana/base58';
 import type { Draft, StoredImage } from '@/lib/store/db';
 import { connect, listWallets, onWalletsChange, WalletError, type ConnectedWallet } from '@/lib/wallet';
@@ -17,6 +17,7 @@ import {
   approvePublication, getAgent, getConfig, getCreatorEvidence, getSession, newIdempotencyKey, prepareLaunch, signInWith, submitPublication, uploadAsset,
   type PublicationRequest,
 } from '@/lib/wallet/publish-client';
+import { TextField } from './Field';
 import { NETWORK_NAMES } from './TokenStep';
 
 export type PublishPanelProps = {
@@ -35,6 +36,9 @@ type Stage =
 
 /** Refusals of the approval itself. After anything else the same approval can be sent again. */
 const NEEDS_APPROVAL = new Set(['approval_expired', 'approval_mismatch', 'bad_signature', 'bad_revision', 'key_reused', 'invalid_manifest', 'not_creator', 'creator_unproven', 'delisted']);
+
+/** The creation may exist and was only not found. Its transaction settles that. */
+const NOT_FOUND = new Set<UnprovenReason>(['history_too_long', 'archival_missing', 'no_creation']);
 
 const FINDING = 'Checking who created this mint';
 const PUBLISHING = 'Publishing';
@@ -60,8 +64,18 @@ export default function PublishPanel({ draft, manifest, image, onPublished }: Pu
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reviewed, setReviewed] = useState(manifest);
+  /** Asked for only when the search for the creation came back empty. */
+  const [creation, setCreation] = useState<string | null>(null);
   const live = useRef(true);
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
+  // The button that led here is gone after each step, so focus goes to the new one.
+  const root = useRef<HTMLDivElement>(null);
+  const shownStage = useRef(stage.at);
+  useEffect(() => {
+    if (shownStage.current === stage.at) return;
+    shownStage.current = stage.at;
+    root.current?.focus({ preventScroll: true });
+  }, [stage.at]);
   // A review only counts for the exact content that was reviewed.
   if (reviewed !== manifest) {
     setReviewed(manifest);
@@ -91,9 +105,12 @@ export default function PublishPanel({ draft, manifest, image, onPublished }: Pu
 
   const reviewExisting = async (wallet: ConnectedWallet, mint: string): Promise<Stage | string> => {
     setBusy(FINDING);
-    const evidence = await getCreatorEvidence(draft.network, mint);
+    const evidence = await getCreatorEvidence(draft.network, mint, creation?.trim());
     if (!evidence.ok) return evidence.message;
-    if (evidence.status !== 'proven') return `${evidence.message} You can keep the draft on this device.`;
+    if (evidence.status !== 'proven') {
+      if (NOT_FOUND.has(evidence.reason)) setCreation((c) => c ?? '');
+      return `${evidence.message} You can keep the draft on this device.`;
+    }
     if (evidence.creator !== wallet.address) return `This mint was created by ${shortAddress(evidence.creator, 6)}. Connect that wallet to publish. Holding the token does not give edit rights.`;
     const found = await getAgent(draft.network, mint);
     if (!found.ok && found.error !== 'not_registered') return found.message;
@@ -131,7 +148,7 @@ export default function PublishPanel({ draft, manifest, image, onPublished }: Pu
       setStage({ ...review, approved });
       setBusy(PUBLISHING);
     }
-    const sent = await submitPublication(approved);
+    const sent = await submitPublication({ ...approved, ...(creation?.trim() && { creationSignature: creation.trim() }) });
     if (sent.ok) {
       onPublished();
       return { at: 'done', agent: sent.agent };
@@ -145,10 +162,13 @@ export default function PublishPanel({ draft, manifest, image, onPublished }: Pu
   });
 
   return (
-    <div className="wallet-step">
+    <div className="wallet-step" ref={root} tabIndex={-1}>
       {stage.at === 'wallet' && (
         <>
           <p className="publish-reason"><strong>{draft.target.kind === 'existing' ? 'Connect the creator’s wallet' : 'Connect the wallet that will create the token'}</strong> You’ll sign in with a message. It costs nothing and moves nothing.</p>
+          {creation !== null && draft.target.kind === 'existing' && (
+            <TextField id="creation" label="Creation transaction" value={creation} mono shown={() => null} capitalize="off" onChange={setCreation} hint="Open the token in a Solana explorer, copy the signature of its first transaction, then choose your wallet again. It gets the same check." />
+          )}
           {wallets.length ? (
             <ul className="wallet-list">{wallets.map((w) => (
               <li key={w.name}><button type="button" disabled={busy !== null} onClick={() => void begin(w)}>

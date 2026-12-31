@@ -1,5 +1,5 @@
 import type { PublishedAgent } from '@/lib/agent';
-import type { Manifest, PublicNetwork } from '@/lib/manifest';
+import { normalizeText, type Manifest, type PublicNetwork } from '@/lib/manifest';
 import { isAddress } from '@/lib/solana/base58';
 import { getDb, type Queryable } from './db';
 import { ApiError } from './http';
@@ -30,7 +30,7 @@ const unavailable = () => new ApiError(503, 'registry_unavailable', 'The registr
 export async function listAgents(options: { q?: string; cursor?: string; network?: PublicNetwork }): Promise<AgentPage> {
   const db = await getDb().catch(() => { throw unavailable(); });
   if (!db) return { configured: false, agents: [], nextCursor: null };
-  const q = options.q?.trim().slice(0, 64) ?? '';
+  const q = normalizeText((options.q ?? '').slice(0, 64));
   const like = `%${q.replace(/^\$/, '').replace(/[\\%_]/g, '\\$&')}%`;
   const cursor = /^\d{1,18}$/.test(options.cursor ?? '') ? options.cursor : null;
   const { rows } = await db.query<Row>(

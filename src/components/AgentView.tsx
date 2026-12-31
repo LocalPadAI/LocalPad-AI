@@ -39,7 +39,8 @@ export function AgentView({ agent }: { agent: Agent }) {
     await navigator.clipboard.writeText(url).then(() => notify('Link copied. It does not include your chat.'), () => notify('Copying was blocked by the browser'));
   };
   const toggle = async () => {
-    const on = await store.saved.toggle(agent.key);
+    const on = await store.saved.toggle(agent.key).catch(() => null);
+    if (on === null) return notify('This browser is blocking storage, so nothing was saved');
     setSaved(on);
     notify(on ? `${manifest.name} saved on this device` : `${manifest.name} removed from saved`);
   };
@@ -151,22 +152,25 @@ function LocalData({ agent }: { agent: Agent }) {
   const session = useSession(agent);
   const { messages, busy } = useSessionState(session);
   const { notify } = useRuntime();
-  const [kept, setKept] = useState(false);
-  useEffect(() => { void store.transcripts.get(agent.key).then((t) => setKept(Boolean(t))).catch(() => {}); }, [agent.key]);
+  /** The last message of the saved copy. Null when nothing is saved. */
+  const [kept, setKept] = useState<string | null>(null);
+  const current = kept !== null && kept === messages.at(-1)?.id;
+  useEffect(() => { void store.transcripts.get(agent.key).then((t) => setKept(t?.messages.at(-1)?.id ?? null)).catch(() => {}); }, [agent.key]);
   const save = async () => {
-    await store.transcripts.put({ agentKey: agent.key, revision: agent.manifest.revision, savedAt: Date.now(), messages });
-    setKept(true);
+    const ok = await store.transcripts.put({ agentKey: agent.key, revision: agent.manifest.revision, savedAt: Date.now(), messages }).then(() => true, () => false);
+    if (!ok) return notify('This browser is blocking storage, so the chat was not saved');
+    setKept(messages.at(-1)!.id);
     notify('Conversation saved in this browser');
   };
   const erase = async () => {
     session.erase();
     await store.transcripts.remove(agent.key).catch(() => {});
-    setKept(false);
+    setKept(null);
     notify(`Your conversation with ${agent.manifest.name} is erased`);
   };
   return (
     <>
-      <p className="field-hint">{kept ? 'This conversation is saved in this browser.' : 'This conversation disappears when the tab closes, unless you save it.'}</p>
+      <p className="field-hint">{current ? 'This conversation is saved in this browser.' : kept ? 'The saved copy is older than what you see here. Saving again replaces it.' : 'This conversation disappears when the tab closes, unless you save it.'}</p>
       <div className="local-tools">
         <button type="button" className="btn btn-small" disabled={!messages.length || busy} onClick={save}><Icon name="download" />{kept ? 'Save again' : 'Save chat'}</button>
         <button type="button" className="btn btn-small" disabled={!messages.length && !kept} onClick={erase}><Icon name="trash" />Erase chat</button>

@@ -34,7 +34,10 @@ export function StudioHome({ mint, network, onOpen }: { mint: string | null; net
     return () => { live = false; };
   }, []);
 
+  const starting = useRef(false);
   const start = async (id: TemplateId) => {
+    if (starting.current) return; // a double click
+    starting.current = true;
     const draft = createDraft(id, { mint: validMint, network });
     await saveDraft(draft);
     onOpen(draft);

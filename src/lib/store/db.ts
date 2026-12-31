@@ -42,6 +42,9 @@ function db() {
       d.createObjectStore('transcripts', { keyPath: 'agentKey' });
       d.createObjectStore('settings');
     },
+    // A newer version of the site waits until this tab lets go, and a browser can also drop the connection.
+    blocking(_current, _wanted, event) { opened = null; (event.target as IDBDatabase).close(); },
+    terminated() { opened = null; },
   }).catch((e) => {
     opened = null;
     throw e;
@@ -57,6 +60,8 @@ export function onStoreChange(listener: (store: StoreName) => void): () => void 
 const changed = (store: StoreName) => listeners.forEach((l) => l(store));
 
 const RECENT_LIMIT = 12;
+/** One unsaved draft, written synchronously as the page goes away, when IndexedDB may not finish. */
+export const PENDING_DRAFT = 'localpad-draft-pending';
 
 export const store = {
   drafts: {
@@ -69,6 +74,7 @@ export const store = {
       if (draft?.imageId) await d.delete('images', draft.imageId);
       await d.delete('drafts', id);
       await d.delete('transcripts', `draft:${id}`);
+      if (localStorage.getItem(PENDING_DRAFT)?.includes(id)) localStorage.removeItem(PENDING_DRAFT);
       changed('drafts');
     },
   },
@@ -117,6 +123,6 @@ export const store = {
       await d.clear(name);
       changed(name);
     }
-    localStorage.removeItem('localpad-draft-pending');
+    localStorage.removeItem(PENDING_DRAFT);
   },
 };

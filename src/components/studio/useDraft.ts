@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Draft, StoredImage } from '@/lib/store/db';
-import { keepForReload, loadDraft, loadImage, saveDraft, storageBlocked } from './files';
+import { keepForReload, loadDraft, loadImage, onSavedElsewhere, saveDraft, storageBlocked } from './files';
 
 export type SaveState = 'idle' | 'saving' | 'saved' | 'blocked';
 const SAVE_AFTER = 350;
@@ -25,12 +25,15 @@ export function useDraft(id: string): { draft: Draft | null | undefined; save: S
 
   useEffect(() => {
     let live = true;
-    void loadDraft(id).then((d) => {
-      if (!live) return;
+    const load = () => void loadDraft(id).then((d) => {
+      if (!live || pending.current) return; // an edit made here meanwhile is newer
       latest.current = d;
       setDraft(d);
       if (storageBlocked()) setSave('blocked');
     });
+    load();
+    // Two tabs can hold one draft, and each saves it whole. Without this the older copy would win.
+    const off = onSavedElsewhere(id, load);
     const leave = () => {
       if (pending.current && latest.current) keepForReload(latest.current);
       void flush();
@@ -40,6 +43,7 @@ export function useDraft(id: string): { draft: Draft | null | undefined; save: S
     document.addEventListener('visibilitychange', hide);
     return () => {
       live = false;
+      off();
       removeEventListener('pagehide', leave);
       document.removeEventListener('visibilitychange', hide);
       void flush();

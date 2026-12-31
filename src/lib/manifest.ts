@@ -53,13 +53,13 @@ export const manifestSchema = z
 export type Manifest = z.infer<typeof manifestSchema>;
 export type Note = z.infer<typeof noteSchema>;
 
-/** NFC, Unix newlines, no control characters or direction overrides that could disguise text. */
+/** NFC, Unix newlines, no half characters, control characters or direction marks that could disguise text. */
 export function normalizeText(value: string): string {
   return value
-    .normalize('NFC')
     .replace(/\r\n?/g, '\n')
     .replace(/\t/g, ' ')
-    .replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
+    .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]|\p{Cs}/gu, '')
+    .normalize('NFC') // last, because removing a character can bring a letter and its accent together
     .trim();
 }
 

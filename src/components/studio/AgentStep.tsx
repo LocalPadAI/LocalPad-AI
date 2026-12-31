@@ -33,7 +33,7 @@ export function AgentStep({ manifest, name, onChange, shown, openNote }: { manif
         {prompts.map((p, i) => (
           <TextField
             key={i} id={`prompt-${i}`} label={`Prompt ${i + 1}`} hideLabel value={p} max={LIMITS.prompt} shown={shown} onChange={(v) => setPrompt(i, v)} placeholder="When are office hours?"
-            end={prompts.length > 1 && <button type="button" className="icon-btn bare" aria-label={`Remove prompt ${i + 1}`} onClick={() => onChange({ starterPrompts: prompts.filter((_, at) => at !== i) })}><Icon name="close" size={16} /></button>}
+            end={prompts.length > 1 && <button type="button" className="icon-btn bare" aria-label={`Remove prompt ${i + 1}`} onClick={() => { onChange({ starterPrompts: prompts.filter((_, at) => at !== i) }); requestAnimationFrame(() => document.getElementById(`prompt-${Math.max(0, i - 1)}`)?.focus()); }}><Icon name="close" size={16} /></button>}
           />
         ))}
       </div>

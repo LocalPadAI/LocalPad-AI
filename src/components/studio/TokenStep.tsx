@@ -12,7 +12,7 @@ import type { CreatorEvidence } from '@/lib/pump/types';
 import { isAddress, shortAddress } from '@/lib/solana/base58';
 import type { Draft } from '@/lib/store/db';
 import { Segmented, TextField, type Shown } from './Field';
-import { removeImage, saveImage } from './files';
+import { removeImage, saveImage, storageBlocked } from './files';
 import { useDraftImage } from './useDraft';
 
 type Update = (change: (d: Draft) => Draft) => void;
@@ -44,7 +44,7 @@ export function TokenFields({ draft, update, shown }: { draft: Draft; update: Up
       {!existing && (
         <>
           <TextField id="description" label="Description" optional multiline rows={3} value={draft.description} max={DRAFT_LIMITS.description} shown={shown} onChange={(description) => update((d) => ({ ...d, description }))} />
-          <TextField id="website" label="Website" optional inputMode="url" capitalize="off" value={links.website} shown={shown} onChange={(website) => setLink({ website })} placeholder="https://" />
+          <TextField id="website" label="Website" optional inputMode="url" capitalize="off" value={links.website} shown={shown} onChange={(website) => setLink({ website })} placeholder="https://" hint="Kept in this draft only. The token’s website will be the agent’s page on LocalPad." />
           <div className="pair">
             <TextField id="x" label="X" optional inputMode="url" capitalize="off" value={links.x} shown={shown} onChange={(x) => setLink({ x })} placeholder="@handle" />
             <TextField id="telegram" label="Telegram" optional inputMode="url" capitalize="off" value={links.telegram} shown={shown} onChange={(telegram) => setLink({ telegram })} placeholder="@handle" />
@@ -138,7 +138,8 @@ function ImagePicker({ draft, update }: { draft: Draft; update: Update }) {
     const result = await prepareImage(file).catch(() => ({ ok: false as const, message: 'This image could not be read. Try another file.' }));
     if (!result.ok) return setState({ busy: false, error: result.message });
     const imageId = await saveImage(result.image);
-    if (draft.imageId) void removeImage(draft.imageId);
+    // The old one goes only when the new one is really kept.
+    if (draft.imageId && !storageBlocked()) void removeImage(draft.imageId);
     update((d) => ({ ...d, imageId }));
     setState({ busy: false, error: null });
   };

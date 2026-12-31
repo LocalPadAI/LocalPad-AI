@@ -1,6 +1,6 @@
 import { MAX_IMAGE_BYTES, normalizeImage } from '@/server/assets';
 import { requireSession } from '@/server/auth';
-import { json, limit, readBytes, requireDb, requireFlag, requireSameOrigin, route } from '@/server/http';
+import { callerKey, json, limit, readBytes, requireDb, requireFlag, requireSameOrigin, route } from '@/server/http';
 import { contentPath, putContent } from '@/server/storage';
 
 /** The body is the image itself. */
@@ -10,6 +10,7 @@ export const POST = route(async (request) => {
   const { address } = requireSession(request);
   const db = await requireDb();
   await limit(db, 'asset', address, 20, 3600);
+  await limit(db, 'asset-caller', callerKey(request), 60, 3600); // new wallets are free
   const image = await normalizeImage(await readBytes(request, MAX_IMAGE_BYTES));
   const digest = await putContent(image.bytes);
   await db.query(

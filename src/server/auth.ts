@@ -34,6 +34,7 @@ export type SignInProof = { nonce: string; address: string; publicKey: Uint8Arra
 /** Spends the nonce first, so one challenge allows one attempt however many requests race for it. */
 export async function verifyChallenge(db: Db, origin: string, proof: SignInProof): Promise<Session> {
   const failed = () => new ApiError(401, 'sign_in_failed', 'The sign-in could not be confirmed. Start again and sign the new message.');
+  if (!/^[0-9a-f]{32}$/.test(proof.nonce)) throw failed(); // Postgres refuses some characters with an error
   const now = new Date();
   const { rows } = await db.query<{ network: PublicNetwork; input: SignInInput }>(
     'update challenges set consumed_at = $2 where nonce = $1 and consumed_at is null and expires_at > $2 returning network, input', [proof.nonce, now]);
@@ -44,6 +45,7 @@ export async function verifyChallenge(db: Db, origin: string, proof: SignInProof
   const valid = (Object.keys(want) as (keyof typeof want)[]).every((k) => input[k] === want[k])
     && isAddress(proof.address)
     && encodeBase58(proof.publicKey) === proof.address
+    && proof.signature.length === 64 // the verifier throws on any other length
     && sameBytes(createSignInMessage(input), proof.signedMessage)
     && verifySignIn(input, { account: { address: proof.address, publicKey: proof.publicKey, chains: [], features: [] }, signedMessage: proof.signedMessage, signature: proof.signature });
   if (!valid) throw failed();

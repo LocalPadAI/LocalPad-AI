@@ -81,7 +81,7 @@ export async function prepareLaunch(db: Db, origin: string, session: Session, bo
     costs: await simulate(rpc, wire, mint, session.address),
   };
   await db.query(
-    `update launches set state = 'prepared', prepared = $3, last_valid_block_height = $4, updated_at = now() where owner = $1 and idempotency_key = $2 and state <> 'confirmed'`,
+    `update launches set state = 'prepared', prepared = $3, last_valid_block_height = $4, updated_at = now() where owner = $1 and idempotency_key = $2 and state <> 'confirmed' and coalesce(last_valid_block_height, 0) <= $4`,
     [session.address, body.idempotencyKey, JSON.stringify(prepared), latest.lastValidBlockHeight]);
   return prepared;
 }

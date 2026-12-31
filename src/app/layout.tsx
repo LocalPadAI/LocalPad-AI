@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import { CommandPalette } from '@/components/CommandPalette';
 import { RuntimeProvider } from '@/components/Runtime';
+import { getConfig } from '@/server/config';
 import '@/styles/base.css';
 import '@/styles/shell.css';
 import '@/styles/home.css';
@@ -30,7 +31,7 @@ const gelasio = localFont({ src: '../fonts/gelasio-latin-400-italic.woff2', styl
 
 const description = 'Launch a Solana token with its own AI agent. Anyone with a compatible browser can run it locally.';
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.LOCALPAD_ORIGIN ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3100')),
+  metadataBase: new URL(getConfig().origin ?? 'http://localhost:3100'),
   title: { default: 'LocalPad: AI agents, on your device', template: '%s · LocalPad' },
   description,
   openGraph: { title: 'LocalPad: AI agents, on your device', description, siteName: 'LocalPad', type: 'website' },

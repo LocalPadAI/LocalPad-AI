@@ -36,7 +36,7 @@ export function ReviewDetails({ draft, manifest: m, problems, onGo }: { draft: D
   const { target } = draft;
   const image = useDraftImage(target.kind === 'new' ? draft.imageId : null);
   const links = cleanLinks(draft.links);
-  const listed = ([['Website', links.website], ['X', links.x], ['Telegram', links.telegram]] as const).filter(([, url]) => url);
+  const listed = ([['X', links.x], ['Telegram', links.telegram]] as const).filter(([, url]) => url);
   const description = normalizeText(draft.description);
   const { profile } = resolveProfile(m.runtimeProfile);
   return (

@@ -1,4 +1,5 @@
-import { createHmac } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
+import { isIPv6 } from 'node:net';
 import { PUBLIC_NETWORKS, type PublicNetwork } from '@/lib/manifest';
 import { isAddress } from '@/lib/solana/base58';
 import type { z } from 'zod';
@@ -101,7 +102,14 @@ export async function readJson<T>(request: Request, schema: z.ZodType<T>, max = 
 export function callerKey(request: Request): string {
   // The last entry is the one our own proxy added. Earlier entries are whatever the caller claimed.
   const ip = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'local';
-  return createHmac('sha256', getConfig().sessionSecret ?? 'localpad').update(`caller:${ip}`).digest('base64url').slice(0, 22);
+  const key = getConfig().sessionSecret ?? (processState.devSecret ??= randomBytes(32).toString('hex'));
+  return createHmac('sha256', key).update(`caller:${isIPv6(ip) && !ip.includes('.') ? prefix64(ip) : ip}`).digest('base64url').slice(0, 22);
+}
+
+/** One IPv6 customer holds at least a /64, so that half of the address is the caller. */
+function prefix64(ip: string): string {
+  const [head, tail] = ip.split('::').map((half) => half.split(':').filter(Boolean)) as [string[], string[]?];
+  return [...head, ...new Array<string>(tail ? 8 - head.length - tail.length : 0).fill('0'), ...(tail ?? [])].slice(0, 4).join(':');
 }
 
 const tooMany = (seconds: number) => new ApiError(429, 'too_many', 'Too many tries. Wait a little and try again.', { 'retry-after': String(seconds) });

@@ -20,7 +20,7 @@ export type SignedInSession = { address: string; network: PublicNetwork; expires
 export type PublicationProof = { digest: string; signature: string; signedMessage: string; creator: string; uri: string };
 export type AgentDetail = { agent: PublishedAgent; proof: PublicationProof; revisions: { revision: number; digest: string; createdAt: string }[] };
 export type UploadedAsset = { digest: string; uri: string; width: number; height: number; bytes: number };
-export type PublicationRequest = { idempotencyKey: string; expectedRevision: number; manifest: Manifest; signedMessage: string; signature: string };
+export type PublicationRequest = { idempotencyKey: string; expectedRevision: number; manifest: Manifest; signedMessage: string; signature: string; creationSignature?: string };
 export type LaunchRequest = { idempotencyKey: string; manifest: Manifest; description: string; imageDigest: string; links: { twitter?: string; telegram?: string } };
 export type ReportReason = 'impersonation' | 'scam' | 'harmful' | 'other';
 
@@ -68,8 +68,12 @@ export async function getAgent(network: PublicNetwork, mint: string): Promise<Re
 
 export const readMint = (network: PublicNetwork, mint: string) => request<MintRead>(`/api/mint/${target(network, mint)}`);
 
-/** `ok` means the check ran. Read `status` for its outcome: only `proven` allows publishing. */
-export const getCreatorEvidence = (network: PublicNetwork, mint: string) => request<CreatorEvidence>(`/api/mint/${target(network, mint)}/creator`);
+/**
+ * `ok` means the check ran. Read `status` for its outcome: only `proven` allows publishing. `signature`
+ * names the creation, for a mint with too much history to search.
+ */
+export const getCreatorEvidence = (network: PublicNetwork, mint: string, signature?: string) =>
+  request<CreatorEvidence>(`/api/mint/${target(network, mint)}/creator${signature ? `?signature=${encodeURIComponent(signature)}` : ''}`);
 
 export const getSession = () => request<{ session: SignedInSession | null }>('/api/auth/session');
 export const signOut = () => post<{ session: null }>('/api/auth/logout', {});

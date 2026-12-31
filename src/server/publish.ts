@@ -14,6 +14,9 @@ import { contentPath, putContent } from './storage';
 
 export const idempotencyKey = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/);
 
+/** The transaction that created a mint, when its creator names it. It is checked like one we found. */
+export const creationSignature = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/);
+
 export const publicationBody = z.strictObject({
   idempotencyKey,
   /** The revision this one replaces. 0 when the mint has no agent yet. */
@@ -23,6 +26,7 @@ export const publicationBody = z.strictObject({
   signedMessage: z.string().max(2000),
   /** base58, 64 bytes. */
   signature: z.string().max(96),
+  creationSignature: creationSignature.optional(),
 });
 export type PublicationBody = z.infer<typeof publicationBody>;
 
@@ -69,7 +73,7 @@ export async function publish(db: Db, origin: string, session: Session, body: Pu
   const known = await db.query<{ signature: string }>(
     `select creation_signature as signature from revisions where network = $1 and mint = $2 and revision = 1
      union all select tx_signature from launches where network = $1 and mint = $2 and tx_signature is not null limit 1`, [network, mint]);
-  const evidence = await findCreatorEvidence(getRpc(network), mint, known.rows[0]?.signature);
+  const evidence = await findCreatorEvidence(getRpc(network), mint, known.rows[0]?.signature ?? body.creationSignature);
   if (evidence.status !== 'proven') throw new ApiError(403, 'creator_unproven', `${evidence.message} You can keep the draft on this device.`);
   if (evidence.creator !== session.address) throw new ApiError(403, 'not_creator', 'Another wallet created this mint. Holding its tokens does not give edit rights.');
 

@@ -35,7 +35,7 @@ export function getConfig(env: Record<string, string | undefined> = process.env)
     publish,
     launch,
     broadcast: launch && on('LOCALPAD_BROADCAST_ENABLED'),
-    origin: readOrigin(env.LOCALPAD_ORIGIN ?? (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined)),
+    origin: readOrigin(env.LOCALPAD_ORIGIN || (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined)),
     sessionSecret: secret ?? (production ? null : (processState.devSecret ??= randomBytes(32).toString('hex'))),
     databaseUrl,
     pglite: !production && !databaseUrl && env.LOCALPAD_DB === 'pglite',

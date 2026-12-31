@@ -203,22 +203,22 @@ export function exportName(draft: Draft): string {
   return `${slug || 'agent'}.localpad.json`;
 }
 
-// Looser than a manifest, because an unfinished draft is a fair thing to export. The caps only stop abuse.
-const loose = (max: number) => z.string().max(max);
+// Looser than a manifest, because an unfinished or overlong draft is a fair thing to export. The file size is the cap.
+const loose = z.string();
 const network = z.enum(PUBLIC_NETWORKS);
 const envelopeSchema = z.strictObject({
   format: z.literal(DRAFT_FORMAT),
   exportedAt: z.string().max(40),
   draft: z.strictObject({
-    target: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('new') }), z.strictObject({ kind: z.literal('existing'), network, mint: loose(200) })]),
+    target: z.discriminatedUnion('kind', [z.strictObject({ kind: z.literal('new') }), z.strictObject({ kind: z.literal('existing'), network, mint: loose })]),
     network,
-    description: loose(8000),
-    links: z.strictObject({ website: loose(2000), x: loose(2000), telegram: loose(2000) }),
+    description: loose,
+    links: z.strictObject({ website: loose, x: loose, telegram: loose }),
     manifest: z.strictObject({
       schemaVersion: z.literal(1), revision: z.number().int().min(1), network: z.literal('fixture'), mint: z.null(), creator: z.null(),
-      name: loose(400), symbol: loose(400), role: loose(1000), instructions: loose(20_000),
-      starterPrompts: z.array(loose(1000)).max(LIMITS.prompts),
-      knowledge: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9_-]{1,48}$/), title: loose(1000), body: loose(20_000) })).max(LIMITS.notes),
+      name: loose, symbol: loose, role: loose, instructions: loose,
+      starterPrompts: z.array(loose).max(LIMITS.prompts),
+      knowledge: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9_-]{1,48}$/), title: loose, body: loose })).max(LIMITS.notes),
       capabilities: z.array(z.enum(CAPABILITIES)),
       runtimeProfile: z.enum(RUNTIME_PROFILES),
     }),

@@ -84,7 +84,7 @@ async function resolveRef(key: string): Promise<StoredItem> {
   if (known) return { key, agent: known, gone: false };
   try {
     const response = await fetch(`/api/agents/${encodeURIComponent(space)}/${encodeURIComponent(id ?? '')}`, { headers: { accept: 'application/json' } });
-    if (!response.ok) return { key, agent: null, gone: response.status === 404 };
+    if (!response.ok) return { key, agent: null, gone: response.status === 404 || response.status === 410 };
     const agent = agentFromPublished(((await response.json()) as { agent: PublishedAgent }).agent);
     resolved.set(key, agent);
     return { key, agent, gone: false };

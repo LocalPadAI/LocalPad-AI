@@ -16,6 +16,12 @@ const STOP = new Set(
   ('a about above after again all also am an and any are as at be because been before being but by can could did do does doing down during each few for from further get give go going got had has have having he her here hers him his how i if in into is it its just know let like look many may me mean means might more most much must my need no not now of off on once one only or other our out over own please same say she should show so some such tell than that the their them then there these they thing things this those through to too under until up us use very want was way we week what when where which while who whom why will with work works would yes you your today currently tomorrow yesterday explain long time kind myself yourself itself')
     .split(' '),
 );
+/** The same for Chinese and Japanese: question words and grammar, which match every note. */
+const STOP_CJK = new Set('什么 什麼 时候 時候 哪里 哪裡 哪个 怎么 怎麼 如何 为什么 為什麼 多少 可以 是否 我们 我們 你们 你們 这个 這個 那个 那個 です ます ですか ますか いつ どこ なに なぜ どう どの どんな から まで する した して ある いる この その あの こと もの ください'.split(' '));
+/** These are written without spaces, so the browser's own dictionary splits them. */
+const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ja', { granularity: 'word' }) : null;
+const split = (run: string) => (segmenter && UNSPACED.test(run) ? [...segmenter.segment(run)].map((s) => s.segment).filter((w) => !STOP_CJK.has(w)) : [run]);
 
 /** Small suffix stripper. Enough to line up hours/hour, changed/change and drafts/draft. */
 export function stem(word: string): string {
@@ -31,7 +37,8 @@ export function stem(word: string): string {
 }
 
 export function terms(text: string, ignore: ReadonlySet<string> = new Set()): string[] {
-  return (text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])
+  return (text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{M}\p{N}ー]+/gu) ?? [])
+    .flatMap(split)
     .filter((w) => w.length > 1 && !STOP.has(w))
     .map(stem)
     .filter((w) => !STOP.has(w) && !ignore.has(w));
@@ -63,14 +70,16 @@ export function chunkManifest(manifest: Manifest): Chunk[] {
 /** Sentence spans that do not split `17:00 UTC`, `e.g.` style abbreviations or decimals. */
 export function sentences(text: string): { text: string; start: number; end: number }[] {
   const out: { text: string; start: number; end: number }[] = [];
-  const re = /[^.!?\n]+(?:[.!?](?!\s+[\p{Lu}\p{N}"“]|\s*\n|\s*$)[^.!?\n]*)*[.!?]*[\s]*/gu;
+  const re = /[^.!?。！？\n]+(?:[.!?](?!\s+[\p{Lu}\p{N}"“]|\s*\n|\s*$)[^.!?。！？\n]*)*[.!?。！？]*[\s]*/gu;
   for (const m of text.matchAll(re)) if (m[0].trim()) out.push({ text: m[0].trim(), start: m.index, end: m.index + m[0].length });
   return out;
 }
 
 export function retrieve(manifest: Manifest, question: string): Excerpt[] {
   const ignore = new Set(terms(`${manifest.name} ${manifest.symbol}`));
-  const query = [...new Set(terms(question, ignore))];
+  const asked = terms(question, ignore);
+  // An agent can be named after its topic. When only its own name is left, the name is the question.
+  const query = [...new Set(asked.length ? asked : terms(question))];
   const chunks = chunkManifest(manifest);
   if (!query.length || !chunks.length) return [];
 
