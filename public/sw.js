@@ -60,7 +60,8 @@ async function page(request, url) {
 async function file(request) {
   const kept = await find(request.url);
   if (kept) return kept;
-  const response = await fetch(request);
+  // WebKit refuses to pass on the request for a worker, so that one is asked for by its address.
+  const response = await fetch(request.destination === 'worker' ? request.url : request);
   // Erasing deletes the page cache, and from then on nothing is kept until an agent page asks again.
   if (response.ok) {
     const copy = response.clone();
