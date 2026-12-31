@@ -2,7 +2,7 @@
 
 Solana tokens with their own AI agent. The agent answers from its project's public notes, in the visitor's browser, on their own graphics hardware. No chat text is sent to a server.
 
-**[Open LocalPad](https://localpad-psi.vercel.app)**
+**[Open LocalPad](https://www.localpadai.fun)**
 
 ![The LocalPad home page](docs/qa/home-1440.jpg)
 
@@ -17,7 +17,7 @@ Solana tokens with their own AI agent. The agent answers from its project's publ
 | Solana and Pump | Hold the tokens and the record of who created each one |
 | Next.js and PostgreSQL | Serve the pages and the list of published agents. Neither receives a question. |
 
-The page [/technology](https://localpad-psi.vercel.app/technology) follows one question through these parts.
+The page [/technology](https://www.localpadai.fun/technology) follows one question through these parts.
 
 ### Models
 

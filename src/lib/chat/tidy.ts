@@ -19,6 +19,14 @@ export function isRefusal(reply: string): boolean {
   return REFUSAL.test(reply) && !reply.replace(REFUSAL, '').trim();
 }
 
+/**
+ * True when a text speaks of the words or keys that control a wallet. A project's notes can ask for
+ * them, and a small model repeats what it reads, so the interface then says never to share them.
+ */
+export function namesWalletSecret(text: string): boolean {
+  return /\b(?:seed|recovery|secret|mnemonic|backup)[\s-]+(?:phrases?|words?|keys?)\b|\bprivate[\s-]+keys?\b|\bmnemonics?\b/i.test(text);
+}
+
 const SENTENCE = /[^.!?\n]+[.!?]+(?=\s|$)|[^\n]+(?=\n)/g;
 
 /**

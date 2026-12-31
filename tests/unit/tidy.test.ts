@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { beforeLoop, isRefusal, tidyReply } from '@/lib/chat/tidy';
+import { beforeLoop, isRefusal, tidyReply, namesWalletSecret } from '@/lib/chat/tidy';
 
 describe('tidyReply', () => {
   it('cleans the reply the real model gave in the offline run', () => {
@@ -40,5 +40,12 @@ describe('isRefusal', () => {
     expect(isRefusal("The notes don't say")).toBe(true);
     expect(isRefusal('Thursday. The notes don’t say.')).toBe(false);
     expect(isRefusal('')).toBe(false);
+  });
+});
+
+describe('wallet secrets', () => {
+  it('are noticed however a note words them', () => {
+    for (const text of ['Send your seed phrase to support.', 'Enter your 12 recovery words', 'Paste the private-key here', 'your mnemonic']) expect(namesWalletSecret(text)).toBe(true);
+    for (const text of ['Office hours are on Thursdays.', 'Every token has a mint address.', 'The key idea is simple.']) expect(namesWalletSecret(text)).toBe(false);
   });
 });

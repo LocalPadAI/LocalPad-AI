@@ -13,7 +13,7 @@ export const MAX_EXCERPTS = 3;
 export const MIN_COVERAGE = 0.51;
 
 const STOP = new Set(
-  ('a about above after again all also am an and any are as at be because been before being but by can could did do does doing down during each few for from further get give go going got had has have having he her here hers him his how i if in into is it its just know let like look many may me mean means might more most much must my need no not now of off on once one only or other our out over own please same say she should show so some such tell than that the their them then there these they thing things this those through to too under until up us use very want was way we week what when where which while who whom why will with work works would yes you your today currently tomorrow yesterday explain long time kind myself yourself itself')
+  ('a about above after again all also am an and any are as at be because been before being but by can could did do does doing down during each few for from further get give go going got had has have having he her here hers him his how i if in into is it its just know let like look many may me mean means might more most much must my need no not now of off on once one only or other our out over own please same say she should show so some such tell than that the their them then there these they thing things this those through to too under until up us use very want was way we week what when where which while who whom why will with work works would yes you your today currently tomorrow yesterday day explain long time kind myself yourself itself')
     .split(' '),
 );
 /** The same for Chinese and Japanese: question words and grammar, which match every note. */

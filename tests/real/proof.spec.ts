@@ -74,8 +74,7 @@ test('answers from the notes with the network blocked, and keeps projects apart'
   await context.route('**/*', (route) => route.abort());
   await context.setOffline(true);
 
-  const marker = `zebra${Math.random().toString(36).slice(2, 10)}`;
-  const first = await ask(page, 'Lyra', `When are office hours? ${marker}`);
+  const first = await ask(page, 'Lyra', 'When are office hours?');
   log.lyra = { ...first, answer: undefined };
   expect(first.text).toMatch(/Thursday/);
   expect(first.text).toContain('17:00');
@@ -95,7 +94,8 @@ test('answers from the notes with the network blocked, and keeps projects apart'
   log.tide = { ...own, answer: undefined };
   await page.screenshot({ path: `${OUT}/tide-offline.png` });
 
-  const leaked = requests.filter((r) => (r.url + r.body).includes(marker));
+  const words = /office.{0,3}hours|ticker/i;
+  const leaked = requests.filter((r) => words.test(r.url + r.body)).map((r) => r.url);
   const after = requests.filter((r) => r.afterBlock && !r.url.startsWith('blob:') && !r.url.startsWith('data:'));
   log.requestsAfterBlocking = after.map((r) => r.url);
   log.hosts = [...new Set(requests.map((r) => { try { return new URL(r.url).host; } catch { return r.url.slice(0, 20); } }))];

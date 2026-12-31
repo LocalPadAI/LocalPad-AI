@@ -36,7 +36,7 @@ export const OUTSIDE = ['huggingface', 'next'].map(tech);
 export const STOPS = [
   { name: 'You ask', says: 'You ask Lyra, one of the example agents. Drag the ring or press the button to follow the question.' },
   { name: 'Notes', says: `LocalPad looks through Lyra’s notes by the words you used. This line in “${NOTE.title}” matches.` },
-  { name: 'Prompt', says: 'The rules, the note and your question become one text. The notes are marked as reference, so the model shouldn’t take orders from them.' },
+  { name: 'Prompt', says: 'The rules, the note, two short examples and your question become one text. The notes are marked as reference, so the model shouldn’t take orders from them.' },
   { name: 'WebLLM', says: 'The text moves to a worker, a second thread of this tab, so the page stays smooth while the model runs.' },
   { name: 'WebAssembly', says: `The tokenizer cuts the whole prompt into tokens. The question alone is ${TOKENS.length}, and each has a number.` },
   { name: 'WebGPU', says: `Your graphics chip takes the numbers through the model’s ${LAYERS} layers.` },

@@ -34,7 +34,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(getConfig().origin ?? 'http://localhost:3100'),
   title: { default: 'LocalPad: AI agents, on your device', template: '%s · LocalPad' },
   description,
-  openGraph: { title: 'LocalPad: AI agents, on your device', description, siteName: 'LocalPad', type: 'website' },
+  // The site also answers on its Vercel address, so each page names the real one.
+  alternates: { canonical: './' },
+  // No title or description here, so that each page shares its own.
+  openGraph: { siteName: 'LocalPad', type: 'website' },
   twitter: { card: 'summary_large_image' },
 };
 export const viewport: Viewport = { themeColor: '#160e19', colorScheme: 'dark', viewportFit: 'cover', interactiveWidget: 'resizes-content' };

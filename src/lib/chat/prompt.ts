@@ -1,6 +1,6 @@
 import type { Manifest } from '@/lib/manifest';
 import type { ChatMessage } from '@/lib/engine/types';
-import type { Excerpt } from '@/lib/retrieval';
+import { sentences, terms, type Excerpt } from '@/lib/retrieval';
 
 export type Mode = 'ask' | 'draft';
 export const REPLY_TOKENS: Record<Mode, number> = { ask: 180, draft: 420 };
@@ -31,6 +31,31 @@ function user(text: string, mode: Mode, excerpts: readonly Excerpt[]): string {
   return mode === 'ask' ? `${block}Question: ${text}` : `${block}Request: ${text}\nWrite the text now.`;
 }
 
+/** Every sentence of the excerpt that shares the most words with the question. */
+function closest(question: string, excerpt: Excerpt): string {
+  const asked = new Set(terms(question));
+  const list = sentences(excerpt.text).map((s) => ({ text: s.text, n: terms(s.text).filter((t) => asked.has(t)).length }));
+  const top = Math.max(...list.map((s) => s.n));
+  return list.filter((s) => s.n === top).map((s) => s.text).join(' ');
+}
+
+/**
+ * Two worked examples about the notes just found: one refused, one answered. Without them the model
+ * refused ordinary questions and repeated the refusal until it ran out of room. Their only facts come
+ * from those notes, because examples about anything else turned up in the answers.
+ */
+function askTurns(text: string, excerpts: readonly Excerpt[]): ChatMessage[] {
+  const [first] = excerpts;
+  if (!first) return [{ role: 'user', content: user(text, 'ask', excerpts) }];
+  return [
+    { role: 'user', content: user('What is the capital of France?', 'ask', excerpts) },
+    { role: 'assistant', content: 'The notes don’t say.' },
+    { role: 'user', content: user(`What does “${first.title}” say?`, 'ask', []) },
+    { role: 'assistant', content: closest(text, first) },
+    { role: 'user', content: user(text, 'ask', []) },
+  ];
+}
+
 export class PromptTooLongError extends Error {}
 
 /**
@@ -53,7 +78,7 @@ export async function buildPrompt(input: {
     const messages: ChatMessage[] = [
       { role: 'system', content: system(input.manifest, input.mode) },
       ...(previous ? [{ role: 'user', content: previous.request } as const, { role: 'assistant', content: previous.reply } as const] : []),
-      { role: 'user', content: user(input.text, input.mode, excerpts) },
+      ...(input.mode === 'ask' ? askTurns(input.text, excerpts) : [{ role: 'user', content: user(input.text, 'draft', excerpts) } as const]),
     ];
     if ((await input.countTokens(messages.map((m) => m.content).join('\n'))) <= budget) return { messages, excerpts };
     if (previous) previous = null;

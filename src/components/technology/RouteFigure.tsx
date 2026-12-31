@@ -210,6 +210,7 @@ export function RouteFigure({ prompt, recorded }: { prompt: Prompt; recorded: st
         <details>
           <summary>Read the whole prompt</summary>
           <p className="plain">{prompt.rules}{prompt.asked}</p>
+          <p className="field-hint">The first two questions are examples LocalPad adds. They show the model when to refuse and how to stay close to the note.</p>
         </details>
       </div>
     </section>

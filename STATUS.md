@@ -1,6 +1,6 @@
 # Status
 
-Live at https://localpad-psi.vercel.app.
+Live at https://www.localpadai.fun.
 
 ## Finished
 
@@ -28,7 +28,7 @@ Live at https://localpad-psi.vercel.app.
 
 ## Before a release
 
-1. Attach the domain in Vercel, then set `LOCALPAD_ORIGIN` to it. Sign-in messages are tied to that address.
+1. Set `LOCALPAD_ORIGIN` to `https://www.localpadai.fun`. Sign-in messages are tied to that address. Until then the site uses the address Vercel reports.
 2. Run an agent on real hardware: a laptop and a phone, in Chrome, Edge and Safari. `QA.md` lists what is untested.
 3. Publish one agent on devnet with a real wallet extension.
 4. Have the registry and the launch transaction reviewed by someone independent.

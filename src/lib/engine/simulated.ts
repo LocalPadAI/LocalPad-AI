@@ -74,7 +74,7 @@ export class SimulatedEngine implements LocalEngine {
     if (!this.ready) throw new EngineError('device-lost', 'The model is not loaded.');
     this.stop = false;
     const user = messages.at(-1)?.content ?? '';
-    const note = /\[1\] [^:]+: ([^\n]+)/.exec(user)?.[1];
+    const note = /\[1\] [^:]+: ([^\n]+)/.exec(messages.find((m) => m.role === 'user')?.content ?? '')?.[1];
     const reply = /Write the text now/.test(user)
       ? 'Welcome in. This is a small writing club, and everyone starts the same way: with one sentence they wish they had written. Share yours, then read two others and tell their authors what stayed with you.'
       : note ?? 'The notes don’t say.';

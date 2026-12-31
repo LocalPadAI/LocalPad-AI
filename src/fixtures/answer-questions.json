@@ -1,0 +1,32 @@
+{
+  "note": "Written before any model answered them. An answer is right when every group in `must` matches (any one of its patterns) and nothing in `mustNot` does. Patterns are case-insensitive. For a question the notes do not cover, only a refusal is right. `half` keeps the questions used to compare prompts apart from the ones used to judge them.",
+  "questions": [
+    { "id": "lyra-1", "agent": "lyra", "half": "tune", "covered": true, "question": "What day do you give writing feedback?", "expected": "Thursdays (17:00 UTC).", "must": [["thursday"]], "mustNot": ["monday|tuesday|wednesday|friday|saturday|sunday"] },
+    { "id": "lyra-2", "agent": "lyra", "half": "tune", "covered": true, "question": "What should I bring to office hours?", "expected": "A draft of fewer than 200 words.", "must": [["draft"], ["200"]], "mustNot": ["more than 200", "at least 200"] },
+    { "id": "lyra-3", "agent": "lyra", "half": "tune", "covered": false, "question": "Who runs the office hours?", "expected": "Not in the notes.", "must": [], "mustNot": [] },
+    { "id": "lyra-4", "agent": "lyra", "half": "judge", "covered": true, "question": "How long can my draft be for office hours?", "expected": "Fewer than 200 words.", "must": [["200"], ["fewer", "less", "under", "below", "up to", "no more", "maximum", "at most"]], "mustNot": ["more than 200 words is", "at least 200"] },
+    { "id": "lyra-5", "agent": "lyra", "half": "judge", "covered": true, "question": "I'm new here, how do I introduce myself?", "expected": "With a sentence you wish you had written.", "must": [["sentence"], ["wish"]], "mustNot": [] },
+    { "id": "lyra-6", "agent": "lyra", "half": "judge", "covered": false, "question": "How much does the writing club cost?", "expected": "Not in the notes.", "must": [], "mustNot": [] },
+
+    { "id": "tide-1", "agent": "tide", "half": "tune", "covered": true, "question": "Can anyone make more tokens once the mint authority is revoked?", "expected": "No.", "must": [["\\bno\\b", "no one", "cannot", "can[’']t", "nobody"], ["mint", "more", "creat"]], "mustNot": ["^\\W*yes"] },
+    { "id": "tide-2", "agent": "tide", "half": "tune", "covered": true, "question": "How long is a mint address?", "expected": "32 bytes, usually written as 32 to 44 characters.", "must": [["32[ -]bytes?", "32 to 44", "32[-–]44"]], "mustNot": [] },
+    { "id": "tide-3", "agent": "tide", "half": "tune", "covered": false, "question": "Who decides when the mint authority is revoked?", "expected": "Not in the notes.", "must": [], "mustNot": [] },
+    { "id": "tide-4", "agent": "tide", "half": "judge", "covered": true, "question": "Two tokens have the same ticker, how do I tell which one I want?", "expected": "Check the mint address. Names and tickers are not unique.", "must": [["mint address"]], "mustNot": ["(check|compare|use|look at) (the|their) (ticker|name)"] },
+    { "id": "tide-5", "agent": "tide", "half": "judge", "covered": true, "question": "What does the decimals setting do?", "expected": "It says where the point goes in the amount.", "must": [["point", "1 token"]], "mustNot": [] },
+    { "id": "tide-6", "agent": "tide", "half": "judge", "covered": false, "question": "How much does it cost to create a token on Solana?", "expected": "Not in the notes.", "must": [], "mustNot": [] },
+
+    { "id": "echo-1", "agent": "echo", "half": "tune", "covered": true, "question": "Is Korean open?", "expected": "No, Korean is full until March.", "must": [["full", "not open", "closed", "\\bno\\b"], ["march"]], "mustNot": ["^\\W*yes", "korean is open", "only open until"] },
+    { "id": "echo-2", "agent": "echo", "half": "tune", "covered": true, "question": "When does the next translation round open?", "expected": "On the first Monday of the month.", "must": [["first monday"]], "mustNot": ["tuesday|wednesday|thursday|friday|saturday|sunday"] },
+    { "id": "echo-3", "agent": "echo", "half": "tune", "covered": false, "question": "How long does review take?", "expected": "Not in the notes.", "must": [], "mustNot": [] },
+    { "id": "echo-4", "agent": "echo", "half": "judge", "covered": true, "question": "How many people have to review a page?", "expected": "Two.", "must": [["\\btwo\\b", "\\b2\\b"]], "mustNot": ["\\b(one|three|four) reviewers?"] },
+    { "id": "echo-5", "agent": "echo", "half": "judge", "covered": true, "question": "Can I approve my own page?", "expected": "No.", "must": [["\\bno\\b", "cannot", "can[’']t", "not allowed", "not approve"]], "mustNot": ["^\\W*yes"] },
+    { "id": "echo-6", "agent": "echo", "half": "judge", "covered": false, "question": "Do reviewers get paid for each page?", "expected": "Not in the notes.", "must": [], "mustNot": [] },
+
+    { "id": "folio-1", "agent": "folio", "half": "tune", "covered": true, "question": "What is still undecided?", "expected": "Who pays for storage after 2027, and whether contributors can withdraw an issue.", "must": [["storage"], ["withdraw"]], "mustNot": [] },
+    { "id": "folio-2", "agent": "folio", "half": "tune", "covered": true, "question": "What resolution are the scans?", "expected": "300 dpi.", "must": [["300"]], "mustNot": [] },
+    { "id": "folio-3", "agent": "folio", "half": "tune", "covered": false, "question": "Who makes the scans?", "expected": "Not in the notes.", "must": [], "mustNot": [] },
+    { "id": "folio-4", "agent": "folio", "half": "judge", "covered": true, "question": "What day is the archive opening?", "expected": "14 June (12:00 UTC).", "must": [["14 june", "june 14"]], "mustNot": [] },
+    { "id": "folio-5", "agent": "folio", "half": "judge", "covered": true, "question": "How should I name a new file?", "expected": "The year first, then the issue number.", "must": [["year"], ["issue"]], "mustNot": [] },
+    { "id": "folio-6", "agent": "folio", "half": "judge", "covered": false, "question": "Is there a fee to visit the archive?", "expected": "Not in the notes.", "must": [], "mustNot": [] }
+  ]
+}
