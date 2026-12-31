@@ -20,7 +20,7 @@ test('arrow keys and a swipe change the agent in the strip', async ({ page }) =>
   await page.mouse.down();
   await page.mouse.move(strip.x + 90, y, { steps: 6 });
   await page.mouse.up();
-  await expect(page.getByRole('button', { name: 'Try Lyra' })).toBeVisible();
+  await expect(page.locator('.hero-actions button')).toHaveText('Try Lyra'); // names the agent that is shown instead, if it fails
   await expect(page.getByRole('region', { name: 'Example agents' }).getByRole('status')).toHaveText('Lyra. Answers what buyers ask.');
 });
 

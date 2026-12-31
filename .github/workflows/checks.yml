@@ -29,3 +29,11 @@ jobs:
       - run: npm run build:test
       - run: npm run test:e2e
       - run: npm run test:publish
+      - name: Keep what the page showed when a test failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed-browser-tests
+          path: test-results/**/error-context.md
+          if-no-files-found: ignore
+          retention-days: 30
