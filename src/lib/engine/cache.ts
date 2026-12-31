@@ -5,7 +5,7 @@ const MODEL = 'webllm/model';
 const CONFIG = 'webllm/config';
 const STORES = [MODEL, CONFIG, 'webllm/wasm'];
 
-export const wasmUrl = (profile: ModelProfile) => `${location.origin}/models/${profile.wasm}`;
+export const wasmUrl = (profile: ModelProfile) => `${location.origin}/models/${profile.wasm}?v=${encodeURIComponent(profile.integrity.model_lib.slice(-12))}`;
 
 export async function isModelCached(profile: ModelProfile): Promise<boolean> {
   if (typeof caches === 'undefined' || !(await caches.has(MODEL))) return false;
@@ -40,7 +40,7 @@ export async function removeModelFiles(profile: ModelProfile): Promise<void> {
     if (!(await caches.has(name))) continue;
     const store = await caches.open(name);
     for (const request of await store.keys()) {
-      if (request.url.startsWith(profile.base) || request.url === wasmUrl(profile)) await store.delete(request);
+      if (request.url.startsWith(profile.base) || request.url.startsWith(`${location.origin}/models/${profile.wasm}`)) await store.delete(request);
     }
   }
 }

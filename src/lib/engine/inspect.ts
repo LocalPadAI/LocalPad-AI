@@ -22,12 +22,15 @@ export const seconds = (s: number) => (s < 0.1 ? `${Math.round(s * 1000)} ms` : 
 export const speed = (n: number) => `${n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : count(Math.round(n))} tokens/s`;
 const NEED = (bytes: number) => `Needs ${formatBytes(bytes)}`;
 
-/** Only what WebLLM or the browser reported. Nothing here is estimated. */
-export function inspect(state: EngineState): Inspection {
+/**
+ * Only what WebLLM or the browser reported. Nothing here is estimated. With a session, the figures of
+ * the last answer are left out when another conversation got it.
+ */
+export function inspect(state: EngineState, sessionId?: string): Inspection {
   const simulated = state.kind === 'simulated';
   const model = state.profile ?? DEFAULT_PROFILE;
   const loaded = state.phase === 'ready';
-  const run = simulated ? null : state.lastRun;
+  const run = simulated || (sessionId && state.lastRun?.sessionId !== sessionId) ? null : state.lastRun;
   const blank = simulated ? 'Simulated engine. No model ran.' : !loaded ? 'No model is loaded.' : state.generating ? 'Measured when this answer ends.' : 'Ask something first.';
   const measured = (value: number | null | undefined, show: (n: number) => string, why = 'WebLLM didn’t report it.'): Pick<Reading, 'value' | 'why'> =>
     value === null || value === undefined ? { value: null, why: run ? why : blank } : { value: show(value) };
@@ -44,7 +47,7 @@ export function inspect(state: EngineState): Inspection {
       { id: 'first', label: 'First token', ...measured(run?.firstTokenSeconds, seconds) },
       { id: 'prompt', label: 'Reading the prompt', ...measured(run?.promptPerSecond, speed) },
       { id: 'reply', label: 'Writing the reply', ...measured(run?.replyPerSecond, speed, 'The reply was too short to time.') },
-      { id: 'context', label: 'Context in use', ...measured(context?.used, (n) => `${count(n)} of ${count(context!.window)} tokens`, 'A follow-up draft keeps part of the last one, and WebLLM counts only the new part.') },
+      { id: 'context', label: 'Context in use', ...measured(context?.used, (n) => `${count(n)} of ${count(context!.window)} tokens`) },
     ],
     model: modelReadings(state, model, simulated, loaded),
     graphics: simulated ? [{ id: 'gpu', label: 'Graphics adapter', value: null, why: 'Simulated engine. Your hardware was not read.' }] : graphicsReadings(state.device, model),

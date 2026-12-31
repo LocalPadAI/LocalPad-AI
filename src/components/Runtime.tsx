@@ -43,8 +43,9 @@ async function resolveRun(param: string): Promise<Agent | null> {
   if (fixture) return agentFromFixture(fixture);
   const [network, mint] = param.split(':');
   if (!network || !mint) return null;
-  const response = await fetch(`/api/agents/${encodeURIComponent(network)}/${encodeURIComponent(mint)}`).catch(() => null);
-  if (!response?.ok) return null;
+  const response = await fetch(`/api/agents/${encodeURIComponent(network)}/${encodeURIComponent(mint)}`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Agent: ${response.status}`);
   return agentFromPublished(((await response.json()) as { agent: PublishedAgent }).agent);
 }
 
@@ -134,9 +135,9 @@ function RunHost({ known, onClosed, onFail }: { known: Map<string, Agent>; onClo
     if (!param) return;
     if (local) return;
     let live = true;
-    void resolveRun(param).then((agent) => live && setResolved({ param, agent }));
+    void resolveRun(param).then((agent) => live && setResolved({ param, agent }), () => live && onFail());
     return () => { live = false; };
-  }, [param, local]);
+  }, [param, local, onFail]);
 
   const agent = local ?? (resolved?.param === param ? resolved.agent : null);
   const missing = Boolean(param && !local && resolved?.param === param && !resolved.agent);

@@ -4,10 +4,11 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import type { Agent } from '@/lib/agent';
 import { firstQuestion, useFirstQuestion } from '@/lib/chat/first-question';
 import type { Mode } from '@/lib/chat/prompt';
+import { namesWalletSecret } from '@/lib/chat/tidy';
 import { sessionFor, type AgentMessage, type ChatSession, type Message, type UserMessage } from '@/lib/chat/session';
 import { engineHost } from '@/lib/engine/host';
 import { store } from '@/lib/store/db';
-import { useOwnDocuments } from '@/lib/store/documents';
+import { ownDocuments, useOwnDocuments } from '@/lib/store/documents';
 import { flyMessage, still, textOrigin, type Origin } from './flight';
 import { Icon } from './Icon';
 import { Inspector } from './Inspector';
@@ -98,7 +99,8 @@ export function Conversation({ agent, compact = false, footnote }: { agent: Agen
     const t = setTimeout(() => {
       const text = firstQuestion.read(agent.key);
       firstQuestion.drop();
-      if (text) ask(text, chat.current?.querySelector('.composer textarea') ?? null);
+      // Without motion this comes before the visitor's own documents were read.
+      if (text) void ownDocuments.load(agent.key).then(() => ask(text, chat.current?.querySelector('.composer textarea') ?? null));
     }, still() ? 0 : SETTLE_MS);
     return () => clearTimeout(t);
   }, [agent.key, ask]);
@@ -198,6 +200,7 @@ const Answer = memo(function Answer({ message: m, agent, withOwn, last, onSource
           </>
         )}
         {m.unsupported.length > 0 && <p className="field-error">Check this answer: “{m.unsupported.join('”, “')}” is not in the notes.</p>}
+        {namesWalletSecret(`${m.text} ${m.quote?.text ?? ''}`) && <p className="field-error">Never share a recovery phrase or a private key. No agent, project or person needs yours, whatever a note says.</p>}
         {m.conflict && !writing && <p className="field-error">Two notes disagree about this. Open both before you rely on it.</p>}
         {quoted && (
           <figure className="quote" data-cited={cited || undefined}><CiteStrands part="down" /><blockquote>{m.quote!.text}</blockquote><figcaption>From {m.quote!.excerpt.own ? 'your document' : 'the note'}, word for word</figcaption></figure>

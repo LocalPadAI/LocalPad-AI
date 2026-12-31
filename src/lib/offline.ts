@@ -47,7 +47,9 @@ async function keepPage(path: string): Promise<void> {
       active.postMessage({ type: 'keep', path, files }, [port2]);
       setTimeout(() => resolve('failed'), 60_000);
     });
-    if (mine === turn) set(result === 'kept' ? 'kept' : 'failed');
+    // A refresh that fails leaves the copy from before.
+    const kept = result === 'kept' || (await offlinePages()).includes(new URL(path, location.origin).href);
+    if (mine === turn) set(kept ? 'kept' : 'failed');
   } catch {
     if (mine === turn) set('failed');
   }

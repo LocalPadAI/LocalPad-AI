@@ -24,7 +24,7 @@ export function RealRun() {
   const ready = engine.phase === 'ready';
   const last = messages.at(-1);
   const answer = last?.role === 'agent' ? last : null;
-  const now = inspect(engine);
+  const now = inspect(engine, session.id);
   const again = Boolean(answer) && !busy;
   return (
     <section className="tech-run" aria-labelledby="run-title">
@@ -40,7 +40,7 @@ export function RealRun() {
       <div className="tech-run-result">
         {now.simulated && ready && <p className="sim-notice">Simulated engine. It repeats the notes, and no model runs.</p>}
         <p className="tech-run-answer" aria-live="polite" aria-busy={busy}>
-          {answer ? answer.error?.message ?? (answer.text || 'Reading the prompt') : <span>{ready ? 'The answer will appear here.' : 'No model is loaded in this tab.'}</span>}
+          {answer ? answer.error?.message ?? (answer.text || (answer.status === 'stopped' ? 'Stopped before the first word.' : 'Reading the prompt')) : <span>{ready ? 'The answer will appear here.' : 'No model is loaded in this tab.'}</span>}
         </p>
         {answer && now.context && <><ContextThread context={now.context} /><ContextLegend context={now.context} /></>}
         {ready && <Readings list={answer && !busy ? now.answer : now.answer.map((r) => ({ ...r, value: null, why: busy ? 'Measured when this answer ends.' : now.simulated ? r.why : 'Ask the question first.' }))} label="Measured on this device" />}

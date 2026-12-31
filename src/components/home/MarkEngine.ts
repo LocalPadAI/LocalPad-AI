@@ -275,7 +275,7 @@ export function startMark(stage: HTMLElement, canvas: HTMLCanvasElement, first: 
     }
     draw();
     const still = !spring.moving && knot < 0.01 && Math.abs(lean.vx) + Math.abs(lean.vy) + Math.abs(pointer.x - lean.x) + Math.abs(pointer.y - lean.y) < 0.004;
-    if (!slow || !still) frame = requestAnimationFrame(tick);
+    if (!lost && (!slow || !still)) frame = requestAnimationFrame(tick);
   };
   const wake = () => {
     if (frame || !visible || lost) return;

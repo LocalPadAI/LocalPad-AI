@@ -8,7 +8,7 @@ export type EnginePhase = 'idle' | 'checking' | 'consent' | 'fetching' | 'compil
 /** One model on this device: how much of it is here, and why it can't run, if it can't. */
 export type ModelStanding = { stored: number; problem: EngineError | null };
 /** The last finished or stopped answer, as measured. */
-export type LastRun = RunTiming & { modelId: string; at: number; promptTokens: number | null; replyTokens: number | null };
+export type LastRun = RunTiming & { sessionId: string; modelId: string; at: number; promptTokens: number | null; replyTokens: number | null };
 
 export type EngineState = {
   phase: EnginePhase;
@@ -63,6 +63,8 @@ export class EngineHost {
     this.state = { ...this.state, ...patch };
     this.listeners.forEach((l) => l());
   }
+  private unloading: Promise<void> | null = null;
+  private wanted: ModelProfile | null = null;
   async files(): Promise<string[]> {
     return (await this.get()).files();
   }
@@ -103,11 +105,12 @@ export class EngineHost {
 
   /** Someone picked another model. The one in memory goes first; downloaded files stay. */
   async switchTo(profile: ModelProfile): Promise<void> {
+    this.wanted = profile;
     if (this.state.profile?.modelId === profile.modelId && !this.loading) return void this.check(profile);
     this.stop();
     await this.settled;
     await this.unload();
-    await this.check(profile);
+    if (this.wanted === profile) await this.check(profile);
   }
 
   /** Called only from an explicit button press. */
@@ -122,6 +125,8 @@ export class EngineHost {
     this.set({ phase: this.state.cached ? 'compiling' : 'fetching', profile, fraction: null, step: null, error: null, lastRun: null });
     try {
       const engine = await this.get();
+      // Another tab, or the browser, may have removed the files since the last look. A download needs its own yes.
+      if (this.state.cached && !(await engine.isCached(profile).catch(() => true))) return this.set({ phase: 'consent', cached: false });
       await engine.prepare(profile, {
         signal: controller.signal,
         onProgress: (p) => {
@@ -151,11 +156,18 @@ export class EngineHost {
 
   /** Counts with the model's own tokenizer. */
   async countTokens(text: string): Promise<number> {
-    return (await this.get()).countTokens(text);
+    try {
+      return await (await this.get()).countTokens(text);
+    } catch (cause) {
+      const error = toEngineError(cause);
+      // A graphics device can be lost between two answers. WebLLM unloads itself then and tells no one.
+      if (error.code !== 'too-long' && this.state.phase === 'ready') this.set({ phase: 'error', error });
+      throw error;
+    }
   }
 
   /** One generation at a time. Chunks that belong to an older request are dropped here. */
-  async *generate(request: StreamRequest): AsyncIterable<StreamChunk> {
+  async *generate(request: StreamRequest, wanted: () => boolean = () => true): AsyncIterable<StreamChunk> {
     const previous = this.turn;
     let release = () => {};
     this.turn = new Promise((r) => (release = r));
@@ -167,10 +179,11 @@ export class EngineHost {
       const engine = await this.get();
       if (this.lastSession !== request.sessionId) await engine.reset();
       this.lastSession = request.sessionId;
+      if (!wanted()) return; // stopped or erased while it waited for its turn
       for await (const chunk of engine.stream(request)) {
         if (chunk.requestId !== request.requestId || chunk.sessionId !== request.sessionId) continue;
         if (chunk.type === 'end' && chunk.timing && this.state.profile) {
-          this.set({ lastRun: { ...chunk.timing, modelId: this.state.profile.modelId, at: Date.now(), promptTokens: chunk.promptTokens, replyTokens: chunk.replyTokens } });
+          this.set({ lastRun: { ...chunk.timing, sessionId: chunk.sessionId, modelId: this.state.profile.modelId, at: Date.now(), promptTokens: chunk.promptTokens, replyTokens: chunk.replyTokens } });
         }
         yield chunk;
       }
@@ -197,7 +210,11 @@ export class EngineHost {
     if (this.state.phase === 'ready' && !this.active) await this.engine?.reset().catch(() => {});
   }
 
-  async unload(): Promise<void> {
+  /** Two at once share one, so the slower cannot end the model that was started after the faster. */
+  unload(): Promise<void> {
+    return (this.unloading ??= this.unloadNow().finally(() => (this.unloading = null)));
+  }
+  private async unloadNow(): Promise<void> {
     this.stop();
     await this.settled;
     await this.interrupt();
@@ -219,7 +236,7 @@ export class EngineHost {
     const engine = await this.get();
     await engine.clearCache(profile);
     await this.refresh();
-    if (chosen) this.set({ cached: false, error: null });
+    if (chosen) this.set({ cached: false });
   }
   /** Deletes the files of every model and leaves none in memory. */
   async removeAllModels(): Promise<void> {

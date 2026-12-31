@@ -121,7 +121,7 @@ export class ChatSession {
       });
       if (!current()) return;
       this.patch(messageId, { excerpts: prompt.excerpts });
-      const stream = this.host.generate({ sessionId: this.id, requestId, messages: prompt.messages, maxTokens: REPLY_TOKENS[mode], temperature: mode === 'ask' ? 0 : 0.6 });
+      const stream = this.host.generate({ sessionId: this.id, requestId, messages: prompt.messages, maxTokens: REPLY_TOKENS[mode], temperature: mode === 'ask' ? 0 : 0.6 }, current);
       for await (const chunk of stream) {
         if (!current() || (looped && chunk.type === 'text')) continue; // keep draining, so the next request finds the engine free
         if (chunk.type === 'text') {

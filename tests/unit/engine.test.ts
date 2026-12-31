@@ -109,13 +109,14 @@ const usage = { prompt_tokens: 210, completion_tokens: 31, total_tokens: 241, ex
 
 describe('the inspector', () => {
   it('reads WebLLM’s own figures, and leaves out what was not timed', () => {
-    expect(readTiming(usage, true)).toEqual({ firstTokenSeconds: 2, promptPerSecond: 105, replyPerSecond: 4.4321, contextTokens: 241 });
-    expect(readTiming({ ...usage, extra: { ...usage.extra, decode_tokens_per_s: 0 } }, false)).toMatchObject({ replyPerSecond: null, contextTokens: null });
+    expect(readTiming(usage)).toEqual({ firstTokenSeconds: 2, promptPerSecond: 105, replyPerSecond: 4.4321, contextTokens: 241 });
+    expect(readTiming({ ...usage, extra: { ...usage.extra, decode_tokens_per_s: 0 } })).toMatchObject({ replyPerSecond: null, contextTokens: 241 });
   });
   it('shows measured figures of the last answer', () => {
-    const now = inspect(state({ lastRun: { ...readTiming(usage, true), modelId: compact.modelId, at: 1, promptTokens: 210, replyTokens: 31 } }));
+    const now = inspect(state({ lastRun: { ...readTiming(usage), sessionId: 's', modelId: compact.modelId, at: 1, promptTokens: 210, replyTokens: 31 } }));
     expect(now.summary).toBe('First token in 2.00 s, then 4.43 tokens/s');
     expect(find(now.answer, 'prompt')).toMatchObject({ value: '105 tokens/s' });
+    expect(inspect(state({ lastRun: { ...readTiming(usage), sessionId: 's', modelId: compact.modelId, at: 1, promptTokens: 210, replyTokens: 31 } }), 'another').context).toBeNull();
     expect(now.context).toEqual({ used: 241, window: 4096, prompt: 210, reply: 31 });
     expect(find(now.answer, 'context')).toMatchObject({ value: '241 of 4,096 tokens' });
   });
@@ -128,7 +129,7 @@ describe('the inspector', () => {
     expect(find(inspect(state({ device: adapter() })).graphics, 'architecture')).toMatchObject({ value: null, why: 'Left blank by this browser.' });
   });
   it('never shows a speed for the simulated engine, even if one was recorded', () => {
-    const now = inspect(state({ kind: 'simulated', lastRun: { ...readTiming(usage, true), modelId: compact.modelId, at: 1, promptTokens: 1, replyTokens: 1 }, loadMs: 900, device: adapter() }));
+    const now = inspect(state({ kind: 'simulated', lastRun: { ...readTiming(usage), sessionId: 's', modelId: compact.modelId, at: 1, promptTokens: 1, replyTokens: 1 }, loadMs: 900, device: adapter() }));
     expect(now.context).toBeNull();
     expect(now.answer.every((r) => r.value === null)).toBe(true);
     expect(now.graphics).toHaveLength(1);

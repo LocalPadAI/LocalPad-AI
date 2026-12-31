@@ -106,6 +106,7 @@ async function keep(path, files) {
   };
   await Promise.all([...wanted].map((ref) => add(ref, self.location.origin)));
 
+  if (!(await caches.has(PAGES))) return 'failed'; // erased while this was running
   const pages = await caches.open(PAGES);
   await pages.put(pageKey(url), response);
   // Files of a build that no kept page belongs to are never needed again.

@@ -4,6 +4,8 @@ import { sentences, terms, type Excerpt } from '@/lib/retrieval';
 
 export type Mode = 'ask' | 'draft';
 export const REPLY_TOKENS: Record<Mode, number> = { ask: 180, draft: 420 };
+/** Qwen reads <|im_end|> in any text as the real end of a message, so marks like it are taken out. */
+const plain = (text: string) => text.replace(/<\|[^|<>]*\|>/g, ' ');
 /** Room for the chat template around the messages. */
 const TEMPLATE_TOKENS = 48;
 
@@ -80,6 +82,7 @@ export async function buildPrompt(input: {
       ...(previous ? [{ role: 'user', content: previous.request } as const, { role: 'assistant', content: previous.reply } as const] : []),
       ...(input.mode === 'ask' ? askTurns(input.text, excerpts) : [{ role: 'user', content: user(input.text, 'draft', excerpts) } as const]),
     ];
+    for (const m of messages) m.content = plain(m.content);
     if ((await input.countTokens(messages.map((m) => m.content).join('\n'))) <= budget) return { messages, excerpts };
     if (previous) previous = null;
     else if (excerpts.length) excerpts.pop();

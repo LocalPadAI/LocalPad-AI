@@ -11,7 +11,6 @@ const aborted = () => new DOMException('Stopped', 'AbortError');
 /** WebLLM reports loading as text. The phases it names are the only thing read from it. */
 export function readProgress(report: InitProgressReport): PrepareProgress | null {
   const { text, progress } = report;
-  if (/^Start to fetch params/.test(text)) return { phase: 'fetching', fraction: progress > 0 ? progress : null };
   if (/^Fetching param cache/.test(text)) return { phase: 'fetching', fraction: progress };
   if (/^Loading model from cache/.test(text)) return { phase: 'compiling', step: 'weights', fraction: progress };
   if (/^Loading GPU shader modules/.test(text)) return { phase: 'compiling', step: 'shaders', fraction: progress };
@@ -28,16 +27,13 @@ type Usage = { prompt_tokens: number; completion_tokens: number; extra?: { time_
 /** WebLLM reports zero, NaN or Infinity for what it could not time. Those become null. */
 const measured = (n: number | undefined) => (n !== undefined && Number.isFinite(n) && n > 0 ? n : null);
 
-/**
- * WebLLM counts only the new part of a prompt that continues the last one, so the share of the
- * context in use is known only for a prompt that started from nothing.
- */
-export function readTiming(usage: Usage, fresh: boolean): RunTiming {
+/** LocalPad never sends the same history twice, so WebLLM starts each prompt from nothing and counts all of it. */
+export function readTiming(usage: Usage): RunTiming {
   return {
     firstTokenSeconds: measured(usage.extra?.time_to_first_token_s),
     promptPerSecond: measured(usage.extra?.prefill_tokens_per_s),
     replyPerSecond: measured(usage.extra?.decode_tokens_per_s),
-    contextTokens: fresh ? usage.prompt_tokens + usage.completion_tokens : null,
+    contextTokens: usage.prompt_tokens + usage.completion_tokens,
   };
 }
 
@@ -98,7 +94,7 @@ export class WebLLMEngine implements LocalEngine {
   }
 
   async countTokens(text: string): Promise<number> {
-    return (await this.loaded().tokenize(text)).length;
+    return (await Promise.race([this.loaded().tokenize(text), this.crashed!])).length;
   }
 
   async *stream(request: StreamRequest): AsyncIterable<StreamChunk> {
@@ -121,6 +117,7 @@ export class WebLLMEngine implements LocalEngine {
       for (;;) {
         const next = await Promise.race([it.next(), this.crashed!]);
         if (next.done) break;
+        if (this.interrupted) engine.interruptGenerate(); // WebLLM forgets a stop that came before the first word
         const choice = next.value.choices[0];
         if (choice?.finish_reason === 'length') reason = 'length';
         if (next.value.usage) usage = next.value.usage;
@@ -138,7 +135,7 @@ export class WebLLMEngine implements LocalEngine {
     }
     yield {
       sessionId, requestId, type: 'end', reason: this.interrupted ? 'interrupted' : reason, promptTokens: usage?.prompt_tokens ?? null, replyTokens: usage?.completion_tokens ?? null,
-      timing: usage && readTiming(usage, request.messages.length <= 2),
+      timing: usage && readTiming(usage),
     };
   }
 
@@ -148,7 +145,7 @@ export class WebLLMEngine implements LocalEngine {
   }
 
   async reset(): Promise<void> {
-    await this.engine?.resetChat();
+    if (this.engine) await Promise.race([this.engine.resetChat(), this.crashed!]);
   }
 
   async unload(): Promise<void> {
