@@ -8,6 +8,7 @@ import { defineConfig } from '@playwright/test';
  */
 export default defineConfig({
   testDir: 'tests/real',
+  testMatch: 'proof.spec.ts',
   timeout: 100 * 60_000,
   workers: 1,
   reporter: [['list']],

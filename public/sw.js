@@ -17,11 +17,17 @@ const AGENT_PAGE = /^\/(examples|agent)\/[\w-]+$/;
 /** WebLLM keeps its own copy of the runtime, except on localhost, so only there is it kept here. */
 const isFile = (url) => url.origin === self.location.origin && (/^\/(_next\/static|brand)\//.test(url.pathname) || /^\/icon\b/.test(url.pathname) || (LOCAL && url.pathname.startsWith('/models/')));
 /**
- * Opening a cache creates it, so a file that arrives while the visitor erases could bring a deleted
- * cache back. Erasing holds the same lock and deletes the page cache first. A cache opened before
- * that can still be written to, but nobody sees it again.
+ * Opening a cache creates it, and a file that is still being written can bring back a cache that was
+ * deleted meanwhile. So every use of one happens in here. Erasing takes the lock alone, which waits
+ * for all of them, and deletes the page cache first. From then on this answers null.
  */
-const openWhileKept = (...names) => navigator.locks.request('localpad-offline', async () => ((await caches.has(PAGES)) ? Promise.all(names.map((n) => caches.open(n))) : null));
+const whileKept = (name, use) => navigator.locks.request('localpad-offline', { mode: 'shared' }, async () => ((await caches.has(PAGES)) ? use(await caches.open(name)) : null));
+/** The whole answer is read first, so a slow connection never holds up an erase. True when it was kept. */
+async function write(name, address, response) {
+  const { status, statusText, headers } = response;
+  const whole = new Response(await response.blob(), { status, statusText, headers });
+  return whileKept(name, async (cache) => { await cache.put(address, whole); return true; });
+}
 
 /** `run` only opens the sheet, so it is not part of the page's address. */
 function pageKey(url) {
@@ -50,9 +56,9 @@ async function page(request, url) {
   try {
     return await fetch(request);
   } catch (error) {
-    const [pages] = (await openWhileKept(PAGES)) ?? [];
-    if (!pages) throw error;
-    return (AGENT_PAGE.test(url.pathname) && (await pages.match(pageKey(url)))) || offlinePage(pages);
+    const answer = await whileKept(PAGES, async (pages) => (AGENT_PAGE.test(url.pathname) && (await pages.match(pageKey(url)))) || offlinePage(pages));
+    if (!answer) throw error;
+    return answer;
   }
 }
 
@@ -63,10 +69,7 @@ async function file(request) {
   // WebKit refuses to pass on the request for a worker, so that one is asked for by its address.
   const response = await fetch(request.destination === 'worker' ? request.url : request);
   // Erasing deletes the page cache, and from then on nothing is kept until an agent page asks again.
-  if (response.ok) {
-    const copy = response.clone();
-    await openWhileKept(FILES + BUILD).then((open) => open?.[0].put(request.url, copy)).catch(() => {});
-  }
+  if (response.ok) await write(FILES + BUILD, request.url, response.clone()).catch(() => {});
   return response;
 }
 
@@ -95,37 +98,38 @@ async function keep(path, files) {
   // A tab from before a deployment would mix two builds. It keeps what it had.
   if (!html.includes(`data-build="${BUILD}"`)) return 'outdated';
 
-  const open = await openWhileKept(PAGES, FILES + BUILD);
-  if (!open) return 'failed'; // erased while this was running
-  const [pages, store] = open;
-  const have = new Set((await store.keys()).map((r) => r.url));
+  const store = FILES + BUILD;
+  const have = await whileKept(store, async (cache) => new Set((await cache.keys()).map((r) => r.url)));
+  if (!have) return 'failed'; // erased while this was running
   const wanted = new Set([...html.matchAll(/(?:src|href)=\\?"(\/[^"\\]+)/g)].map((m) => m[1]).concat(files));
   const add = async (ref, from) => {
     const at = new URL(ref, from);
     at.hash = '';
     if (!isFile(at)) return;
-    let kept = have.has(at.href) ? await store.match(at.href, { ignoreVary: true }) : undefined;
+    let kept = have.has(at.href) ? await caches.match(at.href, { cacheName: store, ignoreVary: true }) : undefined;
     if (!kept) {
       have.add(at.href);
       kept = await fetch(at.href);
       if (!kept.ok) throw new Error(`${at.pathname}: ${kept.status}`);
-      await store.put(at.href, kept.clone());
+      if (!(await write(store, at.href, kept.clone()))) throw new Error('Erased');
     }
     // Paths to files only: a drawing inside a data: address has url(#id) of its own.
     if (at.pathname.endsWith('.css')) await Promise.all([...(await kept.text()).matchAll(/url\(["']?([\w./-]+\.\w+)["']?\)/g)].map((m) => add(m[1], at.href)));
   };
   await Promise.all([...wanted].map((ref) => add(ref, self.location.origin)));
 
-  await pages.put(pageKey(url), response);
-  if (!(await caches.match(pageKey(url), { cacheName: PAGES, ignoreVary: true }))) return 'failed'; // erased since
+  if (!(await write(PAGES, pageKey(url), response))) return 'failed';
   // Files of a build that no kept page belongs to are never needed again.
-  const builds = new Set([BUILD]);
-  for (const request of await pages.keys()) {
-    const build = /data-build="([^"]+)"/.exec(await (await pages.match(request)).text())?.[1];
-    if (build) builds.add(build);
-  }
-  for (const name of await caches.keys()) if (name.startsWith(FILES) && !builds.has(name.slice(FILES.length))) await caches.delete(name);
-  return 'kept';
+  const kept = await whileKept(PAGES, async (pages) => {
+    const builds = new Set([BUILD]);
+    for (const request of await pages.keys()) {
+      const build = /data-build="([^"]+)"/.exec(await (await pages.match(request)).text())?.[1];
+      if (build) builds.add(build);
+    }
+    for (const name of await caches.keys()) if (name.startsWith(FILES) && !builds.has(name.slice(FILES.length))) await caches.delete(name);
+    return true;
+  });
+  return kept ? 'kept' : 'failed';
 }
 
 /** Shown for a page that is not kept. It lists the ones that are. */

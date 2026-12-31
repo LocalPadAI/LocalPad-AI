@@ -1,5 +1,6 @@
 import type { TechMarkName } from '@/components/TechMark';
 import lock from './engine/model-lock.json';
+import processor from './engine/processor-lock.json';
 
 /** What runs LocalPad. Every line is true of the code in this repository; change them together. */
 export type Tech = {
@@ -22,6 +23,8 @@ export const STACK: Tech[] = [
   { id: 'webllm', name: 'WebLLM', version: lock.webllm, by: 'MLC AI', does: 'Loads the model and runs it inside the browser tab.', href: 'https://github.com/mlc-ai/web-llm', mark: null, where: 'device' },
   { id: 'webgpu', name: 'WebGPU', version: 'W3C specification', by: 'Your browser', does: 'Lets the page use your own graphics chip.', href: 'https://www.w3.org/TR/webgpu/', mark: 'webgpu', where: 'device' },
   { id: 'wasm', name: 'WebAssembly', version: 'W3C standard', by: 'Your browser', does: 'Runs the compiled model code and the tokenizer.', href: 'https://webassembly.org', mark: 'webassembly', where: 'device' },
+  { id: 'wllama', name: 'wllama', version: `${processor.wllama}, MIT`, by: 'The wllama project', does: 'Runs the model on your processor when the browser offers no graphics chip.', href: 'https://github.com/ngxson/wllama', mark: null, where: 'device' },
+  { id: 'llamacpp', name: 'llama.cpp', version: `${processor.llamaCpp.split('-')[0]}, MIT`, by: 'ggml.org', does: 'The engine inside wllama, compiled to WebAssembly.', href: 'https://github.com/ggml-org/llama.cpp', mark: null, where: 'device' },
   { id: 'huggingface', name: 'Hugging Face', version: `commit ${compact.commit.slice(0, 7)}`, by: 'Hugging Face', does: 'Hosts the model weights and tokenizer your browser downloads once.', href: `https://huggingface.co/mlc-ai/${compact.modelId}/tree/${compact.commit}`, mark: 'huggingface', where: 'network' },
   { id: 'solana', name: 'Solana', version: 'web3.js 1.99.0', by: 'Solana Foundation', does: 'Holds the tokens and the record of who created each one.', href: 'https://solana.com/docs', mark: 'solana', where: 'network' },
   { id: 'pump', name: 'Pump', version: 'pump-sdk 4.3.2', by: 'Pump', does: 'The token program a launch is prepared for.', href: 'https://github.com/pump-fun/pump-public-docs', mark: null, where: 'network' },

@@ -1,6 +1,7 @@
-import { whyNot } from './compat';
-import { MODELS, type ModelKey, type ModelProfile } from './profiles';
-import { EngineError, type AdapterFacts, type DeviceFacts, type LocalEngine, type RunTiming, type StreamChunk, type StreamRequest } from './types';
+import { runsOn, whyNot } from './compat';
+import { lookAtDevice } from './probe';
+import { ALL_MODELS, fitting, type ModelProfile } from './profiles';
+import { EngineError, type AdapterFacts, type DeviceFacts, type LocalEngine, type ProcessorFacts, type RunTiming, type StreamChunk, type StreamRequest } from './types';
 import { toEngineError } from './webllm-errors';
 
 export type EnginePhase = 'idle' | 'checking' | 'consent' | 'fetching' | 'compiling' | 'ready' | 'stopped' | 'error' | 'unsupported';
@@ -13,6 +14,8 @@ export type LastRun = RunTiming & { sessionId: string; modelId: string; at: numb
 export type EngineState = {
   phase: EnginePhase;
   kind: LocalEngine['kind'] | null;
+  /** Which hardware a model runs on here. Null until this device has been looked at. */
+  runsOn: ModelProfile['runsOn'] | null;
   profile: ModelProfile | null;
   cached: boolean | null;
   /** 0 to 1, or null while the amount of work is unknown. */
@@ -20,18 +23,19 @@ export type EngineState = {
   step: 'weights' | 'shaders' | 'start' | null;
   error: EngineError | null;
   device: AdapterFacts | null;
+  processor: ProcessorFacts | null;
   storage: { usage: number; quota: number } | null;
   generating: boolean;
   loadMs: number | null;
   /** Where the last start read the model from. */
   loadedFrom: 'network' | 'cache' | null;
   /** Null until this device has been looked at. */
-  models: Record<ModelKey, ModelStanding> | null;
+  models: Record<ModelProfile['profile'], ModelStanding> | null;
   lastRun: LastRun | null;
 };
 
 const INITIAL: EngineState = {
-  phase: 'idle', kind: null, profile: null, cached: null, fraction: null, step: null, error: null, device: null, storage: null, generating: false, loadMs: null,
+  phase: 'idle', kind: null, runsOn: null, profile: null, cached: null, fraction: null, step: null, error: null, device: null, processor: null, storage: null, generating: false, loadMs: null,
   loadedFrom: null, models: null, lastRun: null,
 };
 export const SERVER_STATE = INITIAL;
@@ -75,9 +79,9 @@ export class EngineHost {
 
   /** What this device offers, and how each model stands on it. Downloads nothing. */
   private async survey(engine: LocalEngine): Promise<DeviceFacts> {
-    const [device, stored] = await Promise.all([engine.look(), Promise.all(MODELS.map((m) => engine.stored(m).catch(() => 0)))]);
-    const models = Object.fromEntries(MODELS.map((m, i) => [m.profile, { stored: stored[i]!, problem: whyNot(m, device, stored[i]!) }])) as Record<ModelKey, ModelStanding>;
-    this.set({ models, device: device.adapter, storage: device.storage, kind: engine.kind });
+    const [device, stored] = await Promise.all([engine.look(), Promise.all(ALL_MODELS.map((m) => engine.stored(m).catch(() => 0)))]);
+    const models = Object.fromEntries(ALL_MODELS.map((m, i) => [m.profile, { stored: stored[i]!, problem: whyNot(m, device, stored[i]!) }])) as NonNullable<EngineState['models']>;
+    this.set({ models, device: device.adapter, processor: device.processor ?? null, storage: device.storage, kind: engine.kind });
     return device;
   }
   /** Reads the cache and the free space again, for the figures on screen. */
@@ -92,12 +96,21 @@ export class EngineHost {
     if (this.state.phase === 'ready' && this.state.profile?.modelId === profile.modelId) return;
     this.set({ phase: 'checking', profile, error: null, fraction: null, step: null });
     try {
-      const engine = await this.get();
-      const [, cached] = await Promise.all([this.survey(engine), engine.isCached(profile).catch(() => false)]);
+      let engine = await this.get();
+      const here = runsOn(await this.survey(engine));
+      if (engine.runsOn && engine.runsOn !== here) { // the adapter came or went since the last look
+        await engine.unload();
+        this.engine = null;
+        engine = await this.get();
+      }
+      const fits = fitting(profile, here);
+      const cached = await engine.isCached(fits).catch(() => false);
       if ((this.state.phase as EnginePhase) !== 'checking' || this.state.profile !== profile) return;
-      const error = this.state.models![profile.profile].problem;
-      if (!error) this.set({ phase: 'consent', cached });
-      else this.set({ phase: error.retryable ? 'error' : 'unsupported', cached, error });
+      const error = this.state.models![fits.profile].problem;
+      // In one step, so nobody sees a model that belongs to other hardware.
+      const found = { profile: fits, runsOn: here, kind: engine.kind, cached };
+      if (!error) this.set({ ...found, phase: 'consent' });
+      else this.set({ ...found, phase: error.retryable ? 'error' : 'unsupported', error });
     } catch (cause) {
       this.set({ phase: 'error', error: toEngineError(cause) });
     }
@@ -241,16 +254,20 @@ export class EngineHost {
   /** Deletes the files of every model and leaves none in memory. */
   async removeAllModels(): Promise<void> {
     await this.unload();
-    for (const profile of MODELS) await this.removeModel(profile);
+    for (const profile of ALL_MODELS) await this.removeModel(profile);
   }
 }
 
 let host: EngineHost | null = null;
 
-/** The page-wide host. The stand-in for tests exists only in builds made with LOCALPAD_ENGINE=simulated. */
+/**
+ * The page-wide host. WebLLM runs the model on the graphics chip, and wllama on the processor where the
+ * browser offers no adapter. The stand-in for tests exists only in builds made with LOCALPAD_ENGINE=simulated.
+ */
 export function engineHost(): EngineHost {
   host ??= new EngineHost(async () => {
     if (process.env.LOCALPAD_TEST_ENGINE && document.documentElement.dataset.engine === 'simulated') return new (await import('./simulated')).SimulatedEngine();
+    if (runsOn(await lookAtDevice()) === 'processor') return new (await import('./wllama')).WllamaEngine();
     return new (await import('./webllm')).WebLLMEngine();
   });
   return host;

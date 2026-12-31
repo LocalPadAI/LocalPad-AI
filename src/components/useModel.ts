@@ -10,7 +10,7 @@ import { useEngine } from './Runtime';
 /** The model that will run here: the visitor's own choice, or what the agent suggests if we have tested it. */
 export function useModel(requested: RuntimeProfile = 'compact-v1'): Resolved & { ready: boolean } {
   const engine = useEngine();
-  const resolved = resolveProfile(requested, useModelChoice());
+  const resolved = resolveProfile(requested, useModelChoice(), engine.runsOn);
   return { ...resolved, ready: engine.phase === 'ready' && engine.profile?.modelId === resolved.profile.modelId };
 }
 

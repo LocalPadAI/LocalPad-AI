@@ -40,7 +40,7 @@ export const STOPS = [
   { name: 'Prompt', says: 'The rules, the note, two short examples and your question become one text. The notes are marked as reference, so the model shouldn’t take orders from them.' },
   { name: 'WebLLM', says: 'The text moves to a worker, a second thread of this tab, so the page stays smooth while the model runs.' },
   { name: 'WebAssembly', says: `The tokenizer cuts the whole prompt into tokens. The question alone is ${TOKENS.length}, and each has a number.` },
-  { name: 'WebGPU', says: `Your graphics chip takes the numbers through the model’s ${LAYERS} layers.` },
+  { name: 'WebGPU', says: `Your graphics chip takes the numbers through the model’s ${LAYERS} layers. Without one, your processor does it.` },
   { name: 'Qwen3', says: 'The model scores every token it knows. LocalPad takes the likeliest, adds it to the text and goes round again.' },
   { name: 'You read', says: 'The answer appears in the tab you asked in, with the note it came from. The question never left your device.' },
 ] as const;

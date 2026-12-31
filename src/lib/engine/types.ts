@@ -3,7 +3,7 @@ import type { ModelProfile } from './profiles';
 export type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string };
 
 export type EngineErrorCode =
-  | 'insecure' | 'no-webgpu' | 'no-adapter' | 'no-f16' | 'limits' | 'network' | 'integrity' | 'storage' | 'memory' | 'device-lost' | 'too-long' | 'unknown';
+  | 'insecure' | 'no-webgpu' | 'no-adapter' | 'no-f16' | 'limits' | 'no-simd' | 'low-memory' | 'network' | 'integrity' | 'storage' | 'memory' | 'device-lost' | 'too-long' | 'unknown';
 
 export class EngineError extends Error {
   constructor(readonly code: EngineErrorCode, message: string, readonly retryable = true) {
@@ -21,9 +21,18 @@ export type AdapterLimits = {
 };
 /** The graphics adapter exactly as the browser describes it. Many leave the names blank. */
 export type AdapterFacts = { vendor: string; architecture: string; device: string; description: string; features: string[]; limits: AdapterLimits };
-export type DeviceFacts = { secure: boolean; webgpu: boolean; adapter: AdapterFacts | null; storage: { usage: number; quota: number } | null };
+/** What the browser says about the processor. Most browsers don't state the memory. */
+export type ProcessorFacts = {
+  /** WebAssembly's wide instructions and exceptions, which the runtime is compiled to use. */
+  simd: boolean;
+  cores: number | null;
+  memoryGB: number | null;
+  /** This tab closed or reloaded by itself while the model was loading into memory. */
+  diedLoading: boolean;
+};
+export type DeviceFacts = { secure: boolean; webgpu: boolean; adapter: AdapterFacts | null; storage: { usage: number; quota: number } | null; processor?: ProcessorFacts };
 
-/** Times measured by WebLLM and this page during one answer. A null was not measured. */
+/** Times measured by the runtime during one answer. A null was not measured. */
 export type RunTiming = {
   /** Reading the prompt and picking the first token. */
   firstTokenSeconds: number | null;
@@ -52,7 +61,9 @@ export type StreamChunk = { sessionId: string; requestId: string } & (
 );
 
 export interface LocalEngine {
-  readonly kind: 'webllm' | 'simulated';
+  readonly kind: 'webllm' | 'wllama' | 'simulated';
+  /** Which kind of model it runs. Graphics when it doesn't say. */
+  readonly runsOn?: ModelProfile['runsOn'];
   /** What the browser says about this device. Downloads nothing. */
   look(): Promise<DeviceFacts>;
   /** Bytes of this model already in the browser's cache. */

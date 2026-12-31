@@ -1,0 +1,30 @@
+name: Real model
+# Downloads the real model and runs it on the runner's processor. Apart from the other checks, because it is slow and
+# depends on Hugging Face. Started by hand, or once a week.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 1'
+permissions: { contents: read }
+jobs:
+  processor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:real:cpu
+      - name: Keep the log and the pictures, also when a step failed
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: real-model-on-the-processor
+          path: |
+            test-results/real-cpu/*.json
+            test-results/real-cpu/*.png
+          if-no-files-found: warn
+          retention-days: 90

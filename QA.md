@@ -1,8 +1,8 @@
 # QA record, 31 December 2026
 
-Two kinds of test, never mixed. **Simulated** tests use a stand-in engine that repeats lines from the notes. It exists to test the interface. **Real** tests run the actual model on WebGPU.
+Two kinds of test, never mixed. **Simulated** tests use a stand-in engine that repeats lines from the notes. It exists to test the interface. **Real** tests run the actual model, on WebGPU or on the processor.
 
-## Real model
+## Real model on WebGPU
 
 | | |
 | --- | --- |
@@ -18,13 +18,57 @@ Two kinds of test, never mixed. **Simulated** tests use a stand-in engine that r
 
 The raw logs and pictures of both runs with the network blocked are in [docs/real-run](docs/real-run).
 
+## Real model on the processor
+
+The way for browsers without a graphics adapter. `npm run test:real:cpu` runs all of it against a production build.
+
+| | |
+| --- | --- |
+| Device | Cloud Linux machine, four cores at 2.3 GHz shared with other work, load 5.7 at the start. The model uses one thread. |
+| Browser | Headless Chromium 159, which offers no WebGPU adapter |
+| Model | `Qwen3-0.6B-Q4_K_M` through wllama 4.1.0, at the commit pinned in `src/lib/engine/processor-lock.json` |
+| First download | 407 MB, stopped part way and resumed from byte 58,720,256, ready 16.3 s after the first press on a data-centre connection |
+| Start from the browser's store | 6.1 s, no model file fetched |
+| Lyra, all outside addresses blocked | "Who can read this chat?" gave "Only you can read this chat, because it stays on your device." First words after 16.3 s, whole answer after 19.1 s. The inspector showed 13.5 tokens a second for reading the prompt and 5.22 for writing. |
+| Tide, still blocked | "How much does the dev hold?" was answered with "Tide's notes don't cover that." "Can two tokens share a ticker?" gave "Yes, two tokens can share a ticker." after 14.9 s, with no model file fetched. |
+| Stop during an answer | The interface stopped in 0.1 s |
+| The question never leaves the device | The addresses and contents of all requests were searched. None held a question. |
+| Removing the files | No model file was left in the browser |
+
+The same day, on the same machine, the built app also gave real answers in two other engines. These are Playwright's own Linux builds, not the browsers people install.
+
+| Engine | Ready, download included | "Who can read this chat?" | "How much does the dev hold?" | Start from the store |
+| --- | --- | --- | --- | --- |
+| Playwright's Firefox 155.0 on Linux | 34.8 s | Right, 17.5 s | Right, 24.2 s | 11.2 s |
+| Playwright's WebKit 26.6 on Linux | 25.4 s | Right, 24.9 s | Right, 20.7 s | 25.2 s |
+
+wllama's second build, for older browsers, was tried in Chromium with stack switching taken away. It answered the first question rightly in 33.2 s. No old browser has run it.
+
+The raw log and pictures are in [docs/real-run/2026-12-31-processor](docs/real-run/2026-12-31-processor).
+
+## How often it is right
+
+`node scripts/answer-test.mjs` asks the four example agents 24 fixed questions and keeps every answer in `src/lib/answer-test.json`. The Proof page shows all of them. This run used the model for processors, on the machine above. The model for graphics chips hasn't been through it.
+
+| | |
+| --- | --- |
+| The notes have the answer, 16 questions | 12 right, 2 missed, 2 wrong |
+| The notes don't cover it, 8 questions | 8 of 8 declined |
+
+- **Wrong:** "Is Korean open?" gave "Korean is open." The notes say Korean is full until March. Asked how to tell two tokens with the same ticker apart, Tide said only that two tokens can share a ticker, and not that you check the mint address.
+- **Missed:** "Can I approve my own page?" and "What resolution are the scans?"
+
+These numbers come from a second run. In the first, "Can anyone else read this chat?" found no note, because the search took "anyone" and "else" for topics. The search now skips such words. The marking script also took "found no clear answer" for an answer, and didn't accept "nobody" as a no. Both were fixed, and all 24 questions were asked again. We wrote the questions, so this isn't an independent test.
+
 ## Not tested
 
 | What | Status |
 | --- | --- |
 | The real model on a physical graphics card, laptop or phone | Untested |
 | Speed on real hardware: first word, words per second, 60 frames per second | Untested |
-| Safari, Firefox, Edge, Android, iPhone | Untested |
+| Safari, Firefox, Edge, Android, iPhone | Untested as people install them. Only the two Playwright builds above have run. |
+| A device with little memory | Untested. The gate at 4 GB and the messages are only simulated. |
+| The weekly run on GitHub, `.github/workflows/real-model.yml` | Never run |
 | Qwen3 0.6B in 16-bit and Qwen3 1.7B | Never run. This machine has no 16-bit shaders. The app says so where you choose a model. |
 | A real wallet extension (Phantom, Solflare, Backpack) | Untested |
 | Publishing against a real Solana RPC and HTTP storage | Untested |
@@ -37,11 +81,11 @@ The raw logs and pictures of both runs with the network blocked are in [docs/rea
 | Suite | Result |
 | --- | --- |
 | Lint, types, production build | Clean |
-| Unit and server tests, `npm test` | 271 of 271 pass. The registry tests also passed on PostgreSQL 16. |
-| Browser tests against the production build, `npm run test:e2e` | 143 of 143 pass in Chromium 153 |
+| Unit and server tests, `npm test` | 307 of 307 pass. The registry tests also passed on PostgreSQL 16. |
+| Browser tests against the production build, `npm run test:e2e` | 155 of 155 pass in Chromium 153 |
 | Publishing with a pretend wallet and a pretend Solana, `npm run test:publish` | 8 of 8 pass |
 
-The browser tests cover consent before any download, stop and resume, a lost graphics device, no WebGPU, a full browser store, sources, missing notes, switching projects, saved chats, focus and Back, keyboard use, long names, reduced motion, and sideways scroll from 320 to 1920 pixels. They also check that neither a question, draft text nor a document appears in any request.
+The browser tests cover consent before any download, stop and resume, a lost graphics device, no WebGPU, no graphics adapter, too little memory, a full browser store, sources, missing notes, switching projects, saved chats, focus and Back, keyboard use, long names, reduced motion, and sideways scroll from 320 to 1920 pixels. They also check that neither a question, draft text nor a document appears in any request.
 
 The newer ones cover the choice of model with the reason for each one that can't run, a remembered model that no longer fits, the inspector, files turned into notes, private documents, and agent pages that load with the network switched off. The offline tests use the real service worker, and look through its caches for a question. The simulated engine shows no speed anywhere, so the tests also check that none appears.
 

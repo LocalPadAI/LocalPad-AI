@@ -9,7 +9,7 @@ import { engineHost, type EngineState } from '@/lib/engine/host';
 import { modelChoice } from '@/lib/engine/choice';
 import { usableBinding } from '@/lib/engine/compat';
 import { inspect } from '@/lib/engine/inspect';
-import { formatBytes, MODELS, type ModelProfile } from '@/lib/engine/profiles';
+import { ALL_MODELS, formatBytes, MODELS, type ModelProfile } from '@/lib/engine/profiles';
 import type { EngineErrorCode } from '@/lib/engine/types';
 import { forgetOffline, offlinePages } from '@/lib/offline';
 import { onStoreChange, store } from '@/lib/store/db';
@@ -17,10 +17,12 @@ import { ownDocuments } from '@/lib/store/documents';
 import { Icon } from '../../Icon';
 import { ContextLegend, ContextThread, Figures, Readings } from '../../Inspector';
 import { ModelPicker } from '../../ModelPicker';
+import { processorReason } from '../../ProcessorNote';
 import { useEngine, useRuntime } from '../../Runtime';
 import { ThreadProgress } from '../../ThreadBand';
 import { useModel, useModelCheck } from '../../useModel';
 import { Confirm } from './Confirm';
+import { processorChecks, type Check } from './processor-checks';
 
 /** Keeps the number and its unit on one line. */
 const bytes = (n: number) => formatBytes(n).replace(' ', '\u00a0');
@@ -44,7 +46,7 @@ export function DeviceSettings() {
 }
 
 /** Codes that mean the device itself falls short. Everything else is a failure that can pass. */
-const SHORTFALL: readonly EngineErrorCode[] = ['insecure', 'no-webgpu', 'no-adapter', 'no-f16', 'limits'];
+const SHORTFALL: readonly EngineErrorCode[] = ['insecure', 'no-webgpu', 'no-adapter', 'no-f16', 'limits', 'no-simd', 'low-memory'];
 const short = (e: EngineState) => Boolean(e.error && SHORTFALL.includes(e.error.code));
 /** Another model has everything it needs here, so only the chosen one is out of reach. */
 const another = (e: EngineState, profile: ModelProfile) => MODELS.some((m) => m !== profile && e.models && !e.models[m.profile].problem);
@@ -60,16 +62,16 @@ function Verdict({ engine, profile }: Part) {
     text = <>{engine.error!.message} Another model fits this device. You can choose it below.</>;
   } else if (short(engine)) {
     title = <>This browser can’t <em>run agents</em></>;
-    text = <>{engine.error!.message} The model needs it, so agents can’t answer here. Try a current version of Chrome or Edge on a computer with a graphics chip from the last few years.</>;
+    text = <>{engine.error!.message} {profile.runsOn === 'graphics' && 'The model needs it, so agents can’t answer here. '}Try a current version of Chrome or Edge on a computer with a graphics chip from the last few years.</>;
   } else if (engine.phase === 'error') {
     title = engine.error?.code === 'storage' ? <>This browser is <em>short of space</em></> : <>The model <em>didn’t start</em></>;
     text = <>{engine.error?.message} {engine.error?.code === 'storage' ? 'Free some disk space, then check again.' : 'You can check again, or run an agent to retry.'}</>;
   } else if (engine.phase === 'ready') {
     title = <>The model is <em>running here</em></>;
-    text = 'It’s loaded in graphics memory for this tab. Any agent you open now starts straight away.';
+    text = `It’s loaded ${profile.runsOn === 'processor' ? 'and runs on your processor' : 'in graphics memory'} for this tab. Any agent you open now starts straight away.`;
   } else if (!checking) {
     title = <>This browser can <em>run agents</em></>;
-    text = 'It has what the model needs. The last test is starting the model, because a page can’t measure free graphics memory in advance.';
+    text = processorReason(engine) ?? 'It has what the model needs. The last test is starting the model, because a page can’t measure free graphics memory in advance.';
   }
   return (
     <div className="page-head device-head" aria-live="polite" aria-busy={checking}>
@@ -79,9 +81,8 @@ function Verdict({ engine, profile }: Part) {
   );
 }
 
-type Check = { name: string; state: 'yes' | 'no' | 'unknown'; value: string; detail: string };
-
 function readChecks(engine: EngineState, profile: ModelProfile): Check[] {
+  if (profile.runsOn === 'processor') return processorChecks(engine, profile);
   const code = engine.error?.code;
   const waiting = (engine.phase === 'idle' || engine.phase === 'checking') && !engine.device;
   const order: EngineErrorCode[] = ['insecure', 'no-webgpu', 'no-adapter'];
@@ -161,7 +162,7 @@ function ModelFiles({ engine, profile }: Part) {
       : phase === 'ready' ? 'The model is loaded'
         : cached ? 'The model is on this device'
           : cached === false ? 'No model on this device' : 'Looking for the model';
-  const about = phase === 'ready' ? 'Unloading frees graphics memory. The files stay, so the next start needs no download.'
+  const about = phase === 'ready' ? 'Unloading frees its memory. The files stay, so the next start needs no download.'
     : loading ? 'Finished parts are kept if you stop.'
       : short(engine) ? (cached ? 'This browser can’t run the model, so you can remove the files.' : 'This browser can’t run the model, so LocalPad won’t download it.')
       : cached ? 'Agents start from these files without a download. Removing them affects every LocalPad agent in this browser.'
@@ -169,7 +170,7 @@ function ModelFiles({ engine, profile }: Part) {
   // Deleting takes a moment, and the pressed button gets the focus back before it disappears.
   const settle = () => requestAnimationFrame(() => { if (document.activeElement === document.body) document.getElementById('model')?.focus(); });
   const remove = (m: ModelProfile) => void engineHost().removeModel(m).then(() => { notify('Model files removed'); settle(); }, () => notify('The files couldn’t be removed. Reload the page and try again.'));
-  const others = MODELS.filter((m) => m !== profile && (engine.models?.[m.profile].stored ?? 0) > 0);
+  const others = ALL_MODELS.filter((m) => m !== profile && (engine.models?.[m.profile].stored ?? 0) > 0);
   const partly = !cached && !loading && (engine.models?.[profile.profile].stored ?? 0) > 0;
   const unload = () => void engineHost().unload().then(() => notify('Model unloaded from memory'));
 
@@ -217,12 +218,12 @@ function RuntimeReport({ engine }: { engine: EngineState }) {
   const now = inspect(engine);
   // Measured figures stand on their own above. What is missing is listed here, with the reason.
   const blank = now.answer.filter((r) => r.value === null);
-  const groups = ([['Last answer', blank], ['Model', now.model], ['Graphics', now.graphics]] as const).filter(([, list]) => list.length);
+  const groups = ([['Last answer', blank], ['Model', now.model], [now.hardware, now.graphics]] as const).filter(([, list]) => list.length);
   return (
     <section className="device-report" aria-labelledby="report">
       <div className="device-data-head">
         <h2 id="report">What the runtime <em>reports</em></h2>
-        <p>These figures come from WebLLM and your browser. A blank means nothing was measured, and says why. Nothing here is sent.</p>
+        <p>These figures come from {now.runtime} and your browser. A blank means nothing was measured, and says why. Nothing here is sent.</p>
       </div>
       {now.simulated && <p className="sim-notice">Simulated engine. No model runs, so there are no speeds to show.</p>}
       {!now.simulated && (

@@ -3,6 +3,7 @@
 // again carries on where it stopped. Needs a production server (npm run build && npx next start -p 3220).
 //   BASE           the server, http://localhost:3220 by default
 //   CHROMIUM_PATH, CHROMIUM_ARGS, PROFILE_DIR   the same as in playwright.real.config.ts
+//                  CHROMIUM_ARGS= (empty) leaves WebGPU off, so the processor runs the model
 //   ONLY           question ids separated by commas, to run a part of the set
 //   OUT            another file to write to. Required with the simulated engine, whose answers are never results.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -15,10 +16,11 @@ const WAIT = 25 * 60_000;
 const only = process.env.ONLY?.split(',').map((s) => s.trim());
 const { questions } = JSON.parse(readFileSync('src/fixtures/answer-questions.json', 'utf8'));
 const lock = JSON.parse(readFileSync('src/lib/engine/model-lock.json', 'utf8')).profiles['compact-v1'];
+const processor = JSON.parse(readFileSync('src/lib/engine/processor-lock.json', 'utf8'));
 const wanted = questions.filter((q) => !only || only.includes(q.id));
 const say = (text) => console.log(`${new Date().toISOString().slice(11, 19)} ${text}`);
 
-const REFUSAL = /\bnotes (don[’']t|do not) (say|mention|cover|state|specify)|\bnot (mentioned|specified|covered|stated) in the notes|\bdon[’']t know\b/i;
+const REFUSAL = /\bfound no clear answer\b|\bnotes (don[’']t|do not) (say|mention|cover|state|specify)|\bnot (mentioned|specified|covered|stated) in the notes|\bdon[’']t know\b/i;
 const has = (pattern, text) => new RegExp(pattern, 'i').test(text);
 /** Only the written expectation decides. Read each answer too: patterns cannot see an invented detail beside a right one. */
 function judge(q, answer, missing) {
@@ -56,8 +58,8 @@ async function ask(q) {
       const info = (await navigator.gpu?.requestAdapter())?.info;
       return info ? [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(' ') : null;
     });
-    const model = simulated ? 'simulated' : lock.modelId;
-    const device = `${/swiftshader|llvmpipe|lavapipe/i.test(gpu ?? '') ? 'WebGPU on the processor, no graphics card' : 'WebGPU'} (${gpu ?? 'no adapter'}), Chromium ${context.browser()?.version() ?? ''}`.trim();
+    const model = simulated ? 'simulated' : gpu === null ? processor.modelId : lock.modelId;
+    const device = gpu === null && !simulated ? `The processor, one thread, no WebGPU adapter, Chromium ${context.browser()?.version() ?? ''}`.trim() : `${/swiftshader|llvmpipe|lavapipe/i.test(gpu ?? '') ? 'WebGPU on the processor, no graphics card' : 'WebGPU'} (${gpu ?? 'no adapter'}), Chromium ${context.browser()?.version() ?? ''}`.trim();
     if (result.items.length && (result.model !== model || result.device !== device)) throw Object.assign(new Error(`${OUT} holds answers from ${result.model} on ${result.device}. Move it away first.`), { fatal: true });
     Object.assign(result, { model, device });
     await start.click();
@@ -71,7 +73,7 @@ async function ask(q) {
     const status = await answer.getAttribute('data-status');
     if (status === 'error' || status === 'stopped') throw new Error(`ended as ${status}: ${await answer.textContent()}`);
     const missing = status === 'missing';
-    const text = ((await answer.locator(missing ? '.answer-body > p' : '.answer-text').first().textContent()) ?? '').replace(/\. They do cover:$/, '.').trim();
+    const text = ((await answer.locator(missing ? '.answer-body > p' : '.answer-text').first().textContent()) ?? '').replace(/\. (They do cover|This is the closest line in the notes):$/, '.').trim();
     return { text, missing, seconds: Math.round((Date.now() - started) / 1000) };
   } finally {
     await page.close();

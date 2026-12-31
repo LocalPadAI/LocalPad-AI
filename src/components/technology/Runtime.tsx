@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { RUNTIME_NEEDS } from '@/lib/engine/compat';
 import lock from '@/lib/engine/model-lock.json';
+import processor from '@/lib/engine/processor-lock.json';
 import { DEFAULT_PROFILE, formatBytes } from '@/lib/engine/profiles';
 
 const size = (bytes: number) => formatBytes(bytes).replace(' ', '\u00a0');
@@ -42,7 +43,8 @@ export function RuntimeLayers() {
         <Bore />
         <ol>{STRATA.map((s) => <li key={s.name}><h3>{s.name}</h3><p>{s.what}</p><p>{s.why}</p></li>)}</ol>
       </div>
-      <p className="tech-aside">Three builds of Qwen3 can run on this. <Link className="text-link" href="/device">Device settings</Link> shows which ones fit your browser, and lets you choose.</p>
+      <p className="tech-aside">Some browsers offer no graphics chip. There wllama {processor.wllama} takes the place of the last three layers. It is llama.cpp compiled to WebAssembly, and it runs Qwen3 0.6B on one thread of your processor, from a file of {size(processor.bytes)}. It’s slower, and it takes about {size(processor.runtime.main.memory)} of memory.</p>
+      <p className="tech-aside">Three builds of Qwen3 can run on a graphics chip, and one on the processor. <Link className="text-link" href="/device">Device settings</Link> shows which ones fit your browser, and lets you choose.</p>
     </section>
   );
 }

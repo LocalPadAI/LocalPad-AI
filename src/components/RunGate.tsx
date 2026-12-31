@@ -8,8 +8,9 @@ import { DEFAULT_PROFILE, formatBytes, MODELS, type ModelProfile, type Resolved 
 import { downloaded, spoken } from '@/lib/engine/spoken';
 import { useOnline } from '@/lib/online';
 import { sendThread } from './flight';
-import { graphicsNeed, ModelPicker } from './ModelPicker';
+import { memoryKind, memoryNeed, ModelPicker } from './ModelPicker';
 import { NotesList } from './Notes';
+import { ProcessorNote } from './ProcessorNote';
 import { useEngine } from './Runtime';
 import { ThreadProgress } from './ThreadBand';
 import { useModel, useModelCheck } from './useModel';
@@ -77,6 +78,7 @@ function Gate({ agent, children, compact = false, questions = false }: Props) {
 
 /** Says so whenever the model that runs is not the one the agent suggests. */
 function ModelNote({ profile, suggested, because }: Resolved) {
+  if (because === 'processor') return <ProcessorNote />;
   if (because === 'untested') return <p className="field-hint">This agent suggests {suggested.family}. We haven’t tested that model from start to finish, so {profile.family} runs unless you choose it.</p>;
   if (because === 'chosen' && profile !== suggested) return <p className="field-hint">You chose {profile.family}, {profile.label} on this device. This agent suggests {suggested.family}, {suggested.label}.</p>;
   return null;
@@ -168,9 +170,9 @@ function Stage({ engine, agent, profile, onModels }: { engine: EngineState; agen
           <dl className="facts">
             <div><dt>Model</dt><dd>{profile.family}, {profile.label}<button type="button" className="change" onClick={onModels}>Change</button></dd></div>
             <div><dt>Download</dt><dd className="numeric">{engine.cached ? 'None, already on this device' : here ? `${formatBytes(profile.bytes.total - here)} left of ${total}` : total}</dd></div>
-            <div><dt>Graphics memory it needs</dt><dd className="numeric">About {graphicsNeed(profile)}</dd></div>
+            <div><dt>{profile.runsOn === 'processor' ? 'Memory it takes' : 'Graphics memory it needs'}</dt><dd className="numeric">About {memoryNeed(profile)}</dd></div>
             <div><dt>From</dt><dd>{engine.cached ? 'This browser’s storage' : 'huggingface.co'}</dd></div>
-            {engine.storage && !engine.cached && <div><dt>Storage free here</dt><dd className="numeric">{formatBytes(engine.storage.quota - engine.storage.usage)}</dd></div>}
+            {engine.storage && !engine.cached && engine.storage.quota - engine.storage.usage < 5e9 && <div><dt>Storage free here</dt><dd className="numeric">{formatBytes(engine.storage.quota - engine.storage.usage)}</dd></div>}
           </dl>
           {!profile.tested && <p className="notice warn"><strong>Not tested yet</strong>We haven’t run {profile.family}, {profile.label} from start to finish. It may fail to start or answer badly.</p>}
         </>
@@ -190,7 +192,7 @@ function Stage({ engine, agent, profile, onModels }: { engine: EngineState; agen
       return (
         <>
           <h3>Preparing the model</h3>
-          <p>{engine.step === 'shaders' ? 'Building shaders for your graphics hardware.' : engine.step === 'start' ? 'Starting.' : 'Loading weights into graphics memory.'}</p>
+          <p>{engine.step === 'shaders' ? 'Building shaders for your graphics hardware.' : engine.step === 'start' ? 'Starting.' : `Loading weights into ${memoryKind(profile)}.`}</p>
           <ThreadProgress key="prepare" fraction={engine.fraction} label="Preparing the model" tighten />
           <p className="field-hint">Nothing is being downloaded.</p>
         </>
@@ -198,12 +200,12 @@ function Stage({ engine, agent, profile, onModels }: { engine: EngineState; agen
     case 'stopped':
       return <><h3>Stopped</h3><p>{engine.cached ? 'The model is on this device but not loaded.' : 'The download is not finished. Starting again picks up from the parts that were saved.'}</p></>;
     case 'error':
-      return <><h3>{ERROR_TITLE[engine.error?.code ?? ''] ?? 'The model did not start'}</h3><p>{engine.error?.message}</p>{engine.error?.code === 'memory' || engine.error?.code === 'device-lost' ? <p className="field-hint">Closing other tabs that use graphics can free enough memory.</p> : null}</>;
+      return <><h3>{ERROR_TITLE[engine.error?.code ?? ''] ?? 'The model did not start'}</h3><p>{engine.error?.message}</p>{profile.runsOn === 'graphics' && (engine.error?.code === 'memory' || engine.error?.code === 'device-lost') ? <p className="field-hint">Closing other tabs that use graphics can free enough memory.</p> : null}</>;
     case 'unsupported':
       return (
         <>
           <h3>{engine.error && MODEL_ONLY.has(engine.error.code) && profile !== DEFAULT_PROFILE ? `This device can’t run ${profile.family}, ${profile.label}` : `This browser can’t run ${name}`}</h3>
-          <p>{engine.error?.message}{profile === DEFAULT_PROFILE && ' Try a current version of Chrome or Edge on a computer with a graphics chip from the last few years.'}</p>
+          <p>{engine.error?.message}{(profile === DEFAULT_PROFILE || profile.runsOn === 'processor') && ' Try a current version of Chrome or Edge on a computer with a graphics chip from the last few years.'}</p>
           <p className="field-hint">You can still read everything {name} knows. LocalPad never switches to a remote AI.</p>
         </>
       );

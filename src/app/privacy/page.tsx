@@ -28,7 +28,8 @@ export default function PrivacyPage() {
         <>
           <p>LocalPad stores these on your device. They stay there unless you publish a draft.</p>
           <Ledger rows={[
-            { name: 'Model files', text: `${size}, downloaded once after you agree. They are in the browser’s cache storage, under names that start with webllm.` },
+            { name: 'Model files', text: `${size}, downloaded once after you agree. They are in the browser’s cache storage, under names that start with webllm. The model for processors is under localpad-processor-model.` },
+            { name: 'A mark while the model starts', text: 'Only when it runs on your processor. If the device runs out of memory and the page closes, LocalPad can tell you so. It is in session storage, and goes when the start ends or the tab closes.' },
             { name: 'Your documents', text: 'The text of files you give an agent on its page, cut into passages. They are used only for your own questions, and never become part of the agent.' },
             { name: 'Pages for offline use', text: 'The agent pages you opened, with this site’s code and fonts. They hold no question or answer. They are in cache storage, under names that start with localpad-offline.' },
             { name: 'Your choice of model', text: 'In local storage, if you changed it.' },

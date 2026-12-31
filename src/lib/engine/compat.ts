@@ -1,5 +1,5 @@
-import { formatBytes, type ModelProfile } from './profiles';
-import { EngineError, type AdapterFacts, type DeviceFacts } from './types';
+import { formatBytes, type GraphicsModel, type ModelProfile } from './profiles';
+import { EngineError, type AdapterFacts, type DeviceFacts, type ProcessorFacts } from './types';
 
 const MiB = 1024 * 1024;
 
@@ -22,6 +22,19 @@ export function usableBinding(adapter: AdapterFacts): number {
   return Math.min(step(maxBufferSize, RUNTIME_NEEDS.bufferWanted, RUNTIME_NEEDS.bufferLeast), step(maxStorageBufferBindingSize, RUNTIME_NEEDS.bindingWanted, RUNTIME_NEEDS.bindingLeast));
 }
 
+/** The processor steps in only where the browser offers no graphics adapter at all. An https page comes first, for either. */
+export const runsOn = (device: DeviceFacts): ModelProfile['runsOn'] => (device.secure && !device.adapter && device.processor ? 'processor' : 'graphics');
+
+/** Below this the browser is likely to close the tab. Chrome rounds what it reports, so 4 can mean a little less. */
+export const LEAST_MEMORY_GB = 4;
+function processorProblem(memory: number, processor: ProcessorFacts | undefined): EngineError | null {
+  if (processor && !processor.simd) return new EngineError('no-simd', 'This browser can’t run the model on the processor either. It lacks WebAssembly SIMD, which current browsers have.', false);
+  if (processor?.memoryGB && processor.memoryGB < LEAST_MEMORY_GB) {
+    return new EngineError('low-memory', `The model takes about ${once(memory)} of memory while it runs. This device reports ${processor.memoryGB} GB in all, and LocalPad doesn’t start it below ${LEAST_MEMORY_GB} GB, because the browser may close the page.`, false);
+  }
+  return null;
+}
+
 /** Room for the browser's own bookkeeping around the files. */
 const MARGIN = 1.05;
 const once = (bytes: number) => formatBytes(bytes);
@@ -32,6 +45,17 @@ const once = (bytes: number) => formatBytes(bytes);
  */
 export function whyNot(profile: ModelProfile, device: DeviceFacts, stored: number): EngineError | null {
   if (!device.secure) return new EngineError('insecure', 'Local AI needs an https page.', false);
+  const problem = profile.runsOn === 'processor' ? processorProblem(profile.memory, device.processor) : graphicsProblem(profile, device);
+  if (problem) return problem;
+  const missing = Math.max(0, profile.bytes.total - stored);
+  if (missing && device.storage) {
+    const free = Math.max(0, device.storage.quota - device.storage.usage);
+    if (free < missing * MARGIN) return new EngineError('storage', `${once(missing)} still has to be downloaded, and this browser reports ${once(free)} free for this site.`);
+  }
+  return null;
+}
+
+function graphicsProblem(profile: GraphicsModel, device: DeviceFacts): EngineError | null {
   if (!device.webgpu) return new EngineError('no-webgpu', 'This browser does not offer WebGPU.', false);
   const { adapter } = device;
   if (!adapter) return new EngineError('no-adapter', 'No graphics adapter is available to this browser.', false);
@@ -49,11 +73,6 @@ export function whyNot(profile: ModelProfile, device: DeviceFacts, stored: numbe
   if (!usable) return new EngineError('limits', 'This graphics adapter cannot hold buffers large enough for WebLLM.', false);
   if (profile.gpu.largestTensor.bytes > usable) {
     return new EngineError('limits', `One part of this model takes ${once(profile.gpu.largestTensor.bytes)}. On this adapter WebLLM can use ${once(usable)} at a time.`, false);
-  }
-  const missing = Math.max(0, profile.bytes.total - stored);
-  if (missing && device.storage) {
-    const free = Math.max(0, device.storage.quota - device.storage.usage);
-    if (free < missing * MARGIN) return new EngineError('storage', `${once(missing)} still has to be downloaded, and this browser reports ${once(free)} free for this site.`);
   }
   return null;
 }

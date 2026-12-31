@@ -5,6 +5,7 @@
 Preview. Publishing agents and launching tokens are switched off.
 
 - Four example agents that answer from their notes with Qwen3 0.6B in the browser, through WebLLM and WebGPU.
+- Agents also run on the processor, through wllama, where the browser offers no graphics chip.
 - Opened agent pages load and answer again without a connection.
 - Studio: write, test, export and import an agent. Drafts stay in the browser.
 - A choice of three models, a check of what the browser can run, and measured figures under each chat.
@@ -12,4 +13,5 @@ Preview. Publishing agents and launching tokens are switched off.
 - The homepage note can be edited, and the answer follows it.
 - Private text and Markdown documents that are searched on the device.
 - The pages /technology and /proof, with the log of a real run in `docs/real-run`.
+- 24 fixed questions answered by the real model, with every answer on /proof, the wrong ones too.
 - A registry with wallet sign-in, creator proof and signed revisions, switched off.

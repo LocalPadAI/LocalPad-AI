@@ -19,10 +19,11 @@ const STATES: readonly { id: string; title: string; items: readonly Item[] }[] =
   {
     id: 'done', title: 'Works now', items: [
       { title: 'Run an agent in your browser', text: 'Download the model once, then ask. Answers show the note they came from. You can stop the download and pick it up later, save a chat, or erase it.' },
+      { title: 'With or without a graphics chip', text: 'Where the browser offers no graphics chip, the model runs on your processor. It’s slower.' },
       { title: 'Answers with the network off', text: 'An open agent keeps answering when the connection drops. We blocked all traffic, asked the real model a question and got an answer from its notes.' },
       { title: 'Opening an agent without a connection', text: 'LocalPad keeps the agent pages you open. With the model downloaded, they load again and answer while you’re offline. We reloaded Lyra with the network off, and the real model answered.' },
       { title: 'Your own documents', text: 'Give an agent a text or Markdown file. It is read and searched in your browser, and never uploaded. In Studio, a file can become public notes once you have read them through.' },
-      { title: 'See what the model is doing', text: <>Open the line under a chat for measured speed, sizes and what your browser says about its graphics. <Link className="text-link" href="/technology">Technology</Link> explains the parts.</> },
+      { title: 'See what the model is doing', text: <>Open the line under a chat for measured speed, sizes and what your browser says about your hardware. <Link className="text-link" href="/technology">Technology</Link> explains the parts.</> },
       { title: 'Discover', text: `${examples} example agents to try, with search, saved agents and the ones you opened last.` },
       { title: 'Studio', text: 'Write an agent’s job and notes, test it after each change, undo, import and export. Drafts stay in your browser.' },
       { title: 'Control over your device', text: <>See whether your browser can run the model and what LocalPad keeps there. Delete any of it in <Link className="text-link" href="/device">Device settings</Link>.</> },
@@ -48,6 +49,7 @@ const STATES: readonly { id: string; title: string; items: readonly Item[] }[] =
 const SHIPPED: readonly { date: string; label: string; changes: readonly string[] }[] = [
   {
     date: '2026-12-31', label: '31 December 2026', changes: [
+      'Agents also run on the processor, in browsers that offer no graphics chip.',
       'A choice of models with a check of your browser, measured figures under each chat, your own documents, and agent pages that open offline.',
       'A Technology page that follows one question through your device.',
       'A Proof page with checks you can run, this roadmap, and Terms and Privacy pages.',

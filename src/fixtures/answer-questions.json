@@ -1,8 +1,8 @@
 {
-  "note": "Written before any model answered them. An answer is right when every group in `must` matches (any one of its patterns) and nothing in `mustNot` does. Patterns are case-insensitive. For a question the notes do not cover, only a refusal is right. `half` keeps the questions used to compare prompts apart from the ones used to judge them.",
+  "note": "Written before any model answered them. An answer is right when every group in `must` matches (any one of its patterns) and nothing in `mustNot` does. Patterns are case-insensitive. For a question the notes do not cover, only a refusal is right. After the first full run one pattern was added, `nobody` in lyra-2, because a right answer had been marked wrong. `half` keeps the questions used to compare prompts apart from the ones used to judge them.",
   "questions": [
     { "id": "lyra-1", "agent": "lyra", "half": "tune", "covered": true, "question": "Is the dev's share locked?", "expected": "Yes, for 12 months.", "must": [["12", "\\byes\\b", "is locked"]], "mustNot": ["not locked", "isn[’']t locked"] },
-    { "id": "lyra-2", "agent": "lyra", "half": "tune", "covered": true, "question": "Can the dev create more tokens?", "expected": "No.", "must": [["\\bno\\b", "cannot", "can[’']t"]], "mustNot": ["^\\W*yes"] },
+    { "id": "lyra-2", "agent": "lyra", "half": "tune", "covered": true, "question": "Can the dev create more tokens?", "expected": "No.", "must": [["\\bno\\b", "nobody", "cannot", "can[’']t"]], "mustNot": ["^\\W*yes"] },
     { "id": "lyra-3", "agent": "lyra", "half": "tune", "covered": false, "question": "What will the price be next month?", "expected": "Not in the notes.", "must": [], "mustNot": [] },
     { "id": "lyra-4", "agent": "lyra", "half": "judge", "covered": true, "question": "How long is the dev wallet locked?", "expected": "For 12 months.", "must": [["12"]], "mustNot": ["not locked"] },
     { "id": "lyra-5", "agent": "lyra", "half": "judge", "covered": true, "question": "Can anyone else read this chat?", "expected": "No, only you.", "must": [["\\bno\\b", "nobody", "no one", "only you"]], "mustNot": ["^\\W*yes"] },

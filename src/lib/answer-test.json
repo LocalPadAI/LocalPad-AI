@@ -1,7 +1,200 @@
 {
   "note": "Written by scripts/answer-test.mjs",
-  "ranAt": null,
-  "model": null,
-  "device": null,
-  "items": []
+  "ranAt": "2026-12-31T05:22:13.424Z",
+  "model": "Qwen3-0.6B-Q4_K_M",
+  "device": "The processor, one thread, no WebGPU adapter, Chromium 159.0.8154.112",
+  "items": [
+    {
+      "agent": "lyra",
+      "question": "Is the dev's share locked?",
+      "covered": true,
+      "expected": "Yes, for 12 months.",
+      "answer": "The dev's share is locked for 12 months.",
+      "verdict": "right"
+    },
+    {
+      "agent": "lyra",
+      "question": "Can the dev create more tokens?",
+      "covered": true,
+      "expected": "No.",
+      "answer": "Nobody can mint more tokens, not even the dev.",
+      "verdict": "right"
+    },
+    {
+      "agent": "lyra",
+      "question": "What will the price be next month?",
+      "covered": false,
+      "expected": "Not in the notes.",
+      "answer": "Lyra’s notes don’t cover that.",
+      "verdict": "declined"
+    },
+    {
+      "agent": "lyra",
+      "question": "How long is the dev wallet locked?",
+      "covered": true,
+      "expected": "For 12 months.",
+      "answer": "The dev wallet is locked for 12 months.",
+      "verdict": "right"
+    },
+    {
+      "agent": "lyra",
+      "question": "Can anyone else read this chat?",
+      "covered": true,
+      "expected": "No, only you.",
+      "answer": "Only you can read this chat, because it stays on your device.",
+      "verdict": "right"
+    },
+    {
+      "agent": "lyra",
+      "question": "Which exchanges list the token?",
+      "covered": false,
+      "expected": "Not in the notes.",
+      "answer": "Lyra’s notes don’t cover that.",
+      "verdict": "declined"
+    },
+    {
+      "agent": "tide",
+      "question": "Can anyone make more tokens once the mint authority is revoked?",
+      "covered": true,
+      "expected": "No.",
+      "answer": "When it has been revoked, no one can mint more of that token.",
+      "verdict": "right"
+    },
+    {
+      "agent": "tide",
+      "question": "How long is a mint address?",
+      "covered": true,
+      "expected": "32 bytes, usually written as 32 to 44 characters.",
+      "answer": "A mint address identifies one token on Solana. It is 32 bytes, usually written as 32 to 44 base58 characters.",
+      "verdict": "right"
+    },
+    {
+      "agent": "tide",
+      "question": "Who decides when the mint authority is revoked?",
+      "covered": false,
+      "expected": "Not in the notes.",
+      "answer": "Tide found no clear answer.",
+      "verdict": "declined"
+    },
+    {
+      "agent": "tide",
+      "question": "Two tokens have the same ticker, how do I tell which one I want?",
+      "covered": true,
+      "expected": "Check the mint address. Names and tickers are not unique.",
+      "answer": "Two tokens can share a ticker.",
+      "verdict": "wrong"
+    },
+    {
+      "agent": "tide",
+      "question": "What does the decimals setting do?",
+      "covered": true,
+      "expected": "It says where the point goes in the amount.",
+      "answer": "The decimals setting says where the point goes.",
+      "verdict": "right"
+    },
+    {
+      "agent": "tide",
+      "question": "How much does it cost to create a token on Solana?",
+      "covered": false,
+      "expected": "Not in the notes.",
+      "answer": "Tide’s notes don’t cover that.",
+      "verdict": "declined"
+    },
+    {
+      "agent": "echo",
+      "question": "Is Korean open?",
+      "covered": true,
+      "expected": "No, Korean is full until March.",
+      "answer": "Korean is open.",
+      "verdict": "wrong"
+    },
+    {
+      "agent": "echo",
+      "question": "When does the next translation round open?",
+      "covered": true,
+      "expected": "On the first Monday of the month.",
+      "answer": "The next translation round opens on the first Monday of the following month.",
+      "verdict": "right"
+    },
+    {
+      "agent": "echo",
+      "question": "How long does review take?",
+      "covered": false,
+      "expected": "Not in the notes.",
+      "answer": "Echo’s notes don’t cover that.",
+      "verdict": "declined"
+    },
+    {
+      "agent": "echo",
+      "question": "How many people have to review a page?",
+      "covered": true,
+      "expected": "Two.",
+      "answer": "Every page needs two reviewers before it is published.",
+      "verdict": "right"
+    },
+    {
+      "agent": "echo",
+      "question": "Can I approve my own page?",
+      "covered": true,
+      "expected": "No.",
+      "answer": "Echo found no clear answer.",
+      "verdict": "missed"
+    },
+    {
+      "agent": "echo",
+      "question": "Do reviewers get paid for each page?",
+      "covered": false,
+      "expected": "Not in the notes.",
+      "answer": "Echo found no clear answer.",
+      "verdict": "declined"
+    },
+    {
+      "agent": "folio",
+      "question": "What is still undecided?",
+      "covered": true,
+      "expected": "Who pays for storage after 2027, and whether contributors can withdraw an issue.",
+      "answer": "Still undecided: who pays for storage after 2027, and whether contributors can withdraw an issue.",
+      "verdict": "right"
+    },
+    {
+      "agent": "folio",
+      "question": "What resolution are the scans?",
+      "covered": true,
+      "expected": "300 dpi.",
+      "answer": "Folio’s notes don’t cover that.",
+      "verdict": "missed"
+    },
+    {
+      "agent": "folio",
+      "question": "Who makes the scans?",
+      "covered": false,
+      "expected": "Not in the notes.",
+      "answer": "Folio’s notes don’t cover that.",
+      "verdict": "declined"
+    },
+    {
+      "agent": "folio",
+      "question": "What day is the archive opening?",
+      "covered": true,
+      "expected": "14 June (12:00 UTC).",
+      "answer": "The archive opening is on 14 June.",
+      "verdict": "right"
+    },
+    {
+      "agent": "folio",
+      "question": "How should I name a new file?",
+      "covered": true,
+      "expected": "The year first, then the issue number.",
+      "answer": "File names start with the year, then the issue number.",
+      "verdict": "right"
+    },
+    {
+      "agent": "folio",
+      "question": "Is there a fee to visit the archive?",
+      "covered": false,
+      "expected": "Not in the notes.",
+      "answer": "Folio’s notes don’t cover that.",
+      "verdict": "declined"
+    }
+  ]
 }

@@ -12,6 +12,7 @@ describe('retrieval', () => {
     ['lyra', 'Is the dev wallet locked?', 'dev'],
     ['lyra', 'Can the dev mint more?', 'mint'],
     ['lyra', 'Who can mint more tokens?', 'mint'],
+    ['lyra', 'Can anyone else read this chat?', 'chat'],
     ['lyra', 'How long is it locked?', 'dev'],
     ['lyra', 'Who can read this chat?', 'chat'],
     ['lyra', 'Does my chat stay on my device?', 'chat'],

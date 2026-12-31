@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { chromium, expect, test, type Page } from '@playwright/test';
+import { chromium, expect, test } from '@playwright/test';
+import { ask, step } from './ask';
 
 /**
  * Proof before launch. After the model is loaded every outbound request is blocked, and the app must
@@ -7,26 +8,6 @@ import { chromium, expect, test, type Page } from '@playwright/test';
  */
 const BASE = process.env.BASE ?? 'http://localhost:3220';
 const OUT = 'test-results/real';
-const ANSWER = 25 * 60_000;
-
-const step = (text: string) => console.log(`${new Date().toISOString().slice(11, 19)} ${text}`);
-
-async function ask(page: Page, name: string, question: string) {
-  await page.getByLabel(`Ask ${name} a question`).fill(question);
-  const started = Date.now();
-  await page.keyboard.press('Enter');
-  const answer = page.locator('.answer').last();
-  await expect(page.locator('.said').last()).toContainText(question);
-  await expect(answer).toHaveAttribute('data-status', /streaming|done|missing|error|stopped/, { timeout: ANSWER });
-  const firstText = Date.now() - started;
-  await expect(answer).toHaveAttribute('data-status', /done|missing|error|stopped/, { timeout: ANSWER });
-  const status = await answer.getAttribute('data-status');
-  if (status === 'error' || status === 'stopped') throw new Error(`${question} ended as ${status}: ${await answer.textContent()}`);
-  // A missing-note reply has no model text, so there is nothing to wait for.
-  const text = status === 'missing' ? '' : ((await answer.locator('.answer-text').textContent({ timeout: 5_000 })) ?? '');
-  step(`${name}: ${text || status} (${Math.round((Date.now() - started) / 1000)} s)`);
-  return { question, status, text, firstTextMs: firstText, totalMs: Date.now() - started, answer };
-}
 
 let closing: (() => Promise<void>) | undefined;
 test.afterEach(async () => closing?.()); // a browser left open would hang the runner after a failure

@@ -5,7 +5,7 @@ import { Icon } from '@/components/Icon';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import lock from '@/lib/engine/model-lock.json';
-import { DEFAULT_PROFILE, formatBytes } from '@/lib/engine/profiles';
+import { DEFAULT_PROFILE, formatBytes, PROCESSOR_MODEL } from '@/lib/engine/profiles';
 
 export const metadata: Metadata = { title: 'How it works', description: 'One question to an example agent, followed from start to finish. What is downloaded, what stays on your device and what is public.' };
 
@@ -36,7 +36,7 @@ export default function HowItWorksPage() {
               <p className="guide-figure numeric">{total}</p>
             </div>
             <div className="guide-download-text">
-              <p>That’s the default AI model, fetched after you press Download &amp; run. It stays in this browser, and every LocalPad agent uses the same copy. You can choose another model before the download.</p>
+              <p>That’s the default AI model, fetched after you press Download &amp; run. It stays in this browser, and every LocalPad agent uses the same copy. You can choose another model before the download. If your browser offers no graphics chip, you get a version for the processor instead. It’s {size(PROCESSOR_MODEL.bytes.total)}, and it’s slower.</p>
               <dl className="facts">
                 <div><dt>Model</dt><dd>{DEFAULT_PROFILE.family}</dd></div>
                 <div><dt>License</dt><dd>{DEFAULT_PROFILE.license}</dd></div>
@@ -59,8 +59,8 @@ export default function HowItWorksPage() {
             </div>
             <dl className="guide-ledger">
               <div><dt>Your conversation</dt><dd>Gone, unless you chose Save chat</dd></div>
-              <div><dt>The model in graphics memory</dt><dd>Released</dd></div>
-              <div><dt>The model files, {total}</dt><dd>Kept, so the next start needs no download</dd></div>
+              <div><dt>The model in memory</dt><dd>Released</dd></div>
+              <div><dt>The model files</dt><dd>Kept, so the next start needs no download</dd></div>
               <div><dt>Drafts and saved agents</dt><dd>Kept in this browser</dd></div>
             </dl>
             <div className="guide-remove">

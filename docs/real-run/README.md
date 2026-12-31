@@ -1,6 +1,6 @@
 # Runs of the real model
 
-Each folder holds the unedited log and pictures of one run of `npm run test:real` ([the script](../../tests/real/proof.spec.ts)). Both used Qwen3 0.6B on WebGPU, on a cloud machine without a graphics card, so the times are far slower than on real hardware. The network was blocked after the page loaded. `requestsAfterBlocking` lists what the page then tried to fetch: its own pages, which are loaded ahead of a click. None held a question.
+Each folder holds the unedited log and pictures of one run. The first two are runs of `npm run test:real` ([the script](../../tests/real/proof.spec.ts)). Both used Qwen3 0.6B on WebGPU, on a cloud machine without a graphics card, so the times are far slower than on real hardware. The network was blocked after the page loaded. `requestsAfterBlocking` lists what the page then tried to fetch: its own pages, which are loaded ahead of a click. None held a question.
 
 **2026-12-31-token-questions.** The current notes. The site quotes this run.
 
@@ -9,3 +9,5 @@ Each folder holds the unedited log and pictures of one run of `npm run test:real
 - `proof.json`: questions, answers, times and requests.
 
 **2026-12-31.** An earlier run, with the notes Lyra had then. In `tide-offline.jpg` the model repeated the question before its answer. LocalPad has left such a repeat out since.
+
+**2026-12-31-processor.** A run of `npm run test:real:cpu` ([the script](../../tests/real/processor.spec.ts)), in a browser without a graphics adapter. The model ran through wllama on one processor core.

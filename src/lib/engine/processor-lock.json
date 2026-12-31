@@ -1,0 +1,30 @@
+{
+  "wllama": "4.1.0",
+  "llamaCpp": "b13358-08c00f2",
+  "measuredAt": "2026-12-31",
+  "modelId": "Qwen3-0.6B-Q4_K_M",
+  "commit": "50968a4468ef4233ed78cd7c3de230dd1d61a56b",
+  "repository": "unsloth/Qwen3-0.6B-GGUF",
+  "base": "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/50968a4468ef4233ed78cd7c3de230dd1d61a56b/",
+  "file": "Qwen3-0.6B-Q4_K_M.gguf",
+  "quantization": "Q4_K_M",
+  "contextWindow": 2048,
+  "batch": 32,
+  "bytes": 396705472,
+  "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+  "partBytes": 8388608,
+  "runtime": {
+    "main": {
+      "file": "wllama-4.1.0.wasm",
+      "bytes": 10126184,
+      "integrity": "sha256-RHm7rQDh2ItDTIRjE86sPke0+5YQfmkVRueOo9mfYvU=",
+      "memory": 801767424
+    },
+    "compat": {
+      "file": "wllama-4.1.0-compat.wasm",
+      "bytes": 16841276,
+      "integrity": "sha256-LiYH6VjbSssZOP3aYbztKS7vvejXm7bjKT2yOSvozT0=",
+      "memory": 801767424
+    }
+  }
+}

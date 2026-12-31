@@ -3,6 +3,7 @@ import { isModelCached, removeModelFiles, storedBytes, wasmUrl } from './cache';
 import { FILES } from './files';
 import { lookAtDevice } from './probe';
 import type { ModelProfile } from './profiles';
+import { stripThinking } from './thinking';
 import { toEngineError } from './webllm-errors';
 import { EngineError, type LocalEngine, type PrepareProgress, type RunTiming, type StreamChunk, type StreamRequest } from './types';
 
@@ -16,11 +17,6 @@ export function readProgress(report: InitProgressReport): PrepareProgress | null
   if (/^Loading GPU shader modules/.test(text)) return { phase: 'compiling', step: 'shaders', fraction: progress };
   if (/^Finish loading/.test(text)) return { phase: 'compiling', step: 'start', fraction: null };
   return null;
-}
-
-/** Qwen3 can emit an empty thinking block even with thinking off. People should never see it. */
-export function stripThinking(text: string): string {
-  return text.replace(/<think>[\s\S]*?(<\/think>\s*|$)/g, '').replace(/^\s+/, '');
 }
 
 type Usage = { prompt_tokens: number; completion_tokens: number; extra?: { time_to_first_token_s: number; prefill_tokens_per_s: number; decode_tokens_per_s: number } };
@@ -39,6 +35,7 @@ export function readTiming(usage: Usage): RunTiming {
 
 export class WebLLMEngine implements LocalEngine {
   readonly kind = 'webllm';
+  readonly runsOn = 'graphics';
   private worker: Worker | null = null;
   private engine: WebWorkerMLCEngine | null = null;
   private crashed: Promise<never> | null = null;
@@ -57,6 +54,7 @@ export class WebLLMEngine implements LocalEngine {
   }
 
   async prepare(profile: ModelProfile, { onProgress, signal }: { onProgress: (p: PrepareProgress) => void; signal: AbortSignal }): Promise<void> {
+    if (profile.runsOn !== 'graphics') throw new EngineError('unknown', 'This model runs on the processor.', false);
     this.terminate();
     const { WebWorkerMLCEngine: Client } = await import('@mlc-ai/web-llm');
     if (signal.aborted) throw aborted();

@@ -40,7 +40,7 @@ export function AnswerTest({ record }: { record: AnswerRecord }) {
         {shown.map((i) => (
           <li key={items.indexOf(i)} data-good={good(i.verdict)}>
             <p className="answers-verdict">{VERDICTS.find((v) => v.id === i.verdict)?.label}</p>
-            <div className="answers-question"><h3>{i.question}</h3><p>Asked {i.agent}</p></div>
+            <div className="answers-question"><h3>{i.question}</h3><p>Asked {i.agent.charAt(0).toUpperCase() + i.agent.slice(1)}</p></div>
             <dl>
               <div><dt>It said</dt><dd>{i.answer.trim() || 'That its notes don’t cover this.'}</dd></div>
               <div><dt>Expected</dt><dd>{i.expected.trim() || 'That its notes don’t cover this.'}</dd></div>

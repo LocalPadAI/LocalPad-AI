@@ -16,6 +16,7 @@
     "@solana/web3.js": "1.99.0",
     "@wallet-standard/app": "1.1.1",
     "@wallet-standard/base": "1.1.1",
+    "@wllama/wllama": "4.1.0",
     "cmdk": "1.1.1",
     "idb": "8.0.4",
     "motion": "15.0.4",
@@ -34,6 +35,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@webgpu/types": "0.1.74",
+    "@wllama/wllama-compat": "4.1.0",
     "ajv": "8.21.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
@@ -52,8 +54,9 @@
     "test:e2e": "playwright test --trace off",
     "test:publish": "playwright test -c playwright.publish.config.ts --trace off",
     "test:real": "playwright test -c playwright.real.config.ts --trace off",
+    "test:real:cpu": "playwright test -c playwright.real-cpu.config.ts --trace off",
     "db:migrate": "node scripts/migrate.mjs",
-    "measure:model": "node scripts/measure-model.mjs",
+    "measure:model": "node scripts/measure-model.mjs && node scripts/measure-processor-model.mjs",
     "verify:publication": "node scripts/verify-publication.mjs",
     "check": "npm run lint && npm run typecheck && npm test && npm run build"
   }

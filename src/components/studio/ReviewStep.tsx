@@ -6,7 +6,7 @@ import { late } from '@/components/late';
 import { Rosette } from '@/components/Rosette';
 import { useRuntime } from '@/components/Runtime';
 import { cleanLinks, exportDraft, exportName, manifestBytes, type Problem } from '@/lib/draft';
-import { formatBytes, resolveProfile } from '@/lib/engine/profiles';
+import { formatBytes, PROCESSOR_MODEL, resolveProfile } from '@/lib/engine/profiles';
 import type { PublicConfig } from '@/lib/flags';
 import { blobToDataUrl } from '@/lib/image';
 import { LIMITS, manifestDigest, normalizeText, type Capability, type Manifest } from '@/lib/manifest';
@@ -131,7 +131,7 @@ export function ReviewPanel({ draft, seed, manifest, problems, onGo }: { draft: 
       <dl className="facts">
         <div><dt>Network</dt><dd>{NETWORK_NAMES[draft.network]}</dd></div>
         <div><dt>Size</dt><dd className="numeric">{bytes.toLocaleString('en-US')} of {LIMITS.bytes.toLocaleString('en-US')} bytes</dd></div>
-        <div><dt>Visitors download</dt><dd className="numeric">{formatBytes(resolveProfile(manifest.runtimeProfile).profile.bytes.total)}, once</dd></div>
+        <div><dt>Visitors download</dt><dd className="numeric">{formatBytes(resolveProfile(manifest.runtimeProfile).profile.bytes.total)} once, or {formatBytes(PROCESSOR_MODEL.bytes.total)} without a graphics chip</dd></div>
         <div className="stacked"><dt>SHA-256 of this draft</dt><dd className="mono digest">{digest ?? 'Calculating'}</dd></div>
       </dl>
       <p className="field-hint">Publishing adds the mint, creator and version, so the published digest will differ. The rosette is then drawn from the mint{seed === 'lyra' ? '' : ' too'}.</p>

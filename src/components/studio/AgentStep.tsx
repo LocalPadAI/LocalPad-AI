@@ -5,7 +5,7 @@ import type { Shown } from './Field';
 import { Check, TextField } from './Field';
 import { NotesEditor } from './NotesEditor';
 import { overLimit } from '@/lib/documents';
-import { formatBytes, PROFILES } from '@/lib/engine/profiles';
+import { formatBytes, PROCESSOR_MODEL, PROFILES } from '@/lib/engine/profiles';
 import { LIMITS, type Capability, type Manifest } from '@/lib/manifest';
 
 const ABILITIES: [Capability, string, string][] = [
@@ -55,7 +55,7 @@ export function AgentStep({ manifest, name, onChange, shown, openNote }: { manif
             <div className="choice" key={id}>
               <input id={id} type="radio" name="model" checked={manifest.runtimeProfile === id && p.tested} disabled={!p.tested} onChange={() => onChange({ runtimeProfile: id })} aria-describedby={`${id}-hint`} />
               <label htmlFor={id}>{p.label}</label>
-              <p className="field-hint" id={`${id}-hint`}>{p.tested ? `${p.family}. Visitors download ${formatBytes(p.bytes.total)} once and reuse it for every agent. They can choose another model on their own device.` : `${p.family}. We haven’t tested it from start to finish, so agents can’t suggest it yet. Visitors can still choose it themselves.`}</p>
+              <p className="field-hint" id={`${id}-hint`}>{p.tested ? `${p.family}. Visitors download ${formatBytes(p.bytes.total)} once and reuse it for every agent. Without a graphics chip they get a version of ${formatBytes(PROCESSOR_MODEL.bytes.total)} for the processor. They can choose another model on their own device.` : `${p.family}. We haven’t tested it from start to finish, so agents can’t suggest it yet. Visitors can still choose it themselves.`}</p>
             </div>
           );
         })}

@@ -1,13 +1,15 @@
-import type { ModelProfile } from './profiles';
+import { processorCached, processorStored, removeProcessorFiles } from './processor-cache';
+import type { GraphicsModel, ModelProfile } from './profiles';
 
 /** The Cache API stores WebLLM 0.2.89 writes to. Read here so the 7 MB library is not needed to ask "is it cached?". */
 const MODEL = 'webllm/model';
 const CONFIG = 'webllm/config';
 const STORES = [MODEL, CONFIG, 'webllm/wasm'];
 
-export const wasmUrl = (profile: ModelProfile) => `${location.origin}/models/${profile.wasm}?v=${encodeURIComponent(profile.integrity.model_lib.slice(-12))}`;
+export const wasmUrl = (profile: GraphicsModel) => `${location.origin}/models/${profile.wasm}?v=${encodeURIComponent(profile.integrity.model_lib.slice(-12))}`;
 
 export async function isModelCached(profile: ModelProfile): Promise<boolean> {
+  if (profile.runsOn === 'processor') return processorCached(profile);
   if (typeof caches === 'undefined' || !(await caches.has(MODEL))) return false;
   const store = await caches.open(MODEL);
   const index = await store.match(`${profile.base}tensor-cache.json`);
@@ -19,6 +21,7 @@ export async function isModelCached(profile: ModelProfile): Promise<boolean> {
 
 /** Bytes already here, file by file. The sizes come from the model's own index and the pinned lock file. */
 export async function storedBytes(profile: ModelProfile): Promise<number> {
+  if (profile.runsOn === 'processor') return processorStored(profile);
   if (typeof caches === 'undefined' || !(await caches.has(MODEL))) return 0;
   const store = await caches.open(MODEL);
   const has = async (match: Promise<Response | undefined>, bytes: number) => ((await match) ? bytes : 0);
@@ -35,6 +38,7 @@ export async function storedBytes(profile: ModelProfile): Promise<number> {
 }
 
 export async function removeModelFiles(profile: ModelProfile): Promise<void> {
+  if (profile.runsOn === 'processor') return removeProcessorFiles();
   if (typeof caches === 'undefined') return;
   for (const name of STORES) {
     if (!(await caches.has(name))) continue;

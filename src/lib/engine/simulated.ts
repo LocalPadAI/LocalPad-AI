@@ -19,6 +19,8 @@ const ADAPTER: AdapterFacts = {
   limits: { maxBufferSize: 2 ** 30, maxStorageBufferBindingSize: 2 ** 30, maxComputeWorkgroupStorageSize: 32768, maxStorageBuffersPerShaderStage: 10, maxComputeInvocationsPerWorkgroup: 1024 },
 };
 type Script = {
+  /** `unsupported`: nothing can run a model here. `noAdapter`: only the processor can. */
+  noAdapter?: boolean; memoryGB?: number; diedLoading?: boolean;
   slow?: boolean; fail?: 'network' | 'storage' | 'memory' | 'device-lost' | null; unsupported?: boolean;
   features?: string[]; limits?: Partial<AdapterFacts['limits']>; free?: number;
 };
@@ -31,10 +33,11 @@ export class SimulatedEngine implements LocalEngine {
 
   async look(): Promise<DeviceFacts> {
     await wait(120);
-    const { unsupported, features, limits, free } = script();
+    const { unsupported, noAdapter, memoryGB, diedLoading, features, limits, free } = script();
     return {
       secure: true, webgpu: !unsupported, storage: free === undefined ? null : { usage: 0, quota: free },
-      adapter: unsupported ? null : { ...ADAPTER, features: features ?? [], limits: { ...ADAPTER.limits, ...limits } },
+      adapter: unsupported || noAdapter ? null : { ...ADAPTER, features: features ?? [], limits: { ...ADAPTER.limits, ...limits } },
+      processor: { simd: !unsupported, cores: 4, memoryGB: memoryGB ?? null, diedLoading: Boolean(diedLoading) },
     };
   }
   /** Ids of the models "downloaded" so far, separated by commas. */
@@ -61,9 +64,9 @@ export class SimulatedEngine implements LocalEngine {
       localStorage.setItem(KEY, [...this.kept(), profile.modelId].join(','));
     }
     for (let i = 1; i <= 6; i++) {
-      onProgress({ phase: 'compiling', step: i < 4 ? 'weights' : 'shaders', fraction: i / 6 });
+      onProgress({ phase: 'compiling', step: i < 4 || profile.runsOn === 'processor' ? 'weights' : 'shaders', fraction: i / 6 });
       await wait(step, signal);
-      if (i === 3 && script().fail === 'memory') throw new EngineError('memory', 'There was not enough graphics memory to load the model.');
+      if (i === 3 && script().fail === 'memory') throw new EngineError('memory', profile.runsOn === 'processor' ? 'The browser could not give the model enough memory. Close other tabs and programs, then try again.' : 'There was not enough graphics memory to load the model.');
     }
     this.ready = true;
   }

@@ -14,7 +14,7 @@ import { useOffline, type OfflineState } from '@/lib/offline';
 import { Icon } from './Icon';
 import { useEngine } from './Runtime';
 
-/** A value the browser or WebLLM gave, or the reason there is none. */
+/** A value the browser or the runtime gave, or the reason there is none. */
 export function Readings({ list, label }: { list: Reading[]; label: string }) {
   return (
     <dl className="readings" aria-label={label}>
@@ -172,13 +172,13 @@ function Panel({ agent, now }: { agent: Agent; now: Inspection }) {
       <Readings list={now.answer.filter((r) => !head.includes(r))} label="Last answer" />
       <h3>Model</h3>
       <Readings list={now.model} label="Model" />
-      <h3>Graphics</h3>
-      <Readings list={now.graphics} label="Graphics" />
+      <h3>{now.hardware}</h3>
+      <Readings list={now.graphics} label={now.hardware} />
       <dl className="readings">
         {agent.source !== 'draft' && <div><dt>Opens without a connection</dt><dd><span>{OFFLINE[offline]}</span></dd></div>}
         {agent.manifest.mint && <div><dt>Mint last read</dt><dd><span>{read ? new Date(read.readAt).toLocaleString() : 'Never'}</span></dd></div>}
       </dl>
-      <p className="field-hint">These figures come from WebLLM and your browser, and stay in this tab. <Link className="text-link" href="/device">Device settings</Link></p>
+      <p className="field-hint">These figures come from {now.runtime} and your browser, and stay in this tab. <Link className="text-link" href="/device">Device settings</Link></p>
     </div>
   );
 }

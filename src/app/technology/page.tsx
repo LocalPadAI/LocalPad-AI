@@ -13,7 +13,7 @@ import { CHECKS } from '@/lib/checks';
 import { DEFAULT_PROFILE } from '@/lib/engine/profiles';
 import { retrieve } from '@/lib/retrieval';
 
-export const metadata: Metadata = { title: 'Technology', description: 'What runs a LocalPad agent: the runtime, the Qwen3 model, and the way a question takes through your own graphics chip and back.' };
+export const metadata: Metadata = { title: 'Technology', description: 'What runs a LocalPad agent: the runtime, the Qwen3 model, and the way a question takes through your own device and back.' };
 
 export default async function TechnologyPage() {
   // The prompt a chat would really build. Nothing is counted here, because this one is known to fit.
@@ -31,7 +31,7 @@ export default async function TechnologyPage() {
         <div className="wrap tech">
           <div className="page-head">
             <h1>The whole AI <em>is in your tab</em></h1>
-            <p>An open model, a runtime that fits in a web page, and your own graphics chip. Here’s how they work together.</p>
+            <p>An open model, a runtime that fits in a web page, and your own graphics chip or processor. Here’s how they work together.</p>
           </div>
           <RouteFigure prompt={{ rules: text.slice(0, at), asked: text.slice(at) }} recorded={CHECKS.real.offline.answer} />
           <RealRun />

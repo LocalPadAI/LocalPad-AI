@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-31T04:58:06.474Z",
+  "machine": {
+    "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "system": "linux",
+    "loadAtStart": 5.66
+  },
+  "model": {
+    "id": "Qwen3-0.6B-Q4_K_M",
+    "commit": "50968a4468ef4233ed78cd7c3de230dd1d61a56b",
+    "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+    "wllama": "4.1.0",
+    "llamaCpp": "b13358-08c00f2"
+  },
+  "browser": "Chromium 159.0.8154.112, headless",
+  "adapter": false,
+  "cachedAtStart": false,
+  "resumedFrom": "bytes=58720256-396705471",
+  "firstLoadMs": 16326,
+  "cachedLoadMs": 6067,
+  "modelRequests": {
+    "firstLoad": 5,
+    "cachedReload": 0
+  },
+  "lyra": {
+    "question": "Who can read this chat?",
+    "status": "done",
+    "text": "Only you can read this chat, because it stays on your device.",
+    "firstTextMs": 16265,
+    "totalMs": 19123,
+    "inspector": [
+      "Last answer",
+      "First token",
+      "16 s",
+      "Writing the reply",
+      "5.22 tokens/s",
+      "215 tokens of prompt",
+      "15 of reply",
+      "Reading the prompt",
+      "13.5 tokens/s",
+      "Context in use",
+      "230 of 2,048 tokens",
+      "Model",
+      "Model loaded",
+      "Qwen3-0.6B-Q4_K_M",
+      "Pinned to commit",
+      "50968a4468",
+      "Size",
+      "407 MB, 406,831,656 bytes",
+      "Precision",
+      "4-bit weights (Q4_K_M)",
+      "In this browser’s cache",
+      "Complete, 407 MB",
+      "Last start took",
+      "5.69 s, from the cache",
+      "Processor",
+      "Runs on",
+      "Your processor",
+      "This browser offers no graphics adapter.",
+      "Threads",
+      "1",
+      "The browser reports 4 cores. wllama uses one here.",
+      "Compiled for",
+      "Current browsers",
+      "wllama-4.1.0.wasm",
+      "Memory the runtime holds",
+      "About 802 MB",
+      "Measured when this model was pinned, not on your device.",
+      "Memory of this device",
+      "16 GB",
+      "As the browser reports it, rounded.",
+      "Opens without a connection",
+      "Yes, this page and its code are kept",
+      "These figures come from wllama and your browser, and stay in this tab. Device settings"
+    ]
+  },
+  "stopMs": 77,
+  "tideAskedAboutLyra": {
+    "question": "How much does the dev hold?",
+    "status": "missing",
+    "text": "",
+    "firstTextMs": 22,
+    "totalMs": 38
+  },
+  "tide": {
+    "question": "Can two tokens share a ticker?",
+    "status": "done",
+    "text": "Yes, two tokens can share a ticker.",
+    "firstTextMs": 13023,
+    "totalMs": 14877
+  },
+  "requestsWithAQuestion": [],
+  "requestsAfterBlocking": [
+    "http://localhost:3310/examples/lyra",
+    "http://localhost:3310/examples/tide?_rsc=h2ysrOLkWryt1vcZ"
+  ],
+  "hosts": [
+    "localhost:3310",
+    "huggingface.co",
+    "us.aws.cdn.hf.co"
+  ],
+  "modelRequestsAtEnd": 5,
+  "modelFilesAfterRemoving": 0
+}

@@ -31,6 +31,22 @@ export type Checks = {
     /** null while the run is in progress. */
     offlineSwitch: OfflineSwitch | null;
   };
+  /** The same steps in a browser without a graphics adapter, where the model runs through wllama. */
+  processor: {
+    ranOn: string;
+    device: string;
+    browser: string;
+    model: string;
+    readySeconds: number;
+    cachedStartSeconds: number;
+    /** Lyra's answer with all outside addresses blocked. `firstSeconds` is the wait for its first words. */
+    offline: { question: string; answer: string; firstSeconds: number; seconds: number };
+    own: { question: string; answer: string; seconds: number };
+    keptApart: boolean;
+    requestsWithQuestion: number;
+    /** Shorter runs in other browser engines. */
+    others: string;
+  };
   /** Suites that never run the model. */
   standIn: { name: string; covers: string; passed: number; total: number }[];
   /** The compiled model code was also fetched from MLC's own repository and had the same fingerprint. */
@@ -43,7 +59,7 @@ export type Checks = {
 export const CHECKS: Checks = {
   updated: '31 December 2026',
   real: {
-    device: 'A cloud Linux machine without a graphics card. The model ran on the processor, far slower than on real hardware.',
+    device: 'A cloud Linux machine without a graphics card. Software imitated one, which is far slower than real hardware.',
     browser: 'Chrome for Testing 159',
     model: 'Qwen3 0.6B',
     readySeconds: 10,
@@ -64,16 +80,29 @@ export const CHECKS: Checks = {
       own: { question: 'Can two tokens share a ticker?', answer: 'Yes.', seconds: 508 },
     },
   },
+  processor: {
+    ranOn: '31 December 2026',
+    device: 'A shared cloud Linux machine with four cores at 2.3 GHz. The model used one of them.',
+    browser: 'Chromium 159',
+    model: 'Qwen3 0.6B, for processors',
+    readySeconds: 16,
+    cachedStartSeconds: 6,
+    offline: { question: 'Who can read this chat?', answer: 'Only you can read this chat, because it stays on your device.', firstSeconds: 16, seconds: 19 },
+    own: { question: 'Can two tokens share a ticker?', answer: 'Yes, two tokens can share a ticker.', seconds: 15 },
+    keptApart: true,
+    requestsWithQuestion: 0,
+    others: 'Playwright’s Linux builds of Firefox 155 and WebKit 26.6 also answered two of Lyra’s questions on the same machine. These are test builds, not Firefox or Safari as people install them.',
+  },
   standIn: [
-    { name: 'Unit and server tests', covers: 'Sign-in, signatures, reused and expired approvals, interrupted publications, note search', passed: 271, total: 271 },
-    { name: 'Browser tests', covers: 'Consent before a download, stop and resume, sources, saved chats, keyboard use, screens from 320 to 1920 pixels, and a search of every request for the question', passed: 143, total: 143 },
+    { name: 'Unit and server tests', covers: 'Sign-in, signatures, reused and expired approvals, interrupted publications, note search', passed: 307, total: 307 },
+    { name: 'Browser tests', covers: 'Consent before a download, stop and resume, sources, saved chats, keyboard use, screens from 320 to 1920 pixels, and a search of every request for the question', passed: 155, total: 155 },
     { name: 'Publishing tests', covers: 'The whole publishing path with a pretend wallet and a pretend Solana', passed: 8, total: 8 },
   ],
   upstreamCompared: '31 December 2026',
   untested: [
     { what: 'The real model on a laptop, a phone or any graphics card' },
     { what: 'Speed on real hardware', note: 'Time to the first word, words per second and smooth motion.' },
-    { what: 'Safari, Firefox, Edge, Android and iPhone' },
+    { what: 'Safari, Firefox, Edge, Android and iPhone', note: 'Only test builds of two engines, on Linux. See the results above.' },
     { what: 'A real wallet extension', note: 'Phantom, Solflare and Backpack.' },
     { what: 'Publishing against real Solana and real file storage' },
     { what: 'A graphics driver reset or a full disk', note: 'Only simulated, to see how the interface reacts.' },

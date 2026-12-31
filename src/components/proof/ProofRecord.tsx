@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import type { Checks } from '@/lib/checks';
 import { pageCsp } from '@/lib/csp';
 import lock from '@/lib/engine/model-lock.json';
-import { DEFAULT_PROFILE, formatBytes, MODELS } from '@/lib/engine/profiles';
+import processor from '@/lib/engine/processor-lock.json';
+import { DEFAULT_PROFILE, formatBytes, MODELS, PROCESSOR_MODEL } from '@/lib/engine/profiles';
 import { LINKS } from '@/lib/links';
 import { STACK, type Tech } from '@/lib/stack';
 import { Icon } from '../Icon';
@@ -21,6 +22,7 @@ const count = (n: number) => n.toLocaleString('en-US');
 const total = formatBytes(pinned.bytes.total).replace(' ', '\u00a0');
 /** Read from the policy the site really sends, so this page cannot drift from it. */
 const allowed = pageCsp('', false).split('; ').find((d) => d.startsWith('connect-src'))!.split(' ').slice(1);
+const onProcessor = formatBytes(PROCESSOR_MODEL.bytes.total).replace(' ', '\u00a0');
 const HOSTS: Record<string, { name: string; why: string }> = {
   "'self'": { name: 'This site', why: 'Sends the pages, the public notes and the compiled model code.' },
   'https://huggingface.co': { name: 'Hugging Face', why: 'Sends the model files, once, after you agree.' },
@@ -80,7 +82,8 @@ export function ProofRecord({ checks, answers, origin }: { checks: Checks; answe
         <h2 id="answers">How often is it <em>right?</em></h2>
         {answers.items.length > 0 ? (
           <>
-            <p className="proof-lead">We asked the real model questions with known answers, and some that the notes don’t cover.{answers.model && ` Model: ${answers.model}.`}{answers.device && ` Run on: ${answers.device}.`}{answers.ranAt && ` ${day(answers.ranAt)}.`}</p>
+            <p className="proof-lead">We asked the real model questions with known answers, and some that the notes don’t cover.{answers.model === processor.modelId && ' It ran on one processor core, in a browser without a graphics chip.'}{answers.ranAt && ` ${day(answers.ranAt)}.`}</p>
+            <p className="proof-lead">We wrote the questions. After a first run we fixed a search mistake and a marking mistake it showed, then asked all of them again. <Source path="QA.md">What changed</Source></p>
             <AnswerTest record={answers} />
           </>
         ) : (
@@ -108,7 +111,7 @@ function Offline({ checks: { real } }: { checks: Checks }) {
   const steps: { act: ReactNode; see: ReactNode; ours: { mark: Mark; text: string } }[] = [
     {
       act: <>Open <Link className="text-link" href="/discover">Discover</Link> and press Run beside Lyra.</>,
-      see: <>A sheet that names the download, {total}, and waits for you to agree.</>,
+      see: <>A sheet that names the download and waits for you to agree.</>,
       ours: { mark: 'held', text: 'It waited' },
     },
     {
@@ -124,7 +127,7 @@ function Offline({ checks: { real } }: { checks: Checks }) {
     {
       act: <>Ask “Who can read this chat?”, or anything else.</>,
       see: <>An answer, with the note it came from.</>,
-      ours: { mark: 'held', text: `Answered in ${wait(real.offline.seconds)}, without a graphics card` },
+      ours: { mark: 'held', text: `Answered in ${wait(real.offline.seconds)}, with an imitated graphics chip` },
     },
     {
       act: <>Close Lyra, press Run beside Tide and ask “Can two tokens share a ticker?”</>,
@@ -141,7 +144,7 @@ function Offline({ checks: { real } }: { checks: Checks }) {
     <section className="proof-offline" aria-labelledby="offline">
       <div className="proof-intro">
         <h2 id="offline">Turn off the <em>network,</em> then ask</h2>
-        <p>With no connection, a question has nowhere to go. You need a browser with WebGPU and room for {total}. <Link className="text-link" href="/device">Check this device</Link></p>
+        <p>With no connection, a question has nowhere to go. Your browser needs room for {total}, or {onProcessor} if the model runs on your processor. <Link className="text-link" href="/device">Check this device</Link></p>
       </div>
       <div className="steps-head" aria-hidden="true"><span>Do this</span><span>You should see</span><span>Our run, real model</span></div>
       <ol className="steps">
@@ -174,7 +177,7 @@ function Result({ mark }: { mark: Mark }) {
   );
 }
 
-function Results({ checks: { real, standIn, updated } }: { checks: Checks }) {
+function Results({ checks: { real, processor: cpu, standIn, updated } }: { checks: Checks }) {
   const later = real.offlineSwitch;
   return (
     <section className="proof-results" aria-labelledby="results">
@@ -183,7 +186,7 @@ function Results({ checks: { real, standIn, updated } }: { checks: Checks }) {
         <figure>
           <figcaption>“{real.offline.question}”</figcaption>
           <blockquote>{real.offline.answer}</blockquote>
-          <p>Written by the real model with all network access blocked. It cited the note “{real.offline.source}”. It took {count(real.offline.seconds)} seconds, because the test machine has no graphics card.</p>
+          <p>Written by the real model with all network access blocked. It cited the note “{real.offline.source}”. It took {count(real.offline.seconds)} seconds, because the test machine has no graphics card and had to imitate one.</p>
           {real.failed && <p>{real.failed.how} “{real.failed.answer}” {real.failed.since}</p>}
         </figure>
         <div>
@@ -197,6 +200,17 @@ function Results({ checks: { real, standIn, updated } }: { checks: Checks }) {
             <div><dt>Requests holding the question</dt><dd className="numeric">{later ? count(later.requestsWithQuestion) : 'Not finished'}</dd></div>
           </dl>
           <p className="specimen-device">{real.device}</p>
+          <h3>In a browser without a graphics chip</h3>
+          <dl className="facts">
+            <div><dt>Model</dt><dd>{cpu.model}</dd></div>
+            <div><dt>Browser</dt><dd>{cpu.browser}</dd></div>
+            <div><dt>First download</dt><dd className="numeric">{onProcessor}, stopped and resumed, ready in {cpu.readySeconds} s</dd></div>
+            <div><dt>Next start</dt><dd className="numeric">{cpu.cachedStartSeconds} s, no model file fetched</dd></div>
+            <div><dt>Lyra, offline</dt><dd className="numeric">First words after {cpu.offline.firstSeconds} s, whole answer after {cpu.offline.seconds} s</dd></div>
+            <div><dt>Second agent, offline</dt><dd>{cpu.keptApart ? 'Passed' : 'Failed'}</dd></div>
+            <div><dt>Requests holding the question</dt><dd className="numeric">{count(cpu.requestsWithQuestion)}</dd></div>
+          </dl>
+          <p className="specimen-device">{cpu.device} {cpu.others}</p>
         </div>
       </div>
       <div className="standin">
@@ -282,6 +296,7 @@ function Parts() {
         </ul>
       </div>
       <p className="proof-aside">Where a fingerprint is listed, LocalPad compares it before the model starts and stops if it differs. That happens in <Source path="src/lib/engine/webllm.ts" />.</p>
+      <p className="proof-aside">Browsers without a graphics chip get another file, <a className="text-link" href={`${PROCESSOR_MODEL.source}/tree/${processor.commit}`} target="_blank" rel="noreferrer">{processor.file}</a>, converted by Unsloth. It has {count(processor.bytes)} bytes, and its SHA-256 is <code>{processor.sha256}</code>. LocalPad checks all of it while it downloads, piece by piece, and keeps only the pieces that match. That happens in <Source path="src/lib/engine/processor-download.ts" />.</p>
       <p className="proof-aside">Names and marks belong to their owners. LocalPad is independent and not endorsed by them.</p>
     </section>
   );
