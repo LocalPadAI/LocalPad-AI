@@ -21,7 +21,8 @@ export function MarkStage({ seed, onSwipe }: { seed: string; onSwipe: (by: 1 | -
   }, [seed]);
   useEffect(() => {
     // Nothing is compiled until the section is about a screen away.
-    const near = new IntersectionObserver(([entry]) => {
+    const near = new IntersectionObserver((entries) => {
+      const entry = entries.find((e) => e.isIntersecting);
       if (!entry?.isIntersecting) return;
       near.disconnect();
       engine.current = startMark(stage.current!, canvas.current!, latest.current);

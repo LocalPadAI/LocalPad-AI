@@ -1,0 +1,87 @@
+/**
+ * What has been checked, and what has not. The page /proof reads all of it from here.
+ * Copy new results from QA.md. Change a number only after the run that produced it.
+ */
+export type OfflineSwitch = {
+  /** The day of the run, as shown to people. */
+  ranOn: string;
+  /** True only if every step below held. A failed run belongs here too, with `passed: false`. */
+  passed: boolean;
+  /** Tide's answer to a question from its own notes, with the network still blocked. */
+  own: { question: string; answer: string; seconds: number };
+  /** Tide was asked Lyra's question. True if it said that its notes don't cover it. */
+  keptApart: boolean;
+  /** How many requests of the whole run contained the words of a question. */
+  requestsWithQuestion: number;
+  /** One plain sentence if something went wrong. */
+  note?: string;
+};
+
+export type Checks = {
+  updated: string;
+  real: {
+    device: string;
+    browser: string;
+    model: string;
+    readySeconds: number;
+    cachedStartSeconds: number;
+    offline: { question: string; answer: string; source: string; seconds: number };
+    /** A later run of the same question that went wrong. Remove it only when a new run replaces both. */
+    failed: { how: string; answer: string; since: string } | null;
+    /** null while the run is in progress. */
+    offlineSwitch: OfflineSwitch | null;
+  };
+  /** Suites that never run the model. */
+  standIn: { name: string; covers: string; passed: number; total: number }[];
+  /** The compiled model code was also fetched from MLC's own repository and had the same fingerprint. */
+  upstreamCompared: string;
+  untested: { what: string; note?: string }[];
+  off: { what: string; note: string }[];
+  unwritten: { what: string; note: string }[];
+};
+
+export const CHECKS: Checks = {
+  updated: '31 December 2026',
+  real: {
+    device: 'A cloud Linux machine without a graphics card. The model ran on the processor, far slower than on real hardware.',
+    browser: 'Chrome for Testing 159',
+    model: 'Qwen3 0.6B',
+    readySeconds: 10,
+    cachedStartSeconds: 6,
+    offline: {
+      question: 'When are office hours?',
+      answer: 'The office hours are on Thursdays at 17:00 UTC, and you should bring a draft of fewer than 200 words.',
+      source: 'Office hours',
+      seconds: 741,
+    },
+    failed: {
+      how: 'In a second run we added a random word to the question. The model then said',
+      answer: 'The notes don’t say.',
+      since: 'It repeated that until it ran out of room. LocalPad now stops a repeating answer and shows the closest line of the notes instead. We have not repeated the run with the real model yet.',
+    },
+    offlineSwitch: null,
+  },
+  standIn: [
+    { name: 'Unit and server tests', covers: 'Sign-in, signatures, reused and expired approvals, interrupted publications, note search', passed: 161, total: 161 },
+    { name: 'Browser tests', covers: 'Consent before a download, stop and resume, sources, saved chats, keyboard use, screens from 320 to 1920 pixels, and a search of every request for the question', passed: 82, total: 82 },
+    { name: 'Publishing tests', covers: 'The whole publishing path with a pretend wallet and a pretend Solana', passed: 8, total: 8 },
+  ],
+  upstreamCompared: '31 December 2026',
+  untested: [
+    { what: 'The real model on a laptop, a phone or any graphics card' },
+    { what: 'Speed on real hardware', note: 'Time to the first word, words per second and smooth motion.' },
+    { what: 'Safari, Firefox, Edge, Android and iPhone' },
+    { what: 'A real wallet extension', note: 'Phantom, Solflare and Backpack.' },
+    { what: 'Publishing against real Solana and real file storage' },
+    { what: 'A graphics driver reset or a full disk', note: 'Only simulated, to see how the interface reacts.' },
+    { what: 'Screen readers, by ear', note: 'Names, roles, focus and announcements are checked by the browser tests.' },
+  ],
+  off: [
+    { what: 'Publishing agents', note: 'Written and tested with stand-ins. It needs a database, file storage and a Solana connection. Until then, Discover shows only our four examples.' },
+    { what: 'Preparing a token launch', note: 'Builds and simulates the transaction and lists its costs. It needs the same services.' },
+  ],
+  unwritten: [
+    { what: 'Sending a token launch', note: 'No code here sends a transaction.' },
+    { what: 'An independent review', note: 'Nobody outside the project has reviewed the registry or the launch transaction.' },
+  ],
+};

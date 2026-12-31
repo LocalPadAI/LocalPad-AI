@@ -51,7 +51,7 @@ export class NoteThreads {
     const wake = () => this.wake();
     const size = new ResizeObserver(() => this.measure(true));
     for (const el of [root, ...root.querySelectorAll('[data-measure]')]) size.observe(el);
-    const seen = new IntersectionObserver(([e]) => { this.visible = !!e?.isIntersecting; wake(); }, { rootMargin: '80px' });
+    const seen = new IntersectionObserver((entries) => { this.visible = entries.at(-1)!.isIntersecting; wake(); }, { rootMargin: '80px' });
     seen.observe(root);
     const busy = new MutationObserver(wake);
     busy.observe(html, { attributes: true, attributeFilter: ['data-busy', 'data-hidden'] });

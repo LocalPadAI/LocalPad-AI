@@ -5,6 +5,7 @@ import { Marks } from '@/components/home/Marks';
 import { NotePad } from '@/components/home/NotePad';
 import { RequestMonitor } from '@/components/home/RequestMonitor';
 import { StudioShowcase } from '@/components/home/StudioShowcase';
+import { UnderTheHood } from '@/components/home/UnderTheHood';
 import { Icon } from '@/components/Icon';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
@@ -26,6 +27,7 @@ export default function Home() {
       <Marks />
       <StudioShowcase />
       <RequestMonitor />
+      <UnderTheHood />
       <Closing />
       <SiteFooter />
     </>

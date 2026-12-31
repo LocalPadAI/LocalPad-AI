@@ -2,7 +2,7 @@ import type { Agent } from '@/lib/agent';
 import type { EngineHost } from '@/lib/engine/host';
 import { resolveProfile } from '@/lib/engine/profiles';
 import { EngineError, type EngineErrorCode } from '@/lib/engine/types';
-import { tidyReply } from './tidy';
+import { beforeLoop, isRefusal, tidyReply } from './tidy';
 import { conflicting, quoteFor, retrieve, unsupportedFacts, type Excerpt } from '@/lib/retrieval';
 import { buildPrompt, detectMode, PromptTooLongError, REPLY_TOKENS, type Mode } from './prompt';
 
@@ -20,6 +20,8 @@ export type AgentMessage = {
   /** Days, times or numbers in the answer that no excerpt contains. */
   unsupported: string[];
   cutShort: boolean;
+  /** The model said that the notes hold no answer, although a note matched the question. */
+  refused?: boolean;
   error: { code: EngineErrorCode; message: string } | null;
   revision: number;
   firstTokenMs: number | null;
@@ -109,6 +111,7 @@ export class ChatSession {
     const current = () => this.request === requestId;
     let reply = '';
     let firstTokenMs: number | null = null;
+    let looped = false;
     try {
       const prompt = await buildPrompt({
         manifest, mode, text, excerpts: found, previousDraft: mode === 'draft' ? lastDraft(history) : null,
@@ -118,16 +121,23 @@ export class ChatSession {
       this.patch(messageId, { excerpts: prompt.excerpts });
       const stream = this.host.generate({ sessionId: this.id, requestId, messages: prompt.messages, maxTokens: REPLY_TOKENS[mode], temperature: mode === 'ask' ? 0 : 0.6 });
       for await (const chunk of stream) {
-        if (!current()) continue; // keep draining, so the next request finds the engine free
+        if (!current() || (looped && chunk.type === 'text')) continue; // keep draining, so the next request finds the engine free
         if (chunk.type === 'text') {
           reply += chunk.text;
+          const kept = mode === 'ask' ? beforeLoop(reply) : null;
+          if (kept !== null) {
+            looped = true;
+            reply = kept;
+            void this.host.interrupt();
+          }
           firstTokenMs ??= performance.now() - started;
           const shown = mode === 'ask' ? tidyReply(reply, false) : reply;
           if (shown) this.patch(messageId, { status: 'streaming', text: shown, firstTokenMs });
         } else {
           if (mode === 'ask') reply = tidyReply(reply, true);
           this.patch(messageId, {
-            text: reply, status: chunk.reason === 'interrupted' ? 'stopped' : 'done', cutShort: chunk.reason === 'length',
+            text: reply, status: chunk.reason === 'interrupted' && !looped ? 'stopped' : 'done', cutShort: chunk.reason === 'length' && !looped,
+            refused: mode === 'ask' && isRefusal(reply),
             unsupported: mode === 'ask' ? unsupportedFacts(reply, prompt.excerpts) : [],
           });
         }

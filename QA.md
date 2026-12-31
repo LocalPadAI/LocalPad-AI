@@ -11,8 +11,8 @@ Two kinds of test, never mixed. **Simulated** tests use a stand-in engine that r
 | Model | Qwen3 0.6B, `Qwen3-0.6B-q4f32_1-MLC`, at the commit pinned in `src/lib/engine/model-lock.json` |
 | First download | 353 MB with real progress, ready in about 10 s on a data-centre connection |
 | Start from the browser's store | Under 6 s, no model file fetched again |
-| Answer with all network access blocked | "When are office hours?" gave "The office hours are on Thursdays at 17:00 UTC, and you should bring a draft of fewer than 200 words.", with the Office hours note as its source. 741 s on this machine. |
-| Switching to a second agent while offline | Not finished. An earlier run crashed here because the page's code for the run sheet had not been fetched. It is now fetched early. The repeat run is in progress. |
+| Answer with all network access blocked | "When are office hours?" gave "The office hours are on Thursdays at 17:00 UTC, and you should bring a draft of fewer than 200 words.", with the Office hours note as its source. 741 s on this machine. A second run failed: a random word was added to the question, and the model wrote \"The notes don't say.\" about 30 times until its length limit. The app now stops a repeating answer and shows the closest line of the notes (`tests/unit/session.test.ts`). Not yet repeated with the real model. |
+| Switching to a second agent while offline | Not finished. The last run stopped at the failed answer above, before the switch. |
 | The question never leaves the device | Checked at the end of the same run, so not finished. The simulated browser tests pass this check. |
 
 ## Not tested
@@ -33,8 +33,8 @@ Two kinds of test, never mixed. **Simulated** tests use a stand-in engine that r
 | Suite | Result |
 | --- | --- |
 | Lint, types, production build | Clean |
-| Unit and server tests, `npm test` | 154 of 154 pass. The registry tests also passed on PostgreSQL 16. |
-| Browser tests against the production build, `npm run test:e2e` | 67 of 67 pass in Chromium 153 |
+| Unit and server tests, `npm test` | 161 of 161 pass. The registry tests also passed on PostgreSQL 16. |
+| Browser tests against the production build, `npm run test:e2e` | 82 of 82 pass in Chromium 153 |
 | Publishing with a pretend wallet and a pretend Solana, `npm run test:publish` | 8 of 8 pass |
 
 The browser tests cover consent before any download, stop and resume, a lost graphics device, no WebGPU, a full browser store, sources, missing notes, switching projects, saved chats, focus and Back, keyboard use, long names, reduced motion, and sideways scroll from 320 to 1920 pixels. They also check that neither a question nor draft text appears in any request.

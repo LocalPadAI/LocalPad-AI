@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tidyReply } from '@/lib/chat/tidy';
+import { beforeLoop, isRefusal, tidyReply } from '@/lib/chat/tidy';
 
 describe('tidyReply', () => {
   it('cleans the reply the real model gave in the offline run', () => {
@@ -18,5 +18,27 @@ describe('tidyReply', () => {
     for (const text of ['No, Korean is full until March.', 'Notes are kept for a year.', 'Answers: three of them.']) expect(tidyReply(text, true)).toBe(text);
     expect(tidyReply('No', true)).toBe('No');
     expect(tidyReply('No, ', false)).toBe('No, ');
+  });
+});
+
+describe('beforeLoop', () => {
+  it('cuts the reply the real model gave when it got stuck', () => {
+    expect(beforeLoop('The notes don’t say. The notes don’t say. The')).toBe('The notes don’t say.');
+    expect(beforeLoop('Thursday at 17:00 UTC.\nThursday at 17:00 UTC.\n')).toBe('Thursday at 17:00 UTC.');
+  });
+  it('finds a repeat that is not directly after the first', () => {
+    expect(beforeLoop('It opens at nine. Bring a draft. It opens at nine. Bring')).toBe('It opens at nine. Bring a draft.');
+  });
+  it('leaves replies without a repeat alone, also in the middle of a sentence', () => {
+    for (const text of ['', 'The notes don’t say.', 'The notes don’t say. The notes don’t', 'Yes. Yes.', 'It costs 1.5 SOL. It costs 1.5 SOL per week.', 'See lyra.example. See the guide.']) expect(beforeLoop(text)).toBeNull();
+  });
+});
+
+describe('isRefusal', () => {
+  it('is true only when nothing else was said', () => {
+    expect(isRefusal('The notes don’t say.')).toBe(true);
+    expect(isRefusal("The notes don't say")).toBe(true);
+    expect(isRefusal('Thursday. The notes don’t say.')).toBe(false);
+    expect(isRefusal('')).toBe(false);
   });
 });

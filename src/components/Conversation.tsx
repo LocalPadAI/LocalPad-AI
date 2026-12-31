@@ -102,7 +102,7 @@ export function Conversation({ agent, compact = false, footnote }: { agent: Agen
   const [announced, setAnnounced] = useState<string | null>(null);
   if (last?.role === 'agent' && last.id !== announced && (status === 'done' || status === 'missing' || status === 'error')) {
     setAnnounced(last.id);
-    setAnnouncement(status === 'missing' ? `${manifest.name}’s notes don’t cover that.` : status === 'error' ? (last.error?.message ?? '') : last.text);
+    setAnnouncement(status === 'missing' ? `${manifest.name}’s notes don’t cover that.` : status === 'error' ? (last.error?.message ?? '') : last.refused && last.quote ? `${manifest.name} found no clear answer. The closest line in the notes: ${last.quote.text}` : last.text);
   }
 
   return (
@@ -184,7 +184,8 @@ const Answer = memo(function Answer({ message: m, agent, last, onSource, onRetry
         ) : (
           <>
             {m.status === 'waiting' && <p className="waiting"><ReadingThreads /><span>Reading {sources.length ? 'the notes' : 'your request'}</span></p>}
-            {m.text && <p className="plain answer-text">{writing || arrived ? <Words text={m.text} /> : m.text}{m.status === 'streaming' && <i className="caret" />}</p>}
+            {!writing && m.refused && m.quote ? <p className="answer-text">{manifest.name} found no clear answer. This is the closest line in the notes:</p>
+              : m.text && <p className="plain answer-text">{writing || arrived ? <Words text={m.text} /> : m.text}{m.status === 'streaming' && <i className="caret" />}</p>}
             {m.status === 'stopped' && <p className="field-hint">Stopped{m.text ? ' before the end' : ''}.</p>}
             {m.cutShort && <p className="field-hint">This hit the length limit for one answer.</p>}
             {m.status === 'error' && <p className="field-error">{m.error?.message}</p>}

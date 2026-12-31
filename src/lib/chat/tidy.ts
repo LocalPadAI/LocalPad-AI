@@ -13,3 +13,25 @@ export function tidyReply(reply: string, finished: boolean): string {
   const answer = text.replace(REFUSAL, '').trimEnd();
   return answer || text.trim() || reply.trim();
 }
+
+/** True when the whole reply is the refusal. The note that matched best may still hold the answer. */
+export function isRefusal(reply: string): boolean {
+  return REFUSAL.test(reply) && !reply.replace(REFUSAL, '').trim();
+}
+
+const SENTENCE = /[^.!?\n]+[.!?]+(?=\s|$)|[^\n]+(?=\n)/g;
+
+/**
+ * A small model can fall into saying the same sentence until it runs out of room. Returns the reply
+ * up to the first sentence it repeats, or null while nothing has repeated.
+ */
+export function beforeLoop(reply: string): string | null {
+  const seen = new Set<string>();
+  for (const match of reply.matchAll(SENTENCE)) {
+    const key = match[0].toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    if (key.length < 8) continue;
+    if (seen.has(key)) return reply.slice(0, match.index).trimEnd();
+    seen.add(key);
+  }
+  return null;
+}

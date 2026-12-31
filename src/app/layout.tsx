@@ -11,12 +11,15 @@ import '@/styles/home-note-pad.css';
 import '@/styles/home-marks.css';
 import '@/styles/home-studio-showcase.css';
 import '@/styles/home-request-monitor.css';
+import '@/styles/home-hood.css';
 import '@/styles/home-closing.css';
 import '@/styles/run.css';
 import '@/styles/agent.css';
 import '@/styles/discover.css';
 import '@/styles/studio.css';
 import '@/styles/guide.css';
+import '@/styles/proof.css';
+import '@/styles/site-info.css';
 
 const geist = localFont({ src: '../fonts/Geist-Variable.woff2', weight: '100 900', variable: '--font-geist', display: 'swap', adjustFontFallback: 'Arial' });
 const mono = localFont({ src: '../fonts/GeistMono-Variable.woff2', weight: '100 900', variable: '--font-geist-mono', display: 'swap', preload: false });

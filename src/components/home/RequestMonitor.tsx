@@ -96,7 +96,7 @@ export function RequestMonitor() {
     };
     const size = new ResizeObserver(measure);
     size.observe(box);
-    const view = new IntersectionObserver(([e]) => { seen = Boolean(e?.isIntersecting); sync(); });
+    const view = new IntersectionObserver((entries) => { seen = entries.at(-1)!.isIntersecting; sync(); });
     view.observe(box);
     const busy = new MutationObserver(sync);
     busy.observe(document.documentElement, { attributes: true, attributeFilter: ['data-busy'] });

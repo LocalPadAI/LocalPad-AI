@@ -137,7 +137,7 @@ export function ThreadField({ arrangement = 'hero', className = 'threads' }: { a
       started = true;
       start();
     };
-    const near = new IntersectionObserver(([entry]) => entry?.isIntersecting && begin(), { rootMargin: '700px 0px' });
+    const near = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && begin(), { rootMargin: '700px 0px' });
     if (arrangement === 'hero') begin();
     else near.observe(el);
     const seen = new IntersectionObserver((entries) => {

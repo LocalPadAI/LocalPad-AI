@@ -1,0 +1,101 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { Loom } from '@/components/info/Loom';
+import { SiteFooter } from '@/components/SiteFooter';
+import { SiteHeader } from '@/components/SiteHeader';
+import { FIXTURES } from '@/fixtures';
+import { PROFILES, formatBytes } from '@/lib/engine/profiles';
+import { LINKS } from '@/lib/links';
+
+export const metadata: Metadata = { title: 'Roadmap', description: 'What works in LocalPad today, what is next and what comes later, including the parts that are untested or not written.' };
+
+type Item = { title: string; text: ReactNode };
+const NUMBERS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+const examples = NUMBERS[FIXTURES.length] ?? String(FIXTURES.length);
+const larger = PROFILES['balanced-v1'];
+
+const STATES: readonly { id: string; title: string; items: readonly Item[] }[] = [
+  {
+    id: 'done', title: 'Works now', items: [
+      { title: 'Run an agent in your browser', text: 'Download the model once, then ask. Answers show the note they came from. You can stop the download and pick it up later, save a chat, or erase it.' },
+      { title: 'Answers with the network off', text: 'An open agent keeps answering when the connection drops. We blocked all traffic, asked the real model a question and got an answer from its notes. Reloading the page still needs a connection.' },
+      { title: 'Discover', text: `${examples} example agents to try, with search, saved agents and the ones you opened last.` },
+      { title: 'Studio', text: 'Write an agent’s job and notes, test it after each change, undo, import and export. Drafts stay in your browser.' },
+      { title: 'Control over your device', text: <>See whether your browser can run the model and what LocalPad keeps there. Delete any of it in <Link className="text-link" href="/device">Device settings</Link>.</> },
+      { title: 'Public code', text: <>Read it, run it yourself or check what this site says about itself. It is on {LINKS.github ? <a className="text-link" href={LINKS.github} target="_blank" rel="noreferrer">GitHub</a> : 'GitHub'} under the MIT licence.</> },
+    ],
+  },
+  {
+    id: 'next', title: 'Next', items: [
+      { title: 'Publishing agents', text: 'This is built and switched off. It passes its tests with a pretend wallet and a pretend Solana. It still needs a database, file storage and a full run on devnet, Solana’s test network, with a real wallet.' },
+      { title: 'Tests on real phones and laptops', text: 'So far the real model has only run on a cloud machine without a graphics card. Its speed on your device is unknown. Safari, Firefox, Edge, Android and iPhone are untested. So is switching to a second agent while offline.' },
+    ],
+  },
+  {
+    id: 'later', title: 'Later', items: [
+      { title: 'Launching tokens', text: 'LocalPad can build a launch transaction, test it and list its costs. That part is switched off. The step that sends it to Solana is not written.' },
+      { title: 'An independent review', text: 'Someone outside the project has to check publishing and launching before real money moves. Nobody has done that yet.' },
+      { title: 'A larger model', text: `${larger.family} is the bigger version of the model used now, a ${formatBytes(larger.bytes.total).replace(' ', '\u00a0')} download. We haven’t run it from start to finish, so LocalPad doesn’t offer it.` },
+    ],
+  },
+];
+
+/** From the commit history. Newest first. */
+const SHIPPED: readonly { date: string; label: string; changes: readonly string[] }[] = [
+  {
+    date: '2026-12-31', label: '31 December 2026', changes: [
+      'A Proof page with checks you can run, this roadmap, and Terms and Privacy pages.',
+      'The code went public on GitHub.',
+      'Pages stay up when the connection drops before all of their code has arrived.',
+      'A new home page with parts you can use: a note you can edit, marks drawn from a token address and a count of the page’s own requests.',
+      'Discover, Studio, How it works and Device settings.',
+      'Wallet sign-in, signed agents and launch preparation, all switched off.',
+      'The first version: a model that runs in the browser and answers from an agent’s notes.',
+    ],
+  },
+];
+
+export default function RoadmapPage() {
+  return (
+    <>
+      <SiteHeader ruled />
+      <main id="main" className="page">
+        <div className="page-wash" />
+        <div className="wrap roadmap">
+          <div className="page-head">
+            <h1>What works and <em>what doesn’t yet</em></h1>
+            <p>The woven part works today. The loose threads are unfinished, and none of them has a date.</p>
+          </div>
+
+          <Loom>
+            {STATES.map(({ id, title, items }) => (
+              <section key={id} data-state={id} aria-labelledby={id}>
+                <h2 id={id}>{title}</h2>
+                <ul>
+                  {items.map((item) => <li key={item.title}><h3>{item.title}</h3><p>{item.text}</p></li>)}
+                </ul>
+              </section>
+            ))}
+          </Loom>
+
+          <section className="shipped" aria-labelledby="shipped">
+            <div>
+              <h2 id="shipped">Shipped so far</h2>
+              <p>Dates come from the project’s commit history. Test results are on the <Link className="text-link" href="/proof">Proof page</Link>.</p>
+            </div>
+            <dl>
+              {SHIPPED.map(({ date, label, changes }) => (
+                <div key={date}>
+                  <dt><time dateTime={date}>{label}</time></dt>
+                  <dd><ul>{changes.map((c) => <li key={c}>{c}</li>)}</ul></dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </div>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

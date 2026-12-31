@@ -309,7 +309,8 @@ export function startMark(stage: HTMLElement, canvas: HTMLCanvasElement, first: 
     delete stage.dataset.drawn;
   };
 
-  const seen = new IntersectionObserver(([entry]) => {
+  const seen = new IntersectionObserver((entries) => {
+    const entry = entries.at(-1);
     visible = Boolean(entry?.isIntersecting);
     wake();
   }, { rootMargin: '80px' });
