@@ -42,6 +42,8 @@ The same day, on the same machine, the built app also gave real answers in two o
 | Playwright's Firefox 155.0 on Linux | 34.8 s | Right, 17.5 s | Right, 24.2 s | 11.2 s |
 | Playwright's WebKit 26.6 on Linux | 25.4 s | Right, 24.9 s | Right, 20.7 s | 25.2 s |
 
+The same test also passed on a machine of GitHub's, where everyone can see it: [run 52911645662](https://github.com/LocalPadAI/LocalPad-AI/actions/runs/52911645662), 31 December 2026. "Who can read this chat?" took 13.2 s with the network blocked, and Tide's question 14.7 s. `.github/workflows/real-model.yml` repeats it every Monday.
+
 wllama's second build, for older browsers, was tried in Chromium with stack switching taken away. It answered the first question rightly in 33.2 s. No old browser has run it.
 
 The raw log and pictures are in [docs/real-run/2026-12-31-processor](docs/real-run/2026-12-31-processor).
@@ -68,7 +70,6 @@ These numbers come from a second run. In the first, "Can anyone else read this c
 | Speed on real hardware: first word, words per second, 60 frames per second | Untested |
 | Safari, Firefox, Edge, Android, iPhone | Untested as people install them. Only the two Playwright builds above have run. |
 | A device with little memory | Untested. The gate at 4 GB and the messages are only simulated. |
-| The weekly run on GitHub, `.github/workflows/real-model.yml` | Never run |
 | Qwen3 0.6B in 16-bit and Qwen3 1.7B | Never run. This machine has no 16-bit shaders. The app says so where you choose a model. |
 | A real wallet extension (Phantom, Solflare, Backpack) | Untested |
 | Publishing against a real Solana RPC and HTTP storage | Untested |

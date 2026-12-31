@@ -46,6 +46,8 @@ export type Checks = {
     requestsWithQuestion: number;
     /** Shorter runs in other browser engines. */
     others: string;
+    /** The same test on a machine of GitHub's, by .github/workflows/real-model.yml. `run` is its number there. */
+    onGitHub: { run: number; ranOn: string; answer: string; seconds: number };
   };
   /** Suites that never run the model. */
   standIn: { name: string; covers: string; passed: number; total: number }[];
@@ -92,6 +94,7 @@ export const CHECKS: Checks = {
     keptApart: true,
     requestsWithQuestion: 0,
     others: 'Playwright’s Linux builds of Firefox 155 and WebKit 26.6 also answered two of Lyra’s questions on the same machine. These are test builds, not Firefox or Safari as people install them.',
+    onGitHub: { run: 52911645662, ranOn: '31 December 2026', answer: 'Only you can read this chat, because it stays on your device.', seconds: 13 },
   },
   standIn: [
     { name: 'Unit and server tests', covers: 'Sign-in, signatures, reused and expired approvals, interrupted publications, note search', passed: 307, total: 307 },

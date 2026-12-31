@@ -188,6 +188,16 @@ function Results({ checks: { real, processor: cpu, standIn, updated } }: { check
           <blockquote>{real.offline.answer}</blockquote>
           <p>Written by the real model with all network access blocked. It cited the note “{real.offline.source}”. It took {count(real.offline.seconds)} seconds, because the test machine has no graphics card and had to imitate one.</p>
           {real.failed && <p>{real.failed.how} “{real.failed.answer}” {real.failed.since}</p>}
+          {LINKS.github && (
+            <div className="specimen-public">
+              <h3>GitHub runs this test too</h3>
+              <p>On {cpu.onGitHub.ranOn} one of its machines downloaded the model for processors and blocked the network. Lyra answered “{cpu.onGitHub.answer}” in {cpu.onGitHub.seconds} seconds. The test runs again every Monday, and everyone can see whether it passed.</p>
+              <p className="specimen-links">
+                <a className="text-link" href={`${LINKS.github}/actions/runs/${cpu.onGitHub.run}`} target="_blank" rel="noreferrer">That run</a>
+                <a className="text-link" href={`${LINKS.github}/actions/workflows/real-model.yml`} target="_blank" rel="noreferrer">All runs</a>
+              </p>
+            </div>
+          )}
         </figure>
         <div>
           <h3>With the real model</h3>

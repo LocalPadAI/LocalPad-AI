@@ -176,8 +176,10 @@ test('the command menu offers what the page can do, and lists the shortcuts', as
   await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' }).getByText('Stop the answer')).toBeVisible();
   await page.keyboard.press('Escape');
   await page.goto('/terms');
-  await page.keyboard.press('Control+k');
-  await expect(menu.getByRole('combobox')).toBeFocused();
+  await expect(async () => { // a press before the page listens is lost
+    if (!(await menu.isVisible())) await page.keyboard.press('Control+k');
+    await expect(menu.getByRole('combobox')).toBeFocused({ timeout: 2000 });
+  }).toPass();
   await expect(menu.getByRole('group', { name: 'On this page' })).toHaveCount(0);
 });
 

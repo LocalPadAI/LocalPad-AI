@@ -7,6 +7,7 @@ An AI agent for a Solana token that runs in the visitor's own browser. It answer
 | Four example agents, answered by the real model | Publishing an agent: written, switched off |
 | Writing, testing and exporting an agent in Studio | Launching a token: prepared, but the step that sends it isn't written |
 | Answers with the network off | |
+| Answers on the processor, slower, where there is no graphics chip | |
 
 LocalPad has no token of its own.
 
@@ -15,6 +16,8 @@ LocalPad has no token of its own.
 ![Offline, Lyra answers “Who can read this chat?” with “Only you can read this chat.”](docs/real-run/2026-12-31-token-questions/lyra-offline.jpg)
 
 The real model, with the network blocked. [The log of that run](docs/real-run/2026-12-31-token-questions/proof.json) and [what else we tested](QA.md).
+
+GitHub runs the real model [every Monday](https://github.com/LocalPadAI/LocalPad-AI/actions/workflows/real-model.yml), on a machine without a graphics chip.
 
 ## What runs it
 
