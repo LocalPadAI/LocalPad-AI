@@ -121,7 +121,7 @@ export function Conversation({ agent, compact = false, footnote, onCorrect }: { 
   const [announced, setAnnounced] = useState<string | null>(null);
   if (last?.role === 'agent' && last.id !== announced && (status === 'done' || status === 'missing' || status === 'error')) {
     setAnnounced(last.id);
-    setAnnouncement(status === 'missing' ? `${manifest.name}’s notes don’t cover that.` : status === 'error' ? (last.error?.message ?? '') : last.refused && last.quote ? `${manifest.name} found no clear answer. The closest line in the notes: ${last.quote.text}` : last.text);
+    setAnnouncement(status === 'missing' ? `${manifest.name}’s notes don’t cover that.` : status === 'error' ? (last.error?.message ?? '') : last.refused && last.quote ? `The line in the notes that fits best: ${last.quote.text}` : last.text);
   }
 
   return (
@@ -184,6 +184,7 @@ const Answer = memo(function Answer({ message: m, agent, withOwn, last, onSource
   const writing = m.status === 'waiting' || m.status === 'streaming';
   const canDraft = manifest.capabilities.includes('draft_text');
   // A written answer is its own source, and the label above it says so.
+  const fixed = Boolean(m.by && m.by !== 'model');
   const sources = m.written ? [] : m.excerpts.filter((e, i, all) => all.findIndex((x) => x.noteId === e.noteId) === i);
   // The quote and its source arrive in order only behind an answer that was written just now.
   const [was, setWas] = useState(writing);
@@ -200,6 +201,7 @@ const Answer = memo(function Answer({ message: m, agent, withOwn, last, onSource
       <div className="answer-body">
         {m.mode === 'draft' && <p className="draft-label">Draft. Check it before you post it.</p>}
         {m.written && <p className="draft-label">Written by {manifest.name}’s creator, not by the model</p>}
+        {m.by && <p className="draft-label">{m.by === 'model' ? 'General answer by the AI, not from the notes' : 'Ready-made answer by LocalPad'}</p>}
         {m.status === 'missing' ? (
           <>
             <p>{withOwn ? `Neither ${manifest.name}’s notes nor your documents cover that` : `${manifest.name}’s notes don’t cover that`}{manifest.knowledge.length ? `. ${withOwn ? 'The notes' : 'They'} do cover:` : '.'}</p>
@@ -207,8 +209,8 @@ const Answer = memo(function Answer({ message: m, agent, withOwn, last, onSource
           </>
         ) : (
           <>
-            {m.status === 'waiting' && <p className="waiting"><ReadingThreads /><span>Reading {sources.length ? 'the notes' : 'your request'}</span></p>}
-            {!writing && m.refused && m.quote ? <p className="answer-text">{manifest.name} found no clear answer. This is the closest line in the notes:</p>
+            {m.status === 'waiting' && <p className="waiting"><ReadingThreads /><span>{m.by ? 'Thinking' : `Reading ${sources.length ? 'the notes' : 'your request'}`}</span></p>}
+            {!writing && m.refused && m.quote ? <p className="answer-text">This is the line in the notes that fits best:</p>
               : m.text && <p className="plain answer-text">{writing || arrived ? <Words text={m.text} /> : m.text}{m.status === 'streaming' && <i className="caret" />}</p>}
             {m.status === 'stopped' && <p className="field-hint">Stopped{m.text ? ' before the end' : ''}.</p>}
             {m.cutShort && <p className="field-hint">This hit the length limit for one answer.</p>}
@@ -216,7 +218,7 @@ const Answer = memo(function Answer({ message: m, agent, withOwn, last, onSource
           </>
         )}
         {m.unsupported.length > 0 && <p className="field-error">Check this answer: “{m.unsupported.join('”, “')}” is not in the notes.</p>}
-        {namesWalletSecret(`${m.text} ${m.quote?.text ?? ''}`) && <p className="field-error">Never share a recovery phrase or a private key. No agent, project or person needs yours, whatever a note says.</p>}
+        {!fixed && namesWalletSecret(`${m.text} ${m.quote?.text ?? ''}`) && <p className="field-error">Never share a recovery phrase or a private key. No agent, project or person needs yours, whatever a note says.</p>}
         {m.conflict && !writing && <p className="field-error">Two notes disagree about this. Open both before you rely on it.</p>}
         {quoted && (
           <figure className="quote" data-cited={cited || undefined}><CiteStrands part="down" /><blockquote>{m.quote!.text}</blockquote><figcaption>From {m.quote!.excerpt.own ? 'your document' : 'the note'}, word for word</figcaption></figure>
@@ -227,9 +229,9 @@ const Answer = memo(function Answer({ message: m, agent, withOwn, last, onSource
         {!writing && (
           <div className="answer-tools">
             {m.text && <button type="button" onClick={copy}><Icon name="copy" size={16} />Copy</button>}
-            {last && m.status !== 'missing' && !m.written && <button type="button" onClick={() => onRetry()}><Icon name="retry" size={16} />{m.status === 'done' ? 'Ask again' : 'Try again'}</button>}
+            {last && m.status !== 'missing' && !m.written && !fixed && <button type="button" onClick={() => onRetry()}><Icon name="retry" size={16} />{m.status === 'done' ? 'Ask again' : 'Try again'}</button>}
             {last && m.status === 'missing' && canDraft && <button type="button" onClick={() => onRetry('draft')}><Icon name="note" size={16} />Write a draft instead</button>}
-            {onCorrect && asked && m.mode === 'ask' && m.status !== 'error' && <button type="button" onClick={() => onCorrect({ question: asked, answer: m.written ? m.text : m.quote?.text ?? '' })}><Icon name="note" size={16} />{m.written ? 'Change this answer' : 'Write this answer yourself'}</button>}
+            {onCorrect && asked && m.mode === 'ask' && m.status !== 'error' && <button type="button" onClick={() => onCorrect({ question: asked, answer: m.written || m.by ? m.text : m.quote?.text ?? '' })}><Icon name="note" size={16} />{m.written ? 'Change this answer' : 'Write this answer yourself'}</button>}
           </div>
         )}
       </div>

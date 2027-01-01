@@ -4,6 +4,8 @@ import { sentences, terms, type Excerpt } from '@/lib/retrieval';
 
 export type Mode = 'ask' | 'draft';
 export const REPLY_TOKENS: Record<Mode, number> = { ask: 180, draft: 420 };
+/** An answer without a note: shorter, because a small model drifts. */
+export const TALK_TOKENS = 160;
 /** Qwen reads <|im_end|> in any text as the real end of a message, so marks like it are taken out. */
 const plain = (text: string) => text.replace(/<\|[^|<>]*\|>/g, ' ');
 /** Room for the chat template around the messages. */
@@ -59,6 +61,35 @@ function askTurns(text: string, excerpts: readonly Excerpt[]): ChatMessage[] {
     { role: 'assistant', content: closest(text, first) },
     { role: 'user', content: user(text, 'ask', []) },
   ];
+}
+
+/** What was said before, so that "why?" has something to refer to. */
+export type Exchange = { question: string; answer: string };
+
+/**
+ * Ordinary conversation, for a question that is not about a fact of the project. The notes are left
+ * out: shown them, the small model named the dev wallet as the best wallet to use.
+ */
+function talk(manifest: Manifest, family: string): string {
+  return `You are ${manifest.name}, a friendly and helpful AI agent, the open AI model ${family}. ${manifest.instructions}
+Chat, explain things in plain words and help with everyday questions. Answer the question directly, in one to three short sentences, in the language of the question.
+Say so if you are not sure. Never invent news, prices, dates, people or links. Never predict a price, and never call a token safe or a good buy. You know nothing about the token ${manifest.symbol} beyond its name.`;
+}
+
+/** Fits like buildPrompt: older exchanges go first, and the question is never cut. */
+export async function buildTalk(input: { manifest: Manifest; family: string; text: string; before: readonly Exchange[]; contextWindow: number; countTokens: (text: string) => Promise<number> }): Promise<ChatMessage[]> {
+  const before = [...input.before];
+  for (;;) {
+    const messages: ChatMessage[] = [
+      { role: 'system', content: talk(input.manifest, input.family) },
+      ...before.flatMap((e): ChatMessage[] => [{ role: 'user', content: e.question }, { role: 'assistant', content: e.answer }]),
+      { role: 'user', content: input.text },
+    ];
+    for (const m of messages) m.content = plain(m.content);
+    if ((await input.countTokens(messages.map((m) => m.content).join('\n'))) <= input.contextWindow - TALK_TOKENS - TEMPLATE_TOKENS) return messages;
+    if (before.length) before.shift();
+    else throw new PromptTooLongError('That is too long for this model. Try a shorter question.');
+  }
 }
 
 export class PromptTooLongError extends Error {}

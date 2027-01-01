@@ -5,7 +5,7 @@ import { architectureOf, parameters, rememberedPerToken } from '@/lib/engine/arc
 import { RUNTIME_NEEDS, usableBinding, whyNot } from '@/lib/engine/compat';
 import { SERVER_STATE, type EngineState } from '@/lib/engine/host';
 import { inspect, seconds, speed } from '@/lib/engine/inspect';
-import { DEFAULT_PROFILE, MODELS, PROFILES, resolveProfile } from '@/lib/engine/profiles';
+import { MODELS, PROFILES, resolveProfile } from '@/lib/engine/profiles';
 import type { AdapterFacts, DeviceFacts } from '@/lib/engine/types';
 import { readTiming } from '@/lib/engine/webllm';
 
@@ -46,7 +46,7 @@ describe('whyNot', () => {
     const plain = device({ adapter: adapter({}, []) });
     expect(whyNot(compact, plain, 0)).toBeNull();
     expect(whyNot(f16, plain, 0)?.code).toBe('no-f16');
-    expect(whyNot(balanced, plain, 0)?.code).toBe('no-f16');
+    expect(whyNot(balanced, plain, 0)).toBeNull();
   });
   it('compares the largest part of a model with what WebLLM can use', () => {
     // Just under 1 GB makes WebLLM fall back to 128 MB, which holds one model and not the other.
@@ -86,9 +86,9 @@ describe('the pinned models', () => {
     expect(file.includes('enable f16;')).toBe(m.requiresF16);
     expect(readFileSync('public/models/NOTICE.txt', 'utf8')).toContain(m.wasm);
   });
-  it('lets a choice win, and never passes an untested suggestion off as tested', () => {
+  it('runs what the agent suggests unless someone chose another', () => {
     expect(resolveProfile('compact-v1')).toMatchObject({ profile: compact, because: 'suggested' });
-    expect(resolveProfile('balanced-v1')).toMatchObject({ profile: DEFAULT_PROFILE, suggested: balanced, because: 'untested' });
+    expect(resolveProfile('balanced-v1')).toMatchObject({ profile: balanced, suggested: balanced, because: 'suggested' });
     expect(resolveProfile('balanced-v1', 'balanced-v1')).toMatchObject({ profile: balanced, because: 'chosen' });
     expect(resolveProfile('compact-v1', 'compact-f16-v1')).toMatchObject({ profile: f16, suggested: compact, because: 'chosen' });
   });

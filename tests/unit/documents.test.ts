@@ -65,8 +65,8 @@ describe('room for notes', () => {
   const note = (i: number, body = 'x'): Note => ({ id: `n-${i}`, title: `Note ${i}`, body });
   it('stops at the number of notes and at the size of an agent', () => {
     expect(overLimit(LYRA.manifest, [note(1)])).toBeNull();
-    expect(overLimit(LYRA.manifest, Array.from({ length: 47 }, (_, i) => note(i)))).toBe('There is room for 45 more notes. An agent can hold 48.');
-    expect(overLimit(LYRA.manifest, Array.from({ length: 40 }, (_, i) => note(i, 'x'.repeat(1800))))).toMatch(/the limit is 64 KB/);
+    expect(overLimit(LYRA.manifest, Array.from({ length: 47 }, (_, i) => note(i)))).toBe('There is room for 38 more notes. An agent can hold 48.');
+    expect(overLimit(LYRA.manifest, Array.from({ length: 36 }, (_, i) => note(i, 'x'.repeat(1900))))).toMatch(/the limit is 64 KB/);
   });
 });
 

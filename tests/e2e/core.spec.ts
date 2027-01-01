@@ -153,7 +153,7 @@ test.describe('conversation', () => {
   test('says when the notes do not cover something', async ({ page }) => {
     await withModel(page);
     await startLyra(page);
-    await page.getByLabel('Ask Lyra a question').fill('Who won the football match yesterday?');
+    await page.getByLabel('Ask Lyra a question').fill('Who founded Lyra?');
     await page.keyboard.press('Enter');
     await expect(page.locator('.answer').last()).toContainText('Lyra’s notes don’t cover that');
   });

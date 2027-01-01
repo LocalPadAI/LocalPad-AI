@@ -178,7 +178,7 @@ test('a deleted note and a deleted draft', async ({ page }) => {
   await openLyra(page);
   await page.getByRole('button', { name: 'Options for This chat' }).click();
   await page.getByRole('menuitem', { name: 'Delete' }).click();
-  await expect(page.getByRole('button', { name: 'Minting', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'About Lyra', exact: true })).toBeFocused();
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByRole('button', { name: 'This chat', exact: true })).toBeFocused();
   await page.goto('/create');
@@ -235,4 +235,11 @@ test.describe('on a phone', () => {
     await expect(view.getByRole('button', { name: /Test.*answers are out of date/ })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
+});
+
+test('a creator can suggest the larger model, and the test chat then offers it', async ({ page }) => {
+  await openLyra(page);
+  await page.getByText('Balanced', { exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Balanced' })).toBeChecked();
+  await expect(panel(page).getByText('Qwen3 1.7B, Balanced')).toBeVisible();
 });

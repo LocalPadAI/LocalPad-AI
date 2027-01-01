@@ -10,7 +10,7 @@ import pkg from '@mlc-ai/web-llm/package.json' with { type: 'json' };
 const PINS = {
   'compact-v1': { id: 'Qwen3-0.6B-q4f32_1-MLC', commit: '9b4f0b05b08c692ea86fe151ea878406ad22f428', original: 'Qwen3-0.6B' },
   'compact-f16-v1': { id: 'Qwen3-0.6B-q4f16_1-MLC', commit: '8c14ce481d4c692769976ad52afea453a102df19', original: 'Qwen3-0.6B' },
-  'balanced-v1': { id: 'Qwen3-1.7B-q4f16_1-MLC', commit: '80b3abcec6c3b3f5355dc0cc99cc4fb578f192bc', original: 'Qwen3-1.7B' },
+  'balanced-v1': { id: 'Qwen3-1.7B-q4f32_1-MLC', commit: 'bddd4d584cabe19113f7e4ff46fd9e73b4d3dc89', original: 'Qwen3-1.7B' },
 };
 /** Qwen's own repositories, before MLC converted the weights. */
 const ORIGINALS = {

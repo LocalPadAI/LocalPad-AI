@@ -1,7 +1,7 @@
 {
   "webllm": "0.2.89",
   "modelLibrary": "v0_2_87/base",
-  "measuredAt": "2026-12-31",
+  "measuredAt": "2027-01-01",
   "profiles": {
     "compact-v1": {
       "modelId": "Qwen3-0.6B-q4f32_1-MLC",
@@ -70,34 +70,32 @@
       }
     },
     "balanced-v1": {
-      "modelId": "Qwen3-1.7B-q4f16_1-MLC",
-      "commit": "80b3abcec6c3b3f5355dc0cc99cc4fb578f192bc",
-      "base": "https://huggingface.co/mlc-ai/Qwen3-1.7B-q4f16_1-MLC/resolve/80b3abcec6c3b3f5355dc0cc99cc4fb578f192bc/",
-      "wasm": "Qwen3-1.7B-q4f16_1_cs1k-webgpu.wasm",
+      "modelId": "Qwen3-1.7B-q4f32_1-MLC",
+      "commit": "bddd4d584cabe19113f7e4ff46fd9e73b4d3dc89",
+      "base": "https://huggingface.co/mlc-ai/Qwen3-1.7B-q4f32_1-MLC/resolve/bddd4d584cabe19113f7e4ff46fd9e73b4d3dc89/",
+      "wasm": "Qwen3-1.7B-q4f32_1_cs1k-webgpu.wasm",
       "shards": 30,
-      "quantization": "q4f16_1",
+      "quantization": "q4f32_1",
       "contextWindow": 4096,
-      "requiredFeatures": [
-        "shader-f16"
-      ],
+      "requiredFeatures": [],
       "gpu": {
-        "weights": 968001536,
+        "weights": 1075777536,
         "largestTensor": {
           "name": "model.embed_tokens.q_weight",
           "bytes": 155582464
         },
-        "webllmNeedsMB": 2036.66
+        "webllmNeedsMB": 2635.44
       },
       "bytes": {
         "weights": 968001536,
         "tokenizer": 11422654,
-        "wasm": 6589747,
-        "metadata": 136410,
-        "total": 986150347
+        "wasm": 6467624,
+        "metadata": 136411,
+        "total": 986028225
       },
       "integrity": {
-        "config": "sha256-9ecmtQNj/6roPwY61A3bZzlOfaCQ0lHPVJpp1fiZ1Yo=",
-        "model_lib": "sha256-Nj9Nu3ifBRjlIpXR9GhdLWH+rkrE4qapViHkrylFC9c=",
+        "config": "sha256-8zsy82cfjzivLUXJwSXXSa/qqrhi0uYClW/t9bYPJXs=",
+        "model_lib": "sha256-VdJHmNvAC8OrigXrlPtIM9N2DG3pEfjyZMP24oIBT6s=",
         "tokenizer": {
           "tokenizer.json": "sha256-rrEzB6cazY/oGGHZStVKtonfdzMYgJ7tPL55S0SS2uQ="
         }

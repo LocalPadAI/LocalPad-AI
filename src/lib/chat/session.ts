@@ -7,14 +7,15 @@ import { writtenAnswer } from '@/lib/authored';
 import { ownDocuments } from '@/lib/store/documents';
 import { beforeLoop, isRefusal, tidyReply } from './tidy';
 import { chunkManifest, conflicting, quoteFor, unsupportedFacts, type Excerpt } from '@/lib/retrieval';
-import { buildPrompt, detectMode, PromptTooLongError, REPLY_TOKENS, rulesOf, type Mode } from './prompt';
+import { buildPrompt, buildTalk, detectMode, PromptTooLongError, REPLY_TOKENS, rulesOf, TALK_TOKENS, type Exchange, type Mode } from './prompt';
+import { route, type Said } from './route';
 
 export type UserMessage = { id: string; role: 'user'; text: string; mode: Mode };
 export type AgentMessage = {
   id: string;
   role: 'agent';
   mode: Mode;
-  /** `missing` means no note matched, so the app answered and the model was never asked. */
+  /** `missing` means a fact about the project that no note holds, so the model was never asked. */
   status: 'waiting' | 'streaming' | 'done' | 'stopped' | 'error' | 'missing';
   text: string;
   excerpts: Excerpt[];
@@ -27,6 +28,8 @@ export type AgentMessage = {
   refused?: boolean;
   /** The creator wrote this answer and the model was never asked. */
   written?: boolean;
+  /** No note is behind this answer. `model` wrote it itself, and the others are LocalPad's own fixed words. */
+  by?: Said | 'model';
   error: { code: EngineErrorCode; message: string } | null;
   revision: number;
   firstTokenMs: number | null;
@@ -146,13 +149,23 @@ export class ChatSession {
       this.set({ messages: [...this.state.messages, { ...base, status: 'done', text: ready.answer, written: true, quote: null, conflict: false }] });
       return;
     }
-    if (mode === 'ask' && !found.length) {
-      this.set({ messages: [...this.state.messages, { ...base, status: 'missing' }] });
+    const history = this.state.messages;
+    const profile = this.host.getState().profile ?? DEFAULT_PROFILE;
+    const way = mode === 'ask' ? route(text, manifest, found, profile, lastKind(history)) : null;
+    if (way?.to === 'missing') {
+      this.set({ messages: [...history, { ...base, status: 'missing', excerpts: [], quote: null, conflict: false }] });
       return;
     }
+    if (way?.to === 'said') {
+      const all = [...found, ...chunkManifest(manifest).map((c): Excerpt => ({ ...c, score: 0, coverage: 0 }))];
+      const notes = (way.notes ?? []).flatMap((n) => all.find((e) => e.noteId === n) ?? []);
+      this.set({ messages: [...history, { ...base, status: 'done', text: way.text, by: way.by, excerpts: notes, quote: null, conflict: false }] });
+      return;
+    }
+    const talking = way?.to === 'model';
+    if (talking) Object.assign(base, { by: 'model', excerpts: [], quote: null, conflict: false } satisfies Partial<AgentMessage>);
     const requestId = id();
     this.request = requestId;
-    const history = this.state.messages;
     this.set({ messages: [...history, base], busy: true });
     const started = performance.now();
     const current = () => this.request === requestId;
@@ -160,10 +173,12 @@ export class ChatSession {
     let firstTokenMs: number | null = null;
     let looped = false;
     try {
-      const prompt = await this.prompt(text, mode, found, history);
+      const prompt = talking
+        ? { excerpts: [], messages: await buildTalk({ manifest, family: profile.family, text, before: exchanges(history), contextWindow: profile.contextWindow, countTokens: (t) => this.host.countTokens(t) }) }
+        : await this.prompt(text, mode, found, history);
       if (!current()) return;
       this.patch(messageId, { excerpts: prompt.excerpts });
-      const stream = this.host.generate({ sessionId: this.id, requestId, messages: prompt.messages, maxTokens: REPLY_TOKENS[mode], temperature: mode === 'ask' ? 0 : 0.6 }, current);
+      const stream = this.host.generate({ sessionId: this.id, requestId, messages: prompt.messages, maxTokens: talking ? TALK_TOKENS : REPLY_TOKENS[mode], temperature: mode === 'ask' ? 0 : 0.6 }, current);
       for await (const chunk of stream) {
         if (!current() || (looped && chunk.type === 'text')) continue; // keep draining, so the next request finds the engine free
         if (chunk.type === 'text') {
@@ -181,8 +196,8 @@ export class ChatSession {
           if (mode === 'ask') reply = tidyReply(reply, true, text);
           this.patch(messageId, {
             text: reply, status: chunk.reason === 'interrupted' && !looped ? 'stopped' : 'done', cutShort: chunk.reason === 'length' && !looped,
-            refused: mode === 'ask' && isRefusal(reply),
-            unsupported: mode === 'ask' ? unsupportedFacts(reply, prompt.excerpts) : [],
+            refused: mode === 'ask' && !talking && isRefusal(reply),
+            unsupported: mode === 'ask' && !talking ? unsupportedFacts(reply, prompt.excerpts) : [],
           });
         }
       }
@@ -198,6 +213,20 @@ export class ChatSession {
       }
     }
   }
+}
+
+/** What the last answer rested on, so that a bare "why?" is not answered with a guess about the project. */
+function lastKind(messages: Message[]): 'notes' | 'other' | null {
+  const last = messages.findLast((m) => m.role === 'agent');
+  return last?.role !== 'agent' ? null : last.by ? 'other' : 'notes';
+}
+
+/** The last two exchanges that were ordinary conversation. Answers from the notes stay out. */
+function exchanges(messages: Message[]): Exchange[] {
+  return messages.flatMap((m, i): Exchange[] => {
+    const asked = messages[i - 1];
+    return m.role === 'agent' && m.status === 'done' && m.text && (m.by === 'model' || m.by === 'basics') && asked?.role === 'user' ? [{ question: asked.text, answer: m.text }] : [];
+  }).slice(-2);
 }
 
 function lastDraft(messages: Message[]): { request: string; reply: string } | null {

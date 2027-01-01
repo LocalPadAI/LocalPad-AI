@@ -12,7 +12,14 @@
   "knowledge": [
     {"id":"dev","title":"Dev wallet","body":"The dev holds 5% of the supply, locked for 12 months."},
     {"id":"mint","title":"Minting","body":"Nobody can mint more tokens, not even the dev."},
-    {"id":"chat","title":"This chat","body":"Only you can read this chat, because it stays on your device."}
+    {"id":"chat","title":"This chat","body":"Only you can read this chat, because it stays on your device."},
+    {"id":"about","title":"About Lyra","body":"Lyra is an example agent made by LocalPad. There is no LYRA token to buy, and the facts in these notes are made up for the demo."},
+    {"id":"supply","title":"Token supply","body":"The total supply is 1 billion tokens. All of them have existed since launch."},
+    {"id":"fees","title":"Tax and fees","body":"There is no tax on buying or selling. You only pay the normal Solana network fee."},
+    {"id":"liquidity","title":"Liquidity lock","body":"The liquidity is locked for 12 months, so nobody can take it out before then."},
+    {"id":"safety","title":"Staying safe","body":"The team never sends the first message and never asks for a recovery phrase or a payment. Anyone who does is a scammer."},
+    {"id":"news","title":"News","body":"News is posted every Friday at 16:00 UTC in the community channel."},
+    {"id":"changes","title":"Changing these notes","body":"Anyone can suggest a change to these notes. Two people check it before it is published."}
   ],
   "capabilities": ["search_notes","draft_text"],
   "runtimeProfile": "compact-v1"

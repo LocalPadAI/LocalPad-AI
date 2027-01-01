@@ -4,6 +4,9 @@
 
 Preview. Publishing agents and launching tokens are switched off.
 
+- Agents answer ordinary questions too. Fixed texts say who the agent is and explain about 45 crypto terms, the model answers the rest, and both are labelled. Facts about a token that no note holds are still not guessed.
+- Qwen3 1.7B, called Balanced, now runs without 16-bit shaders. Creators can suggest it.
+- Lyra has ten notes instead of three.
 - The whole site is black on white, with the new black mark.
 - One design system: twelve steps of space, five corners, eight text sizes, two icon sizes. It is written down in `DESIGN.md`.
 - The home page opens with the product: Lyra's notes beside a short example conversation, and a field that runs the real agent.

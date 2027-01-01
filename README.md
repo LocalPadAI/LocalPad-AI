@@ -40,7 +40,7 @@ The page [/technology](https://www.localpadai.fun/technology) follows one questi
 | --- | --- | --- | --- |
 | Qwen3 0.6B, `Qwen3-0.6B-q4f32_1-MLC` (default) | 353 MB | WebGPU | Yes, see `QA.md` |
 | Qwen3 0.6B in 16-bit, `Qwen3-0.6B-q4f16_1-MLC` | 353 MB | WebGPU with `shader-f16` | Not yet |
-| Qwen3 1.7B, `Qwen3-1.7B-q4f16_1-MLC` | 986 MB | WebGPU with `shader-f16` | Not yet |
+| Qwen3 1.7B, `Qwen3-1.7B-q4f32_1-MLC` | 986 MB | WebGPU | Yes, see `QA.md` |
 | Qwen3 0.6B for processors, [`Qwen3-0.6B-Q4_K_M.gguf`](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF) by Unsloth | 407 MB, or 414 MB in older browsers | WebAssembly SIMD, and about 802 MB of memory | Yes, see `QA.md` |
 
 The app compares each model with what the browser reports and gives the reason when one can't run. Browsers don't reveal how much graphics memory a device has, so the app shows only what the model needs.

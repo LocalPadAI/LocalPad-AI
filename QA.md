@@ -16,7 +16,9 @@ Two kinds of test, never mixed. **Simulated** tests use a stand-in engine that r
 | Switching to a second agent while offline | Passed in the same run. Tide was asked "How much does the dev hold?", which only Lyra's notes cover, and said that its notes don't cover it. Its own question, "Can two tokens share a ticker?", gave "Yes." in 508 s, with no model file fetched again. |
 | The question never leaves the device | Passed in the same run. The addresses and contents of all requests were searched for the words of both questions, and none held them. |
 
-The raw logs and pictures of both runs with the network blocked are in [docs/real-run](docs/real-run).
+**Qwen3 1.7B, Balanced** (`Qwen3-1.7B-q4f32_1-MLC`), ran on 1 January 2027 on the same machine: 986 MB downloaded and ready in 11 s. With the network blocked, "How much does the dev hold?" gave "The dev holds 5% of the supply.", with the right line from the right note, in 1155 s on this machine without a graphics card. One question is all it has answered in a browser so far.
+
+The raw logs of these runs, with pictures of the first two, with the network blocked are in [docs/real-run](docs/real-run).
 
 ## Real model on the processor
 
@@ -74,6 +76,12 @@ The raw log and pictures are in [docs/real-run/2026-12-31-processor-threads](doc
 
 These numbers come from a second run. In the first, "Can anyone else read this chat?" found no note, because the search took "anyone" and "else" for topics. The search now skips such words. The marking script also took "found no clear answer" for an answer, and didn't accept "nobody" as a no. Both were fixed, and all 24 questions were asked again. We wrote the questions, so this isn't an independent test.
 
+On 1 January 2027 all 24 were asked again, because Lyra had ten notes by then and agents had begun to answer ordinary questions. The counts came out the same: 12 right, 2 missed, 2 wrong, 8 of 8 declined.
+
+### Ordinary questions
+
+The same day Lyra was asked 22 questions in one chat with Qwen3 0.6B on the processor. Nothing about the token was invented. General answers by this model are often weak: its jokes made no sense, it explained the blue sky with "a mixture of water and air", and it said that running a validator takes no significant investment, which is wrong. That term has a fixed answer now. Qwen3 1.7B answered the same kind of question clearly better in a comparison outside the browser (llama.cpp, 4-bit), but named a former president as the current one. Questions about current events now get a fixed answer.
+
 ## Not tested
 
 | What | Status |
@@ -82,7 +90,7 @@ These numbers come from a second run. In the first, "Can anyone else read this c
 | Speed on real hardware: first word, words per second, 60 frames per second | Untested |
 | Safari, Firefox, Edge, Android, iPhone | Untested as people install them. Only the two Playwright builds above have run. |
 | A device with little memory | Untested. The gate at 4 GB and the messages are only simulated. |
-| Qwen3 0.6B in 16-bit and Qwen3 1.7B | Never run. This machine has no 16-bit shaders. The app says so where you choose a model. |
+| Qwen3 0.6B in 16-bit | Never run. This machine has no 16-bit shaders. The app says so where you choose a model. |
 | A real wallet extension (Phantom, Solflare, Backpack) | Untested |
 | Publishing against a real Solana RPC and HTTP storage | Untested |
 | Sending a token launch | Not written |
@@ -94,8 +102,8 @@ These numbers come from a second run. In the first, "Can anyone else read this c
 | Suite | Result |
 | --- | --- |
 | Lint, types, production build | Clean |
-| Unit and server tests, `npm test` | 345 of 345 pass. The registry tests also passed on PostgreSQL 16. |
-| Browser tests against the production build, `npm run test:e2e` | 163 of 163 pass in Chromium 153 |
+| Unit and server tests, `npm test` | 395 of 395 pass. The registry tests also passed on PostgreSQL 16. |
+| Browser tests against the production build, `npm run test:e2e` | 166 of 166 pass in Chromium 153. One of them failed in the full run, because this machine was busy and the click came before the page was ready. The test now waits for the page, and then passed 5 times out of 5. |
 | Publishing with a pretend wallet and a pretend Solana, `npm run test:publish` | 8 of 8 pass |
 
 The browser tests cover consent before any download, stop and resume, a lost graphics device, no WebGPU, no graphics adapter, too little memory, a full browser store, sources, missing notes, switching projects, saved chats, focus and Back, keyboard use, long names, reduced motion, and sideways scroll from 320 to 1920 pixels. They also check that neither a question, draft text nor a document appears in any request.

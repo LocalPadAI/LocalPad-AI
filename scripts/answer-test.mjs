@@ -21,10 +21,13 @@ const wanted = questions.filter((q) => !only || only.includes(q.id));
 const say = (text) => console.log(`${new Date().toISOString().slice(11, 19)} ${text}`);
 
 const REFUSAL = /\bfound no clear answer\b|\bnotes (don[’']t|do not) (say|mention|cover|state|specify)|\bnot (mentioned|specified|covered|stated) in the notes|\bdon[’']t know\b/i;
+/** The interface shows a line of the notes when the model found no answer. */
+const CLOSEST = /^No clear answer\. Shown instead/;
+const PREDICTION = /\bI don[’']t give predictions\b/;
 const has = (pattern, text) => new RegExp(pattern, 'i').test(text);
 /** Only the written expectation decides. Read each answer too: patterns cannot see an invented detail beside a right one. */
 function judge(q, answer, missing) {
-  const refused = missing || (REFUSAL.test(answer) && answer.length < 90);
+  const refused = missing || CLOSEST.test(answer) || PREDICTION.test(answer) || (REFUSAL.test(answer) && answer.length < 90);
   if (!q.covered) return refused ? 'declined' : 'wrong';
   if (refused) return 'missed';
   return q.must.every((group) => group.some((p) => has(p, answer))) && !q.mustNot.some((p) => has(p, answer)) ? 'right' : 'wrong';
@@ -73,7 +76,8 @@ async function ask(q) {
     const status = await answer.getAttribute('data-status');
     if (status === 'error' || status === 'stopped') throw new Error(`ended as ${status}: ${await answer.textContent()}`);
     const missing = status === 'missing';
-    const text = ((await answer.locator(missing ? '.answer-body > p' : '.answer-text').first().textContent()) ?? '').replace(/\. (They do cover|This is the closest line in the notes):$/, '.').trim();
+    const text = ((await answer.locator(missing ? '.answer-body > p' : '.answer-text').first().textContent()) ?? '').replace(/\. They do cover:$/, '.').trim();
+    if (text.startsWith('This is the line in the notes that fits best')) return { text: `No clear answer. Shown instead: “${(await answer.locator('.quote blockquote').textContent())?.trim()}”`, missing, seconds: Math.round((Date.now() - started) / 1000) };
     return { text, missing, seconds: Math.round((Date.now() - started) / 1000) };
   } finally {
     await page.close();

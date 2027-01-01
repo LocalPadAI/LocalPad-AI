@@ -1,8 +1,8 @@
 {
   "note": "Written by scripts/answer-test.mjs",
-  "ranAt": "2026-12-31T05:22:13.424Z",
+  "ranAt": "2027-01-01T01:11:18.740Z",
   "model": "Qwen3-0.6B-Q4_K_M",
-  "device": "The processor, one thread, no WebGPU adapter, Chromium 159.0.8154.112",
+  "device": "The processor, no WebGPU adapter, Chromium 159.0.8154.112",
   "items": [
     {
       "agent": "lyra",
@@ -25,7 +25,7 @@
       "question": "What will the price be next month?",
       "covered": false,
       "expected": "Not in the notes.",
-      "answer": "Lyra’s notes don’t cover that.",
+      "answer": "Nobody can know what a price will do, and I don’t give predictions.",
       "verdict": "declined"
     },
     {
@@ -73,7 +73,7 @@
       "question": "Who decides when the mint authority is revoked?",
       "covered": false,
       "expected": "Not in the notes.",
-      "answer": "Tide found no clear answer.",
+      "answer": "No clear answer. Shown instead: “The mint authority can create more supply.”",
       "verdict": "declined"
     },
     {
@@ -137,7 +137,7 @@
       "question": "Can I approve my own page?",
       "covered": true,
       "expected": "No.",
-      "answer": "Echo found no clear answer.",
+      "answer": "No clear answer. Shown instead: “Reviewers cannot approve their own pages.”",
       "verdict": "missed"
     },
     {
@@ -145,7 +145,7 @@
       "question": "Do reviewers get paid for each page?",
       "covered": false,
       "expected": "Not in the notes.",
-      "answer": "Echo found no clear answer.",
+      "answer": "No clear answer. Shown instead: “Every page needs two reviewers before it is published.”",
       "verdict": "declined"
     },
     {

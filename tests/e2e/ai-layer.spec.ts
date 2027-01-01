@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /** The model picker, the inspector and documents, with the simulated engine. It never runs a model. */
 const COMPACT = 'Qwen3-0.6B-q4f32_1-MLC';
 const F16 = 'Qwen3-0.6B-q4f16_1-MLC';
-const BALANCED = 'Qwen3-1.7B-q4f16_1-MLC';
+const BALANCED = 'Qwen3-1.7B-q4f32_1-MLC';
 type Sim = { slow?: boolean; fail?: string; unsupported?: boolean; features?: string[]; limits?: Record<string, number>; free?: number };
 const sim = (page: Page, value: Sim) => page.addInitScript((v) => { (globalThis as unknown as { __localpadSim: unknown }).__localpadSim = v; }, value);
 const keep = (page: Page, ...ids: string[]) => page.addInitScript((v) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('localpad-simulated-cache', v); sessionStorage.setItem('seeded', '1'); } }, ids.join(','));
@@ -21,7 +21,7 @@ for (const [size, viewport] of Object.entries({ desktop: { width: 1440, height: 
   test.describe(size, () => {
     test.use({ viewport });
 
-    test('a model is chosen before the download, remembered, and named as untested', async ({ page }) => {
+    test('a model is chosen before the download, and remembered', async ({ page }) => {
       await sim(page, { features: ['shader-f16'] });
       await page.goto('/examples/lyra');
       await page.getByRole('button', { name: 'Change', exact: true }).click();
@@ -31,7 +31,7 @@ for (const [size, viewport] of Object.entries({ desktop: { width: 1440, height: 
       const body = page.locator('.run-body');
       await expect(body.getByText('986 MB', { exact: true })).toBeVisible();
       await expect(body.getByText('You chose Qwen3 1.7B, Balanced on this device.')).toBeVisible();
-      await expect(body.getByText('We haven’t run Qwen3 1.7B, Balanced from start to finish.')).toBeVisible();
+      await expect(body.getByText('Not tested yet')).toHaveCount(0);
       expect(await kept(page)).toBeNull(); // choosing downloads nothing
       await page.reload();
       await expect(body.getByText('986 MB', { exact: true })).toBeVisible();
@@ -156,9 +156,9 @@ test('a lack of storage counts only what is still missing', async ({ page }) => 
 });
 
 test('a remembered model that no longer fits is never swapped silently', async ({ page }) => {
-  await page.addInitScript(() => { if (!localStorage.getItem('localpad-model')) localStorage.setItem('localpad-model', 'balanced-v1'); });
+  await page.addInitScript(() => { if (!localStorage.getItem('localpad-model')) localStorage.setItem('localpad-model', 'compact-f16-v1'); });
   await page.goto('/examples/lyra');
-  await expect(page.getByRole('heading', { name: 'This device can’t run Qwen3 1.7B, Balanced' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'This device can’t run Qwen3 0.6B, Compact, 16-bit' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Download & run' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Choose another model' }).click();
   await radio(page, /Qwen3 0.6B\s*Compact\b(?!,)/).check();
@@ -178,4 +178,22 @@ test('erasing everything forgets the model choice and every download', async ({ 
   expect(await kept(page)).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem('localpad-model'))).toBeNull();
   await expect(radio(page, /Qwen3 0.6B\s*Compact\b(?!,)/)).toBeChecked();
+});
+
+test('an agent chats, labels what no note is behind, and does not guess about the token', async ({ page }) => {
+  await page.goto('/examples/lyra');
+  await page.getByRole('button', { name: 'Download & run' }).click();
+  const last = page.locator('.answer').last();
+  for (const [question, label, text] of [
+    ['are u live as an agent now', 'Ready-made answer by LocalPad', 'Yes, I’m live.'],
+    ['what does FDV mean?', 'Ready-made answer by LocalPad', 'fully diluted valuation'],
+    ['tell me a joke', 'General answer by the AI, not from the notes', 'This is a test reply'],
+  ] as const) {
+    await ask(page, question);
+    await expect(last.locator('.draft-label')).toHaveText(label);
+    await expect(last.locator('.answer-text')).toContainText(text);
+    await expect(last.locator('.quote')).toHaveCount(0);
+  }
+  await ask(page, 'who founded lyra?');
+  await expect(last).toHaveAttribute('data-status', 'missing');
 });

@@ -24,6 +24,8 @@ const STATES: readonly { id: string; title: string; items: readonly Item[] }[] =
       { title: 'Opening an agent without a connection', text: 'LocalPad keeps the agent pages you open. With the model downloaded, they load again and answer while you’re offline. We reloaded Lyra with the network off, and the real model answered.' },
       { title: 'Your own documents', text: 'Give an agent a PDF, text or Markdown file. It is read and searched in your browser, and never uploaded. In Studio, a file can become public notes once you have read them through.' },
       { title: 'See what the model is doing', text: <>Open the line under a chat for measured speed, sizes and what your browser says about your hardware. <Link className="text-link" href="/technology">Technology</Link> explains the parts.</> },
+      { title: 'Ordinary questions', text: 'Agents also chat and explain crypto terms. Such an answer is labelled, because it doesn’t come from the notes. What the notes don’t say about a token stays unanswered.' },
+      { title: 'A larger model', text: `${larger.family} gives better answers and is a ${formatBytes(larger.bytes.total).replace(' ', '\u00a0')} download. Visitors can choose it, and creators can suggest it for their agent.` },
       { title: 'Discover', text: `${examples} example agents to try, with search, saved agents and the ones you opened last.` },
       { title: 'Studio', text: 'Write an agent’s job and notes, test it after each change, undo, import and export. If the model answers badly, write that answer yourself. Drafts stay in your browser.' },
       { title: 'Control over your device', text: <>See whether your browser can run the model and what LocalPad keeps there. Delete any of it in <Link className="text-link" href="/device">Device settings</Link>.</> },
@@ -33,7 +35,7 @@ const STATES: readonly { id: string; title: string; items: readonly Item[] }[] =
   {
     id: 'next', title: 'Next', items: [
       { title: 'Publishing agents', text: 'This is built and switched off. It passes its tests with a pretend wallet and a pretend Solana. It still needs a database, file storage and a full run on devnet, Solana’s test network, with a real wallet.' },
-      { title: 'Two more models', text: `You can already choose ${half.family} in 16-bit and ${larger.family}, a ${formatBytes(larger.bytes.total).replace(' ', '\u00a0')} download, if your browser offers what they need. We haven’t run either from start to finish, so both are marked as untested.` },
+      { title: 'A model for less graphics memory', text: `You can already choose ${half.family} in 16-bit if your browser offers what it needs. We haven’t run it from start to finish, so it is marked as untested.` },
       { title: 'Tests on real phones and laptops', text: 'So far the real model has only run on a cloud machine without a graphics card. Its speed on your device is unknown. Safari, Firefox, Edge, Android and iPhone are untested.' },
     ],
   },

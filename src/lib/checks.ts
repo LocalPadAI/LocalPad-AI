@@ -97,8 +97,8 @@ export const CHECKS: Checks = {
     onGitHub: { run: 52911645662, ranOn: '31 December 2026', answer: 'Only you can read this chat, because it stays on your device.', seconds: 13 },
   },
   standIn: [
-    { name: 'Unit and server tests', covers: 'Sign-in, signatures, reused and expired approvals, interrupted publications, note search', passed: 345, total: 345 },
-    { name: 'Browser tests', covers: 'Consent before a download, stop and resume, sources, saved chats, keyboard use, screens from 320 to 1920 pixels, and a search of every request for the question', passed: 163, total: 163 },
+    { name: 'Unit and server tests', covers: 'Sign-in, signatures, reused and expired approvals, interrupted publications, note search', passed: 395, total: 395 },
+    { name: 'Browser tests', covers: 'Consent before a download, stop and resume, sources, saved chats, keyboard use, screens from 320 to 1920 pixels, and a search of every request for the question', passed: 166, total: 166 },
     { name: 'Publishing tests', covers: 'The whole publishing path with a pretend wallet and a pretend Solana', passed: 8, total: 8 },
   ],
   upstreamCompared: '31 December 2026',

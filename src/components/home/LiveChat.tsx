@@ -20,6 +20,9 @@ const ANSWERS: Record<string, string> = {
 };
 const QUESTIONS = Object.keys(ANSWERS);
 
+/** The notes on paper beside the chat: the ones its four questions use. */
+const shown = LYRA.manifest.knowledge.slice(0, 3);
+
 /** The product on the first screen: Lyra's notes beside a short written conversation, and a field that runs the real agent. */
 export function LiveChat() {
   const [at, setAt] = useState(0);
@@ -40,7 +43,7 @@ export function LiveChat() {
     <section className="lc" aria-label="Example chat">
       <div className="lc-notes">
         <h2>Public notes</h2>
-        <ul>{manifest.knowledge.map((n) => <li key={n.id} data-used={n.id === hit?.noteId}><strong>{n.title}</strong><p>{n.body}</p></li>)}</ul>
+        <ul>{shown.map((n) => <li key={n.id} data-used={n.id === hit?.noteId}><strong>{n.title}</strong><p>{n.body}</p></li>)}</ul>
       </div>
       <div className="lc-chat">
         <header>

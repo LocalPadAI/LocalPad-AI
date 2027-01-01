@@ -51,7 +51,7 @@ export function WorkedExample() {
         <li className="worked-step">
           <div className="worked-text">
             <h2>The browser looks through the notes</h2>
-            <p>Lyra has three public notes. Ordinary code compares their words with the question before any AI runs.</p>
+            <p>Lyra has {manifest.knowledge.length} public notes. Ordinary code compares their words with the question before any AI runs.</p>
             <p className="worked-result" aria-live="polite">{hit ? <>It picks “{hit.title}”.</> : 'No note covers this one.'}</p>
           </div>
           <div className="worked-stage">
@@ -71,7 +71,7 @@ export function WorkedExample() {
             <h2>{hit ? 'The model writes, the note backs it up' : 'Lyra says it doesn’t know'}</h2>
             <p>{hit
               ? 'The model on this device turns the note into an answer. LocalPad adds the original line and a link to the note, so you can check it.'
-              : 'With no note to work from, the model isn’t asked at all. You see which topics the notes do cover.'}</p>
+              : 'No note holds this fact about the project, so the model isn’t asked to guess. You see which topics the notes do cover.'}</p>
           </div>
           <div className="worked-stage">
             <div className="answer">
@@ -82,7 +82,7 @@ export function WorkedExample() {
                   : (
                     <>
                       <p>{manifest.name}’s notes don’t cover that. They do cover:</p>
-                      <div className="chips">{manifest.knowledge.map((n) => <Chip key={n.id} title={n.title} onClick={() => setSource({ noteId: n.id })} />)}</div>
+                      <div className="chips">{manifest.knowledge.slice(0, 4).map((n) => <Chip key={n.id} title={n.title} onClick={() => setSource({ noteId: n.id })} />)}</div>
                     </>
                   )}
               </div>

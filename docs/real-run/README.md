@@ -8,6 +8,8 @@ Each folder holds the unedited log and pictures of one run. The first two are ru
 - `tide-offline.jpg`: a second agent answers its own question.
 - `proof.json`: questions, answers, times and requests.
 
+**2027-01-01-balanced.** Qwen3 1.7B, started from the site's own model choice, with a small script instead of the test above. It answers one question with the network blocked.
+
 **2026-12-31.** An earlier run, with the notes Lyra had then. In `tide-offline.jpg` the model repeated the question before its answer. LocalPad has left such a repeat out since.
 
 **2026-12-31-processor.** A run of `npm run test:real:cpu` ([the script](../../tests/real/processor.spec.ts)), in a browser without a graphics adapter. The model ran through wllama on one processor core, and read nothing ahead.

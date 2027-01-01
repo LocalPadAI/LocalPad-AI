@@ -69,6 +69,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
 html { background: var(--ground); -webkit-text-size-adjust: 100%; scrollbar-color: #d5d5d5 var(--ground); }
+/* The colour above is inherited, and its white track showed as a strip on the grey panels. */
+body * { scrollbar-color: #c6c6c6 transparent; }
 body {
   min-height: 100svh; background: var(--ground); color: var(--body);
   font: 400 var(--t-17)/1.55 var(--sans); letter-spacing: -0.011em;

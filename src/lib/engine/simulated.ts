@@ -80,7 +80,7 @@ export class SimulatedEngine implements LocalEngine {
     const note = /\[1\] [^:]+: ([^\n]+)/.exec(messages.find((m) => m.role === 'user')?.content ?? '')?.[1];
     const reply = /Write the text now/.test(user)
       ? 'Welcome in. New here? Start with the notes: they say what the dev holds and for how long. Ask me anything about them, and check the line I quote before you trust me.'
-      : note ?? 'The notes don’t say.';
+      : note ?? (/^You are [^,]+, a friendly/.test(messages[0]?.content ?? '') ? 'This is a test reply, written without a model.' : 'The notes don’t say.');
     for (const word of reply.split(/(?<= )/)) {
       await wait(script().slow ? 160 : 14);
       if (this.stop) return void (yield { sessionId, requestId, type: 'end', reason: 'interrupted', promptTokens: null, replyTokens: null, timing: null });

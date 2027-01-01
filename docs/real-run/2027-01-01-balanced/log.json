@@ -1,0 +1,18 @@
+{
+  "date": "2027-01-01T01:20:37.782Z",
+  "model": "Qwen3-1.7B-q4f32_1-MLC",
+  "loadMs": 11446,
+  "requestsAfterBlock": [
+    "http://localhost:3220/brand/agents/Mono-Lyra.svg",
+    "http://localhost:3220/examples/lyra",
+    "http://localhost:3220/_next/static/media/gelasio_latin_400_italic-s.2um8ksrnk_te-.woff2"
+  ],
+  "items": [
+    {
+      "question": "How much does the dev hold?",
+      "status": "done",
+      "shown": "The dev holds 5% of the supply.\n\nThe dev holds 5% of the supply, locked for 12 months.\nFrom the note, word for word\nDev wallet\nCopy\nAsk again",
+      "ms": 1154915
+    }
+  ]
+}

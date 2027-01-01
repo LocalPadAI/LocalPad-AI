@@ -34,8 +34,12 @@ test('a changed file and a failed download are both reported', async ({ page }) 
 
 test('the browser refuses to contact another site, and says why', async ({ page }) => {
   await page.goto('/proof');
-  await page.getByRole('button', { name: 'Try to contact example.com' }).click();
   const result = page.locator('.contact-test');
+  // On a busy machine the button is on screen before the page's code runs, and a click then does nothing.
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Try to contact example.com' }).click({ timeout: 1000 });
+    await expect(result).not.toHaveAttribute('data-is', 'idle', { timeout: 1000 });
+  }).toPass();
   await expect(result.getByText('Your browser refused.')).toBeVisible();
   await expect(result).toContainText('connect-src \'self\' https://huggingface.co');
 });

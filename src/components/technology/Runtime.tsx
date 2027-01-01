@@ -7,7 +7,7 @@ import { DEFAULT_PROFILE, formatBytes } from '@/lib/engine/profiles';
 
 const size = (bytes: number) => formatBytes(bytes).replace(' ', '\u00a0');
 const STRATA: { name: string; what: string; why: string }[] = [
-  { name: 'The page', what: 'Your chat, the note search and the prompt.', why: 'Plain code in the tab. When no note matches your question, it says so and never asks the model.' },
+  { name: 'The page', what: 'Your chat, the note search and the prompt.', why: 'Plain code in the tab. A fact about the token that no note holds is never asked of the model. Ordinary questions are, and those answers are labelled.' },
   { name: 'A worker', what: `WebLLM ${lock.webllm}, on a second thread.`, why: 'It asks the browser for the graphics chip, loads the model and returns the answer word by word. If it crashes, the page stays.' },
   { name: 'WebAssembly', what: `Compiled model code, ${size(DEFAULT_PROFILE.bytes.wasm)}.`, why: 'It holds the tokenizer’s code and plans each step for the chip. MLC compiles it. This site serves a copy, and your browser checks its fingerprint.' },
   { name: 'WebGPU', what: 'The browser’s door to the graphics chip.', why: `It runs small programs called shaders. WebLLM asks for at least ${RUNTIME_NEEDS.workgroupStorage / 1024} KB of shared shader memory and ${RUNTIME_NEEDS.storageBuffers} buffers in one shader, and LocalPad checks both before any download.` },

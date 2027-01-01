@@ -56,7 +56,7 @@ const make = (profile: ModelKey, rest: Pick<ModelProfile, 'label' | 'family' | '
 export const PROFILES: Record<ModelKey, GraphicsModel> = {
   'compact-v1': make('compact-v1', { label: 'Compact', family: 'Qwen3 0.6B', precision: '4-bit weights, 32-bit maths', tested: true }),
   'compact-f16-v1': make('compact-f16-v1', { label: 'Compact, 16-bit', family: 'Qwen3 0.6B', precision: '4-bit weights, 16-bit maths', tested: false }),
-  'balanced-v1': make('balanced-v1', { label: 'Balanced', family: 'Qwen3 1.7B', precision: '4-bit weights, 16-bit maths', tested: false }),
+  'balanced-v1': make('balanced-v1', { label: 'Balanced', family: 'Qwen3 1.7B', precision: '4-bit weights, 32-bit maths', tested: true }),
 };
 export const MODELS = Object.values(PROFILES);
 export const DEFAULT_PROFILE = PROFILES['compact-v1'];
