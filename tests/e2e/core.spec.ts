@@ -12,22 +12,32 @@ async function startLyra(page: Page) {
 }
 
 test.describe('home', () => {
-  test('the first screen fits and the strip drives the hero', async ({ page }) => {
+  test('the first screen shows the product, and each question shows the note it came from', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/AI agents,\s*on your device\./);
-    await expect(page.getByRole('button', { name: 'Run locally' }).first()).toBeInViewport({ ratio: 1 });
-    await page.getByRole('button', { name: 'Next agent' }).click();
-    await expect(page.getByRole('button', { name: 'Try Tide' })).toBeVisible();
-    await page.getByRole('button', { name: 'Previous agent' }).click();
-    await expect(page.getByRole('button', { name: 'Try Lyra' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Private AI agents\s*for Solana tokens\./);
+    const chat = page.getByRole('region', { name: 'Example chat' });
+    await expect(chat.getByRole('button', { name: 'Run locally' })).toBeInViewport({ ratio: 1 });
+    await expect(chat.locator('blockquote')).toBeInViewport({ ratio: 1 });
+    await expect(chat.getByText('We wrote the answers above as an example.')).toBeVisible();
+    const used = chat.locator('li[data-used="true"]');
+    await expect(used).toContainText('Dev wallet');
+    await chat.getByRole('button', { name: 'Can the dev mint more tokens?' }).click();
+    await expect(chat.locator('blockquote')).toHaveText('Nobody can mint more tokens, not even the dev.');
+    await expect(used).toContainText('Minting');
+    // The button under the pointer keeps the focus and offers the next question.
+    await expect(chat.getByRole('button', { name: 'Who can read this chat?' })).toBeFocused();
+    await chat.getByRole('button', { name: 'Is there a listing date?' }).click();
+    await expect(chat.getByText('Lyra’s notes don’t cover that, so it won’t guess.')).toBeVisible();
+    await expect(used).toHaveCount(0);
   });
 
   for (const [width, height] of [[390, 844], [375, 667]] as const) {
-    test(`the run action is not clipped at ${width}x${height}`, async ({ page }) => {
+    test(`the headline and the main actions fit at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto('/');
-      await expect(page.getByRole('button', { name: 'Run locally' }).first()).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole('link', { name: 'Try an agent' })).toBeInViewport({ ratio: 1 });
       await expect(page.getByRole('banner').getByRole('link', { name: 'Create agent' })).toBeInViewport({ ratio: 1 });
     });
   }

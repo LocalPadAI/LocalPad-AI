@@ -10,7 +10,13 @@ const letSoftwareDraw = () => {
   } as typeof HTMLCanvasElement.prototype.getContext;
 };
 
-test.use({ viewport: { width: 700, height: 660 } });
+test.use({ viewport: { width: 1000, height: 560 } });
+
+test('a phone gets no threads behind its text', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('.threads')).toBeHidden();
+});
 
 test('the threads run live, rest offscreen and survive a lost context', async ({ page }) => {
   await allowSoftwareGL(page);
@@ -19,7 +25,7 @@ test('the threads run live, rest offscreen and survive a lost context', async ({
   await expect(threads).toHaveAttribute('data-renderer', 'gl');
   await expect(threads).toHaveAttribute('data-ready', 'true', { timeout: 20_000 });
   await expect(threads.locator('canvas')).toHaveCount(1);
-  await page.evaluate(() => scrollTo({ top: innerHeight * 2.5, behavior: 'instant' }));
+  await page.evaluate(() => scrollTo({ top: innerHeight * 3, behavior: 'instant' }));
   await expect(threads).toHaveAttribute('data-offscreen', 'true');
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await expect(threads).toHaveAttribute('data-offscreen', 'false');

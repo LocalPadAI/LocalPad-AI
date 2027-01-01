@@ -1,115 +1,69 @@
-.hero { position: relative; isolation: isolate; overflow: clip; display: flex; flex-direction: column; min-height: max(800px, 100svh); }
-.hero::before {
-  content: ''; position: absolute; inset: 0; z-index: -2;
-  background: none;
-  mask-image: radial-gradient(ellipse 32% 35% at 50% 43%, transparent 42%, #000 100%);
-}
-.threads { position: absolute; inset: 0; z-index: -1; mask-image: radial-gradient(ellipse 32% 35% at 50% 43%, transparent 42%, #000 100%); }
-.threads canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* The live renderer fades its own centre, which saves the compositor a mask on every frame. */
-.threads[data-renderer='gl'] { mask-image: none; }
-.threads[data-renderer='gl'] .threads-grain { mix-blend-mode: normal; mask-image: radial-gradient(ellipse 32% 35% at 50% 43%, transparent 42%, #000 100%); }
+/* The first screen: what it is, then the product itself in one window. The threads stay quiet behind it. */
+.hero { position: relative; isolation: isolate; overflow: clip; }
+.threads { position: absolute; inset: 0 0 auto; z-index: -1; height: 900px; }
+.threads::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, var(--ground)); }
+.threads canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.32; }
 /* The still renderer only drifts. */
 .threads canvas[data-side] { animation: drift 16s ease-in-out infinite alternate; }
 .threads canvas[data-side='right'] { animation-name: drift-back; }
 .threads[data-offscreen='true'] canvas, html[data-busy] .threads canvas, html[data-hidden] .threads canvas { animation-play-state: paused; }
-.threads-grain { position: absolute; inset: 0; opacity: 0.05; mix-blend-mode: soft-light; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
 @keyframes drift { from { transform: translate3d(-2px, -2px, 0); } to { transform: translate3d(2.5px, 2px, 0); } }
 @keyframes drift-back { from { transform: translate3d(2px, 2.5px, 0); } to { transform: translate3d(-2.5px, -1.5px, 0); } }
-/* The art settles into the page instead of ending on a line. */
-.hero::after { content: ''; position: absolute; inset: auto 0 0; height: 120px; z-index: -1; background: linear-gradient(transparent, var(--ground)); }
 
-.hero-main { flex: 1; display: flex; flex-direction: column; padding-inline: var(--gutter); }
-.hero-copy { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--s-8) 0 var(--s-16); text-align: center; }
-.kicker { display: flex; align-items: center; gap: var(--s-3); color: var(--text); font-size: var(--t-15); }
-.kicker svg { width: 16px; height: 16px; }
-.hero h1 { margin-top: var(--s-8); font-size: var(--t-68); line-height: 1.1; letter-spacing: -0.035em; font-weight: 400; }
-.hero .lede { max-width: 500px; margin: var(--s-6) 0 var(--s-8); font-size: var(--t-20); line-height: 1.55; letter-spacing: -0.02em; }
-.hero-actions { display: flex; align-items: center; justify-content: center; gap: var(--s-5); }
+.hero-main { padding-inline: var(--gutter); }
+.hero-copy { display: flex; flex-direction: column; align-items: center; padding: var(--s-5) 0 var(--s-10); text-align: center; }
+.hero-tag { padding: var(--s-1) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-round); background: var(--ground); font-size: var(--t-13); }
+.hero h1 { margin-top: var(--s-5); font-size: var(--t-68); font-weight: 400; line-height: 1.08; letter-spacing: -0.035em; }
+.hero .lede { max-width: 46ch; margin-top: var(--s-5); font-size: var(--t-20); line-height: 1.5; letter-spacing: -0.015em; text-wrap: pretty; }
+.hero-actions { display: flex; align-items: center; justify-content: center; gap: var(--s-4); margin-top: var(--s-6); }
+.hero-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-16); max-width: calc(1040px + 2 * var(--gutter)); margin-inline: auto; padding: var(--s-16) var(--gutter) 0; }
+.hero-facts h2 { font-size: var(--t-17); font-weight: 500; letter-spacing: -0.02em; }
+.hero-facts p { max-width: 34ch; margin-top: var(--s-2); font-size: var(--t-15); line-height: 1.55; }
 
-.strip-area { align-self: center; width: min(800px, 100%); margin-bottom: var(--s-2); }
-.strip {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); overflow: clip; padding: var(--s-5) var(--s-6);
-  border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--raised);
+.lc { display: grid; grid-template-columns: 320px minmax(0, 1fr); max-width: 1040px; margin-inline: auto; overflow: clip; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--ground); box-shadow: 0 32px 80px rgba(0, 0, 0, 0.1); }
+.lc-notes { padding: var(--s-6); border-right: 1px solid var(--line); background: var(--raised); }
+.lc-notes h2 { font-size: var(--t-15); font-weight: 500; line-height: 44px; }
+.lc-notes ul { display: grid; gap: var(--s-2); margin-top: var(--s-5); }
+.lc-notes li { padding: var(--s-4); border: 1px solid transparent; border-radius: var(--r-card); transition: background-color var(--fast), border-color var(--fast); }
+.lc-notes li[data-used='true'] { border-color: var(--line); background: var(--ground); }
+.lc-notes strong { color: var(--text); font-size: var(--t-15); font-weight: 500; }
+.lc-notes p { margin-top: var(--s-1); font-size: var(--t-15); line-height: 1.5; }
+.lc-notes li[data-used='true'] p { color: var(--text); }
+.lc-chat { display: flex; flex-direction: column; min-width: 0; padding: var(--s-6); }
+.lc header { display: flex; align-items: center; gap: var(--s-3); padding-bottom: var(--s-5); border-bottom: 1px solid var(--line-soft); }
+.lc-mark { display: block; width: 44px; height: 44px; flex: none; }
+.lc header p { display: flex; align-items: baseline; gap: var(--s-2); color: var(--text); font-size: var(--t-20); letter-spacing: -0.03em; }
+.lc header .mono { color: var(--body); font-size: var(--t-13); letter-spacing: 0.04em; }
+.lc header form { margin-left: auto; }
+.lc-talk { display: flex; flex-direction: column; gap: var(--s-5); min-height: 218px; padding: var(--s-5) 0; }
+.lc-talk .said { align-self: flex-end; max-width: 88%; padding: var(--s-3) var(--s-5); border-radius: var(--r-panel); background: var(--raised); color: var(--text); font-size: var(--t-17); }
+.lc-answer > p { color: var(--text); font-size: var(--t-20); line-height: 1.4; letter-spacing: -0.02em; }
+.lc-answer .quote { margin-top: var(--s-4); padding: 0 0 0 var(--s-5); border-left: 1px solid var(--line-strong); }
+.lc-picks { display: flex; flex-wrap: wrap; gap: var(--s-2); padding-bottom: var(--s-4); }
+.lc-picks button { min-height: var(--h-control); padding: 0 var(--s-4); border: 1px solid var(--line); border-radius: var(--r-round); color: var(--body); font-size: var(--t-15); transition: border-color var(--fast), color var(--fast); }
+@media (hover: hover) { .lc-picks button:hover { border-color: var(--line-strong); color: var(--text); } }
+.lc-ask { display: flex; align-items: center; min-height: var(--h-field); padding: var(--s-1); border: 1px solid var(--line-field); border-radius: var(--r-panel); background: var(--recessed); }
+.lc-ask:focus-within { border-color: var(--text); }
+.lc-ask input { flex: 1; min-width: 0; height: 42px; padding: 0 var(--s-4); border: 0; outline: 0; background: none; color: var(--text); font-size: var(--t-17); }
+.lc-foot { margin-top: var(--s-3); font-size: var(--t-13); line-height: 1.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .lc-talk .said { animation: lc-in 260ms var(--ease) both; }
+  .lc-answer { animation: lc-in 320ms 200ms var(--ease) both; }
 }
-.strip-agent { flex: 1; display: flex; align-items: center; gap: var(--s-4); min-width: 0; margin: calc(-1 * var(--s-5)) 0 calc(-1 * var(--s-5)) calc(-1 * var(--s-6)); padding: var(--s-5) 0 var(--s-5) var(--s-6); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.strip-agent:active { cursor: grabbing; }
-.strip-rosette { display: grid; width: 54px; height: 54px; flex: none; }
-/* --o is the agent's distance from the front. A picture moves by --pitch to make room for the next. */
-@property --pitch { syntax: '<length>'; inherits: true; initial-value: 70px; } /* so that a script reads it in pixels */
-.strip { --pitch: 70px; }
-.strip-coin { grid-area: 1 / 1; will-change: transform; --far: max(var(--o), -1 * var(--o)); opacity: calc(1 - var(--far)); transform: translateX(calc(var(--o) * var(--pitch))); }
-.strip-text { display: grid; min-width: 0; }
-.strip-words { grid-area: 1 / 1; min-width: 0; }
-.strip-name { display: flex; align-items: baseline; gap: var(--s-2); font-size: var(--t-20); line-height: 1.25; letter-spacing: -0.035em; }
-.strip-name .mono { color: var(--body); font-size: var(--t-13); letter-spacing: 0.04em; }
-.strip-job { margin-top: 2px; font-size: var(--t-15); line-height: 1.4; }
-.strip-controls { display: flex; align-items: center; gap: var(--s-2); flex: none; }
-.strip-run { margin-right: var(--s-3); background: var(--ground); }
+@keyframes lc-in { from { opacity: 0; translate: 0 8px; } }
 
-/* Sits under the name, on the same left edge: border, padding, picture, gap. */
-.strip-ask { display: grid; justify-items: start; max-width: 100%; min-height: var(--h-control); margin-left: calc(1px + var(--s-6) + 54px + var(--s-4)); color: var(--body); font-size: var(--t-15); line-height: 1.4; text-align: left; transition: color var(--fast); }
-.strip-question { grid-area: 1 / 1; display: flex; align-items: center; gap: var(--s-2); min-width: 0; max-width: 100%; }
-.strip-question span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.strip-question svg { opacity: 0.7; transition: translate var(--fast) var(--ease); }
-.strip-ask:focus-visible { outline-offset: 2px; border-radius: var(--r-small); }
-@media (hover: hover) { .strip-ask:hover { color: var(--text); } .strip-ask:hover svg { translate: 4px 0; } }
-
-.hero-foot { display: flex; align-items: center; justify-content: space-between; min-height: 76px; padding-inline: var(--gutter); font-size: var(--t-13); }
-.hero-foot .mono { font-size: var(--t-13); letter-spacing: 0.08em; text-transform: uppercase; word-spacing: 1.1em; }
-.hero-foot a { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--h-control); transition: color var(--fast); }
-.hero-foot a:hover { color: var(--text); }
-
-.hero-more { display: none; }
-
-/*
- * A phone's first screen holds five things: the logo, the headline, the agent's mark in the knot of
- * the threads, its name, and one action. What it does and where else to go follow under the fold.
- */
+@media (max-width: 960px) {
+  .lc { grid-template-columns: minmax(0, 1fr); max-width: 680px; }
+  .lc-notes, .threads { display: none; }
+}
 @media (max-width: 800px) {
-  .hero { min-height: max(540px, 100svh); }
-  .hero::before { background: none; mask-image: none; opacity: 0.85; }
-  .threads:not([data-renderer='gl']), .threads[data-renderer='gl'] .threads-grain {
-    mask-image: linear-gradient(rgba(0, 0, 0, 0.1) calc(var(--held, 55%) - 24%), #000 calc(var(--held, 55%) - 8%), #000 calc(var(--held, 55%) + 12%), rgba(0, 0, 0, 0.3) calc(var(--held, 55%) + 30%));
-  }
-  /* Wider than the screen, so the drift of the still threads never shows where they end. */
-  .threads canvas[data-side] { left: -6px; width: calc(100% + 12px); }
-
-  .hero .site-header .btn { width: var(--h-control); padding: 0; justify-content: center; border-color: transparent; }
-  .hero .site-header .btn svg { width: 20px; height: 20px; }
-  .hero .site-header .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .hero-copy { flex: none; padding: clamp(var(--s-3), 5svh, var(--s-16)) 0 0; }
-  .kicker, .hero .lede, .hero-actions, .hero-foot, .strip-ask { display: none; }
-  .hero h1 { margin-top: 0; font-size: var(--t-68); line-height: 1.1; font-weight: 400; }
-  .hero h1 em { white-space: nowrap; }
-
-  .strip-area { flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 520px; margin: 0; }
-  .strip {
-    --mark: clamp(112px, min(44vw, 27svh), 240px); --pitch: calc(50vw + var(--mark) * 0.02); --run: var(--h-field);
-    flex: 1; position: relative; flex-direction: column; align-items: stretch; gap: clamp(var(--s-5), 4svh, var(--s-8)); width: 100%; padding: 0 0 clamp(var(--s-6), 5svh, var(--s-12)); border: 0; border-radius: 0; background: none; overflow: visible;
-  }
-  .strip-agent { flex-direction: column; justify-content: center; gap: 0; margin: 0 calc(-1 * var(--gutter)); padding: 0; }
-  .strip-rosette { place-content: center; width: 100%; height: calc(var(--mark) + clamp(24px, 7svh, 64px)); }
-  /* The two beside it are 61% as large and at 62%. Near the middle a picture stays solid, so the threads don't show through. The fourth is past the edge, and gone before it changes sides. */
-  .strip-coin { opacity: min(1 - var(--far) * var(--far) * 0.38, (2 - var(--far)) * 3); transform: translateX(calc(var(--o) * var(--pitch))) scale(calc(1 - var(--far) * 0.391)); }
-  .strip-rosette .avatar { display: block; width: var(--mark); height: var(--mark); }
-  .strip-text { position: relative; justify-items: center; text-align: center; }
-  .strip-name { justify-content: center; font-size: var(--t-28); }
-  .strip-name .mono { display: none; }
-  .strip-job { margin-top: var(--s-1); font-size: var(--t-17); }
-  .strip-controls { flex-wrap: wrap; }
-  /* The marks on each side are what a thumb uses. These stay for a keyboard and a screen reader. */
-  .strip .icon-btn { position: absolute; bottom: calc(var(--run) + 60px); left: 0; background: var(--ground); }
-  .strip .icon-btn[aria-label='Next agent'] { left: auto; right: 0; }
-  .strip .icon-btn:not(:focus-visible) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .strip-run { flex: 1; margin: 0; --h: var(--run); border-color: transparent; background: var(--text); color: var(--ground); font-size: var(--t-17); }
-
-  .hero-more { display: grid; justify-items: start; padding: var(--s-16) var(--gutter) 0; }
-  .hero-pitch { max-width: 24em; color: var(--text); font-size: var(--t-20); line-height: 1.45; letter-spacing: -0.02em; text-wrap: pretty; }
-  .hero-more .btn { margin-top: var(--s-6); }
-  .hero-today { margin-top: var(--s-4); font-size: var(--t-15); line-height: 1.5; }
+  .hero-copy { padding: var(--s-6) 0 var(--s-8); }
+  .hero h1 { margin-top: var(--s-4); }
+  .hero .lede { margin-top: var(--s-4); font-size: var(--t-17); }
+  .lc-chat { padding: var(--s-5); }
+  .lc-picks button:last-child { display: none; }
+  .hero-facts { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); padding-top: var(--s-12); }
 }
-@media (max-width: 800px) and (max-height: 620px) { .hero h1 { font-size: var(--t-48); font-weight: 400; } }
 
 /* Shared by every section under the hero. Each section has its own composition and its own file. */
 .home-section { position: relative; padding: var(--section) var(--gutter) 0; }

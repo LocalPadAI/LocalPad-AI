@@ -33,7 +33,7 @@ const gelasio = localFont({ src: '../fonts/gelasio-latin-400-italic.woff2', styl
 const description = 'AI agents for Solana tokens that answer inside your browser. Four examples run today. Publishing agents and launching tokens aren’t open yet.';
 export const metadata: Metadata = {
   metadataBase: new URL(getConfig().origin ?? 'http://localhost:3100'),
-  title: { default: 'LocalPad: AI agents, on your device', template: '%s · LocalPad' },
+  title: { default: 'LocalPad: Private AI agents for Solana tokens', template: '%s · LocalPad' },
   description,
   // The site also answers on its Vercel address, so each page names the real one.
   alternates: { canonical: './' },

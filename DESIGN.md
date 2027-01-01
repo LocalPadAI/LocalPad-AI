@@ -60,12 +60,12 @@ Always 1px.
 ## Panels
 
 One recipe: `--raised`, 1px `--line`, `--r-panel`, `--pad-panel`. The black panels (the note and the ending on the home
-page, the route on Technology) keep the padding and corner and need no border. Only overlays have a shadow.
+page, the route on Technology) keep the padding and corner and need no border. Only overlays have a shadow,
+and the chat window on the first screen, which floats above the threads.
 
 ## Controls
 
-`--h-control` 44 is the height of every button, menu item and link in a list. `--h-field` 52 is the height of a field,
-and of the one main button on a phone's first screen. `.btn-small` is narrower, not lower.
+`--h-control` 44 is the height of every button, menu item and link in a list. `--h-field` 52 is the height of a field. `.btn-small` is narrower, not lower.
 
 | State | Button | Main button | Quiet button | Field |
 | --- | --- | --- | --- | --- |

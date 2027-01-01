@@ -6,6 +6,7 @@ Preview. Publishing agents and launching tokens are switched off.
 
 - The whole site is black on white, with the new black mark.
 - One design system: twelve steps of space, five corners, eight text sizes, two icon sizes. It is written down in `DESIGN.md`.
+- The home page opens with the product: Lyra's notes beside a short example conversation, and a field that runs the real agent.
 - The home page ends with the four example agents and an open place for yours. The logo is smaller, with bolder letters.
 - Headings use one font, lighter and smaller. The italic is kept for lines quoted from a note.
 - Thin lines are redrawn and stay sharp on ordinary screens.
@@ -17,7 +18,6 @@ Preview. Publishing agents and launching tokens are switched off.
 - Studio: write, test, export and import an agent. Drafts stay in the browser.
 - A choice of three models, a check of what the browser can run, and measured figures under each chat.
 - An inspector beside the chat, share cards, and link pictures for each agent.
-- On a phone the first screen holds the agent's mark in the knot of the threads. Swipe it to change the agent, tap it to run. The text that explains LocalPad sits just below.
 - The four example agents have marks of their own. A token's mark is still drawn from its address.
 - The homepage note can be edited, and the answer follows it.
 - Creators can write their own answer to a question. Visitors get it word for word, marked as the creator's, without the model.
