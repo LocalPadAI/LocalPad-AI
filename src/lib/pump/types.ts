@@ -29,6 +29,12 @@ export type PreparedLaunch = {
 
 /**
  * `pending`: not finalized yet, keep checking. `expired`: it can no longer land, so preparing again is safe.
- * `mismatch`: the mint exists but was not created as prepared.
+ * `failed`: it ran on Solana and did nothing except pay the network fee. `mismatch`: the mint exists but was not created as prepared.
  */
-export type LaunchStatus = { state: 'pending' | 'expired' | 'confirmed' | 'mismatch'; mint: string; signature: string | null; published: boolean };
+export type LaunchStatus = { state: 'pending' | 'expired' | 'failed' | 'confirmed' | 'mismatch'; mint: string; signature: string | null; published: boolean };
+
+/** A launch that was sent and has no published agent yet. */
+export type OpenLaunch = { network: PublicNetwork; mint: string; name: string; symbol: string; state: 'sent' | 'confirmed'; signature: string };
+
+/** `accepted` is false when the node refused the transaction. It was recorded first, so its outcome is still checked on chain. */
+export type SubmittedLaunch = { mint: string; signature: string; accepted: boolean };

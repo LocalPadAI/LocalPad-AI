@@ -57,8 +57,18 @@ describe('inspectCreateV2', () => {
   });
 
   it('refuses any other instruction, even a harmless one or a second Pump call', async () => {
-    expect((await inspect([ComputeBudgetProgram.setComputeUnitLimit({ units: 300_000 }), await creation()])).ok).toBe(false);
     expect((await inspect([await creation(), await creation()])).ok).toBe(false);
+  });
+
+  it('allows a small priority fee in front and nothing else from that program', async () => {
+    const budget = (units: number, microLamports: number) => [ComputeBudgetProgram.setComputeUnitLimit({ units }), ComputeBudgetProgram.setComputeUnitPrice({ microLamports })];
+    const [limit, price] = budget(300_000, 1000) as [TransactionInstruction, TransactionInstruction];
+    expect(await inspect([limit, price, await creation()])).toMatchObject({ ok: true, problems: [] });
+    expect((await inspect([...budget(300_000, 4_000_000), await creation()])).problems).toEqual(['The priority fee is higher than LocalPad allows']);
+    expect((await inspect([...budget(1_400_000, 1), await creation()])).problems).toEqual(['The priority fee is higher than LocalPad allows']);
+    for (const list of [[limit, await creation()], [price, limit, await creation()], [limit, price, limit, await creation()], [limit, price, transfer(), await creation()], [await creation(), limit, price]]) {
+      expect((await inspect(list)).ok).toBe(false);
+    }
   });
 
   it.each([

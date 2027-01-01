@@ -67,7 +67,10 @@ export async function signMessage({ wallet, account }: ConnectedWallet, message:
   return only(wallet, await ask(wallet, () => feature(wallet, 'solana:signMessage').signMessage({ account, message })));
 }
 
-/** Signs and returns the transaction. It is never sent from here. */
+/** Some wallets can sign in but not sign a transaction without sending it themselves. */
+export const canSignTransaction = (wallet: Wallet) => 'solana:signTransaction' in wallet.features;
+
+/** Signs and returns the transaction. Only LocalPad’s server sends it, after checking it again. */
 export async function signTransaction({ wallet, account }: ConnectedWallet, transaction: Uint8Array, network: PublicNetwork): Promise<Uint8Array> {
   const { signedTransaction } = only(wallet, await ask(wallet, () => feature(wallet, 'solana:signTransaction').signTransaction({ account, transaction, chain: chainOf(network) })));
   return signedTransaction;

@@ -33,7 +33,7 @@ beforeEach(async () => {
 afterAll(() => db.close());
 
 const request = (mint = newWallet().address, changes: object = {}) => ({
-  idempotencyKey: randomUUID(), manifest: manifestFor(mint, user.address), description: 'A patient guide.', imageDigest, links: { twitter: 'https://x.com/lyra' }, ...changes,
+  idempotencyKey: randomUUID(), network: 'devnet', mint, name: 'Lyra', symbol: 'LYRA', after: null, description: 'A patient guide.', imageDigest, links: { twitter: 'https://x.com/lyra' }, ...changes,
 });
 const post = (body: unknown, as = cookie) => call(prepare, { body, cookie: as });
 const prepared = async (body: unknown) => { const r = await post(body); expect(r.status, JSON.stringify(r.body)).toBe(200); return r.body as unknown as PreparedLaunch; };
@@ -68,7 +68,7 @@ describe('preparing a launch', () => {
     const p = await prepared(body);
     const wire = fromBase64(p.transaction)!;
     expect(parseTransaction(wire).signatures.every((s) => s.every((b) => b === 0))).toBe(true);
-    expect(await inspectCreateV2(wire, { mint: p.mint, user: user.address, creator: user.address, name: 'Lyra', symbol: body.manifest.symbol, uri: p.metadataUri })).toMatchObject({ ok: true, problems: [] });
+    expect(await inspectCreateV2(wire, { mint: p.mint, user: user.address, creator: user.address, name: 'Lyra', symbol: body.symbol, uri: p.metadataUri })).toMatchObject({ ok: true, problems: [] });
     expect(net.methods).not.toContain('sendTransaction');
   });
 
@@ -96,12 +96,13 @@ describe('preparing a launch', () => {
 
   it('counts name and symbol limits in bytes', async () => {
     const mint = newWallet().address;
-    expect((await post(request(mint, { manifest: manifestFor(mint, user.address, { name: 'é'.repeat(17) }) }))).body.error).toBe('too_long');
+    expect((await post(request(mint, { name: 'é'.repeat(17) }))).body.error).toBe('too_long');
   });
 
-  it('refuses another creator, an unknown image and an unsafe link', async () => {
+  it('refuses another network, a name like ours, an unknown image and an unsafe link', async () => {
     const mint = newWallet().address;
-    expect((await post(request(mint, { manifest: manifestFor(mint, newWallet().address) }))).body.error).toBe('not_creator');
+    expect((await post(request(mint, { network: 'mainnet-beta' }))).body.error).toBe('wrong_network');
+    for (const name of ['LocalPad Support', 'ＬocalＰad', 'Local-Pad', 'ly​ra']) expect((await post(request(mint, { name }))).body.error).toBe('invalid_token');
     expect((await post(request(mint, { imageDigest: 'a'.repeat(64) }))).body.error).toBe('unknown_image');
     expect((await post(request(mint, { links: { twitter: 'javascript:alert(1)' } }))).status).toBe(400);
   });
@@ -162,7 +163,7 @@ describe('confirming a launch', () => {
     const body = request();
     const p = await prepared(body);
     land(p);
-    const publication = await approve(user, body.manifest);
+    const publication = await approve(user, manifestFor(body.mint, user.address));
     net.storageDown = true;
     expect((await call(publications, { body: publication, cookie })).body.error).toBe('storage_unavailable');
     expect(await check(p.mint)).toMatchObject({ state: 'confirmed', published: false });

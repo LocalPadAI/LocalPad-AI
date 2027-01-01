@@ -35,6 +35,10 @@ export class FakeNet {
   simulationError: unknown = null;
   pumpDeployed = true;
   methods: string[] = [];
+  /** What happens to a sent transaction: it lands, disappears, is refused by the node, or lands and fails. */
+  fate: 'land' | 'drop' | 'refuse' | 'fail' = 'land';
+  sent: string[] = [];
+  statuses = new Map<string, { err: unknown; confirmationStatus: string }>();
 
   fetch = async (input: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
     const url = String(input);
@@ -61,6 +65,23 @@ export class FakeNet {
     };
     switch (method) {
       case 'getBlockHeight': return this.blockHeight;
+      case 'getEpochInfo': return { blockHeight: this.blockHeight, absoluteSlot: this.blockHeight + 10 };
+      case 'getRecentPrioritizationFees': return [{ slot: 1, prioritizationFee: 0 }, { slot: 2, prioritizationFee: 400 }];
+      case 'getSignatureStatuses': return { value: (params[0] as string[]).map((s) => this.statuses.get(s) ?? null) };
+      case 'sendTransaction': {
+        const wire = fromBase64(params[0] as string)!;
+        const t = parseTransaction(wire);
+        this.sent.push(params[0] as string);
+        if (this.fate === 'refuse') throw new Error('Transaction simulation failed');
+        const id = encodeBase58(t.signatures[0]!);
+        if (this.fate === 'fail') this.statuses.set(id, { err: { InstructionError: [2, { Custom: 1 }] }, confirmationStatus: 'finalized' });
+        if (this.fate === 'land') {
+          const tx = finalized(wire);
+          tx.transaction.signatures = t.signatures.map((s) => encodeBase58(s));
+          this.creations.set(t.keys[1]!, tx);
+        }
+        return id;
+      }
       case 'getLatestBlockhash': return { value: { blockhash: newWallet().address, lastValidBlockHeight: this.blockHeight + 150 } };
       case 'getAccountInfo': return { value: account(params[0] as string) };
       case 'getMultipleAccounts': return { context: { slot: 7 }, value: (params[0] as string[]).map(account) };
@@ -73,7 +94,7 @@ export class FakeNet {
         const before = keys.map((_, i) => (i === 0 ? 50_000_000 : 0));
         const deposits = keys.map((_, i): number => (i === 1 ? 1_429_125 : i === 2 ? 860_050 : 0));
         const spent = 10_000 + deposits.reduce((a, b) => a + b, 0);
-        return { context: { slot: 7 }, value: { err: this.simulationError, fee: 10_000, preBalances: before, postBalances: before.map((b, i) => (i === 0 ? b - spent : b + deposits[i]!)) } };
+        return { context: { slot: 7 }, value: { err: this.simulationError, unitsConsumed: 120_000, fee: 10_000, preBalances: before, postBalances: before.map((b, i) => (i === 0 ? b - spent : b + deposits[i]!)) } };
       }
       default: throw new Error(`Unexpected RPC method ${method}`);
     }

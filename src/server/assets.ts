@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import type { Db } from './db';
 import { ApiError } from './http';
 
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
@@ -22,4 +23,15 @@ export async function normalizeImage(bytes: Uint8Array): Promise<{ bytes: Uint8A
   } catch {
     throw new ApiError(422, 'bad_image', 'That image could not be read, or it is too large. Try another one.');
   }
+}
+
+/** Images that no sent launch used within a day, a few at a time. Files in another store are left to its own rules. */
+export async function deleteUnused(db: Db): Promise<void> {
+  await db.query(
+    `with old as (
+       select a.digest, a.owner from assets a where a.created_at < now() - interval '1 day'
+         and not exists (select 1 from launches l where l.image_digest = a.digest and (l.state in ('sent', 'confirmed') or l.updated_at > now() - interval '1 day')) limit 50
+     ), gone as (delete from assets a using old where a.digest = old.digest and a.owner = old.owner returning a.digest)
+     delete from content c using gone where c.digest = gone.digest
+       and not exists (select 1 from assets o where o.digest = gone.digest and (o.digest, o.owner) not in (select digest, owner from old))`);
 }

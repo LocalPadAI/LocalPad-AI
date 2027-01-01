@@ -15,5 +15,5 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (found === 'unavailable') return new Response(null, { status: 503 });
   if (!found || 'withdrawn' in found) return new Response(null, { status: 404 });
   // Short, so the picture of a removed agent goes away as well.
-  return agentCard(agentFromPublished(found.agent), { 'Cache-Control': 'public, max-age=300' });
+  return agentCard(agentFromPublished(found.agent), { 'Cache-Control': 'public, max-age=300, s-maxage=300' });
 }

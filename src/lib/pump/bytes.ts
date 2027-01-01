@@ -31,6 +31,22 @@ export class Reader {
   }
 }
 
+/** Writes what Reader reads. */
+export class Writer {
+  private out: number[] = [];
+  raw(bytes: Uint8Array) { for (const b of bytes) this.out.push(b); return this; }
+  u8(value: number) { this.out.push(value & 0xff); return this; }
+  u32(value: number) { for (let i = 0; i < 4; i++) this.out.push((value >>> (8 * i)) & 0xff); return this; }
+  u64(value: bigint) { for (let i = 0n; i < 8n; i++) this.out.push(Number((value >> (8n * i)) & 0xffn)); return this; }
+  text(value: string) { const bytes = new TextEncoder().encode(value); return this.u32(bytes.length).raw(bytes); }
+  compact(value: number) {
+    for (; value >= 0x80; value >>= 7) this.out.push((value & 0x7f) | 0x80);
+    this.out.push(value);
+    return this;
+  }
+  bytes() { return Uint8Array.from(this.out); }
+}
+
 export function concat(...parts: Uint8Array[]): Uint8Array {
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let offset = 0;

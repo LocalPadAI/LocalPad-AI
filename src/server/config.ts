@@ -1,15 +1,17 @@
 import { randomBytes } from 'node:crypto';
 import type { PublicConfig } from '@/lib/flags';
-import type { PublicNetwork } from '@/lib/manifest';
+import { PUBLIC_NETWORKS, type PublicNetwork } from '@/lib/manifest';
 import { processState } from './state';
 
-export type StorageConfig = { kind: 'fs' } | { kind: 'http'; url: string; token: string } | { kind: 'none' };
+export type StorageConfig = { kind: 'fs' } | { kind: 'http'; url: string; token: string } | { kind: 'database' } | { kind: 'none' };
 
 export type ServerConfig = {
   production: boolean;
   publish: boolean;
   launch: boolean;
   broadcast: boolean;
+  /** Sending must be allowed for each network by name. Real SOL is never the default. */
+  broadcastNetworks: readonly PublicNetwork[];
   origin: string | null;
   sessionSecret: string | null;
   databaseUrl: string | null;
@@ -35,6 +37,7 @@ export function getConfig(env: Record<string, string | undefined> = process.env)
     publish,
     launch,
     broadcast: launch && on('LOCALPAD_BROADCAST_ENABLED'),
+    broadcastNetworks: PUBLIC_NETWORKS.filter((n) => (env.LOCALPAD_BROADCAST_NETWORKS || 'devnet').split(',').some((v) => v.trim() === n)),
     origin: readOrigin(env.LOCALPAD_ORIGIN || (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : undefined)),
     sessionSecret: secret ?? (production ? null : (processState.devSecret ??= randomBytes(32).toString('hex'))),
     databaseUrl,
@@ -53,6 +56,7 @@ function readOrigin(value: string | undefined): string | null {
 function readStorage(env: Record<string, string | undefined>, production: boolean): StorageConfig {
   const { LOCALPAD_STORAGE: kind, LOCALPAD_STORAGE_URL: url, LOCALPAD_STORAGE_TOKEN: token } = env;
   if (kind === 'http' && url && token) return { kind, url: url.replace(/\/+$/, ''), token };
+  if (kind === 'database' && (env.DATABASE_URL || (!production && env.LOCALPAD_DB === 'pglite'))) return { kind };
   if (!production && (kind === undefined || kind === '' || kind === 'fs')) return { kind: 'fs' };
   return { kind: 'none' };
 }
@@ -63,5 +67,6 @@ export function publicConfig(c: ServerConfig = getConfig()): PublicConfig {
   const rpc = { devnet: c.rpc.devnet !== null, 'mainnet-beta': c.rpc['mainnet-beta'] !== null };
   const ready = hasRegistry(c) && c.storage.kind !== 'none' && c.sessionSecret !== null
     && (c.origin !== null || !c.production) && (rpc.devnet || rpc['mainnet-beta']);
-  return { publish: c.publish && ready, launch: c.launch && ready, broadcast: c.broadcast && ready, registry: hasRegistry(c), rpc };
+  const sends = (n: PublicNetwork) => c.broadcast && ready && rpc[n] && c.broadcastNetworks.includes(n);
+  return { publish: c.publish && ready, launch: c.launch && ready, broadcast: { devnet: sends('devnet'), 'mainnet-beta': sends('mainnet-beta') }, registry: hasRegistry(c), rpc };
 }

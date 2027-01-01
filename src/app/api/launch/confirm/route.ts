@@ -9,7 +9,7 @@ const body = z.strictObject({ network: z.string().max(32), mint: z.string().max(
 export const maxDuration = 60;
 
 export const POST = route(async (request) => {
-  requireFlag('launch');
+  requireFlag('publish'); // not `launch`: switching that off must not strand someone who already paid
   requireSameOrigin(request);
   const session = requireSession(request);
   const db = await requireDb();

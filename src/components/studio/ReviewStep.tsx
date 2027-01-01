@@ -9,7 +9,7 @@ import { cleanLinks, exportDraft, exportName, manifestBytes, type Problem } from
 import { formatBytes, PROCESSOR_MODEL, resolveProfile } from '@/lib/engine/profiles';
 import type { PublicConfig } from '@/lib/flags';
 import { blobToDataUrl } from '@/lib/image';
-import { LIMITS, manifestDigest, normalizeText, type Capability, type Manifest } from '@/lib/manifest';
+import { canonicalize, LIMITS, manifestDigest, normalizeText, type Capability, type Manifest } from '@/lib/manifest';
 import type { Draft } from '@/lib/store/db';
 import type { Step } from './StepMenu';
 import { NETWORK_NAMES } from './TokenStep';
@@ -17,7 +17,7 @@ import { useDraftImage } from './useDraft';
 
 const { useLate: usePublishPanel } = late(() => import('./PublishPanel').then((m) => m.default));
 const CAN: Record<Capability, string> = { search_notes: 'Search its public notes', draft_text: 'Draft text', read_mint: 'Read its own mint when someone presses a button' };
-const OFF: PublicConfig = { publish: false, launch: false, broadcast: false, registry: false, rpc: { devnet: false, 'mainnet-beta': false } };
+const OFF: PublicConfig = { publish: false, launch: false, broadcast: { devnet: false, 'mainnet-beta': false }, registry: false, rpc: { devnet: false, 'mainnet-beta': false } };
 
 export function useDigest(manifest: Manifest): string | null {
   const [digest, setDigest] = useState<{ of: Manifest; hex: string } | null>(null);
@@ -114,9 +114,9 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 const Missing = () => <span className="missing">Missing</span>;
 
 /** The panel that says what publishing would do, and offers what works today. */
-export function ReviewPanel({ draft, seed, manifest, problems, onGo }: { draft: Draft; seed: string; manifest: Manifest; problems: Problem[]; onGo: Go }) {
+export function ReviewPanel({ draft, seed, manifest, problems, onGo, onLaunched }: { draft: Draft; seed: string; manifest: Manifest; problems: Problem[]; onGo: Go; onLaunched: (mint: string) => void }) {
   const [config, setConfig] = useState<PublicConfig | null>(null);
-  const [published, setPublished] = useState<Manifest | null>(null);
+  const [published, setPublished] = useState<string | null>(null);
   const digest = useDigest(manifest);
   const image = useDraftImage(draft.target.kind === 'new' ? draft.imageId : null);
   const bytes = manifestBytes(manifest);
@@ -131,7 +131,7 @@ export function ReviewPanel({ draft, seed, manifest, problems, onGo }: { draft: 
     <section className="panel review-panel" aria-label="Publish">
       <header className="panel-head">
         <Avatar seed={seed} size={52} />
-        <div className="panel-id"><h2>{manifest.name || 'Your agent'}</h2><p>{manifest.symbol ? <>${manifest.symbol}<span aria-hidden="true">  ·  </span></> : ''}{published === manifest ? 'Published' : 'Draft'}</p></div>
+        <div className="panel-id"><h2>{manifest.name || 'Your agent'}</h2><p>{manifest.symbol ? <>${manifest.symbol}<span aria-hidden="true">  ·  </span></> : ''}{published === canonicalize(manifest) ? 'Published' : 'Draft'}</p></div>
       </header>
       <dl className="facts">
         <div><dt>Network</dt><dd>{NETWORK_NAMES[draft.network]}</dd></div>
@@ -142,7 +142,7 @@ export function ReviewPanel({ draft, seed, manifest, problems, onGo }: { draft: 
       <p className="field-hint">Publishing adds the mint, creator and version, so the published digest will differ. The agent’s mark is then drawn from the mint.</p>
       <div className="publish">
         {open && problems.length === 0 ? (
-          PublishPanel ? <PublishPanel draft={draft} manifest={manifest} image={image?.image ?? null} onPublished={() => setPublished(manifest)} />
+          PublishPanel ? <PublishPanel draft={draft} manifest={manifest} image={image?.image ?? null} onLaunched={onLaunched} onPublished={() => setPublished(canonicalize(manifest))} />
             : failed ? <><p className="field-hint" role="alert">The wallet step couldn’t load. Check your connection. Your draft is safe.</p><button type="button" className="btn" onClick={retry}>Try again</button></>
               : <p className="field-hint">Loading the wallet step.</p>
         ) : (

@@ -15,25 +15,25 @@ Live at https://www.localpadai.fun.
 - **Discover:** search by name, ticker or mint, command menu, saved and recent agents, unknown and invalid mints.
 - **Studio:** token, agent and review steps, fresh tests after each edit, undo, image handling, import and export. Drafts stay in the browser.
 - **Registry:** wallet sign-in, proof of the original creator, signed revisions, reports, and a script that verifies a published agent.
-- **Token launch, prepared only:** it builds, inspects and simulates the transaction and lists its costs. No code sends a transaction.
+- **Token launch:** it builds, inspects and simulates the transaction, lists its costs, sends it once the creator has signed, and follows it until it is final. It recovers from closed pages and lost answers. It was run on this machine against copies of the real Pump programs from mainnet and devnet, and has never sent anything to a public network.
 
 ## Switched off
 
 | What | What it needs |
 | --- | --- |
-| Publishing agents | A Postgres database with `npm run db:migrate` applied, HTTP storage, `SESSION_SECRET`, a Solana RPC, `LOCALPAD_ORIGIN` and `LOCALPAD_PUBLISH_ENABLED=true` |
+| Publishing agents | A Postgres database with `npm run db:migrate` applied, `LOCALPAD_STORAGE=database`, `SESSION_SECRET`, a Solana RPC, `LOCALPAD_ORIGIN` and `LOCALPAD_PUBLISH_ENABLED=true` |
 | Preparing a token launch | The same, plus `LOCALPAD_LAUNCH_ENABLED=true` |
-| Sending a launch | Release approval, then a route that sends the signed transaction. It is not written. |
+| Sending a launch | Release approval, then `LOCALPAD_BROADCAST_ENABLED=true`. Mainnet also has to be named in `LOCALPAD_BROADCAST_NETWORKS`. |
 
-`.env.example` describes each setting. Without them the live site says that publishing isn't open yet, and Discover shows only the examples.
+`docs/release.md` has the steps in order, and `npm run release:check` tests the settings. `.env.example` describes each setting. Without them the live site says that publishing isn't open yet, and Discover shows only the examples.
 
 ## Before a release
 
 1. When launching opens, change the sentence under the headline in `HomeHero.tsx`, the description in `layout.tsx` and the table in the README. They say that it isn't open.
 2. Set `LOCALPAD_ORIGIN` to `https://www.localpadai.fun`. Sign-in messages are tied to that address. Until then the site uses the address Vercel reports.
 3. Run an agent on real hardware: a laptop and a phone, in Chrome, Edge and Safari. `QA.md` lists what is untested.
-4. Publish one agent on devnet with a real wallet extension.
-5. Have the registry and the launch transaction reviewed by someone independent.
+4. Launch a token and publish its agent on devnet with a real wallet extension.
+5. Have the registry and the launch reviewed by someone independent. `docs/threat-model.md` is written for them.
 
 ## Known limits
 

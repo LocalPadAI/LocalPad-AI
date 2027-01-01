@@ -1,16 +1,17 @@
 import type { PublishedAgent } from '@/lib/agent';
 import type { PublicConfig } from '@/lib/flags';
-import { manifestDigest, type Manifest, type PublicNetwork } from '@/lib/manifest';
+import { manifestDigest, sha256Hex, type Manifest, type PublicNetwork } from '@/lib/manifest';
+import { tokenMetadata, type TokenDetails } from '@/lib/pump/metadata';
 import type { MintRead } from '@/lib/mint-read';
 import { APPROVAL_MINUTES, buildPublicationMessage } from '@/lib/publication-message';
 import { fromBase64, sameBytes, toBase64 } from '@/lib/pump/bytes';
 import { inspectCreateV2 } from '@/lib/pump/inspect';
 import type { MintKey } from '@/lib/pump/mint-key';
 import { attachSignature, parseTransaction, sameMessage } from '@/lib/pump/transaction';
-import type { CreatorEvidence, LaunchStatus, PreparedLaunch } from '@/lib/pump/types';
+import type { CreatorEvidence, LaunchStatus, OpenLaunch, PreparedLaunch, SubmittedLaunch } from '@/lib/pump/types';
 import { encodeBase58 } from '@/lib/solana/base58';
 import { WalletError, signIn, signMessage, signTransaction, type ConnectedWallet } from './index';
-import type { SignInInput } from './sign-in';
+import { signInFields, type SignInInput } from './sign-in';
 
 /** `error` is a stable code for logic. `message` is written for the person and can be shown as it is. */
 export type Failure = { ok: false; error: string; message: string };
@@ -21,7 +22,7 @@ export type PublicationProof = { digest: string; signature: string; signedMessag
 export type AgentDetail = { agent: PublishedAgent; proof: PublicationProof; revisions: { revision: number; digest: string; createdAt: string }[] };
 export type UploadedAsset = { digest: string; uri: string; width: number; height: number; bytes: number };
 export type PublicationRequest = { idempotencyKey: string; expectedRevision: number; manifest: Manifest; signedMessage: string; signature: string; creationSignature?: string };
-export type LaunchRequest = { idempotencyKey: string; manifest: Manifest; description: string; imageDigest: string; links: { twitter?: string; telegram?: string } };
+export type LaunchRequest = TokenDetails & { idempotencyKey: string; after: string | null };
 export type ReportReason = 'impersonation' | 'scam' | 'harmful' | 'other';
 
 const fail = (error: string, message: string): Failure => ({ ok: false, error, message });
@@ -81,13 +82,21 @@ export const signOut = () => post<{ session: null }>('/api/auth/logout', {});
 export const signInWith = (wallet: ConnectedWallet, network: PublicNetwork) => guarded<{ session: SignedInSession }>(async () => {
   const challenge = await post<{ input: SignInInput }>('/api/auth/challenge', { address: wallet.address, network });
   if (!challenge.ok) return challenge;
-  const { account, signedMessage, signature } = await signIn(wallet, challenge.input);
+  const { nonce, issuedAt, expirationTime } = challenge.input;
+  if (!/^[0-9a-f]{32}$/.test(nonce) || ![issuedAt, expirationTime].every((t) => Number.isFinite(Date.parse(t)) && new Date(t).toISOString() === t)) return fail('bad_challenge', 'The sign-in request was not valid, so your wallet was not asked.');
+  const { account, signedMessage, signature } = await signIn(wallet, { ...signInFields(location.origin, wallet.address, network), nonce, issuedAt, expirationTime });
   if (account.address !== wallet.address) return fail('wrong_account', 'The wallet signed with another account. Choose the account you connected and try again.');
   return post('/api/auth/verify', {
-    nonce: challenge.input.nonce, address: account.address, publicKey: toBase64(Uint8Array.from(account.publicKey)),
+    nonce, address: account.address, publicKey: toBase64(Uint8Array.from(account.publicKey)),
     signedMessage: toBase64(signedMessage), signature: toBase64(signature),
   });
 });
+
+/** The stored picture, if it really has the digest that goes into the token. The server redraws what was uploaded. */
+export async function storedImage({ uri, digest }: UploadedAsset): Promise<Blob | null> {
+  const blob = await fetch(uri).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+  return blob && (await sha256Hex(new Uint8Array(await blob.arrayBuffer()))) === digest ? blob : null;
+}
 
 export const uploadAsset = (image: Blob) => request<UploadedAsset>('/api/assets', { method: 'POST', headers: { 'content-type': image.type || 'application/octet-stream' }, body: image });
 
@@ -121,16 +130,25 @@ export const prepareLaunch = (input: LaunchRequest) => post<PreparedLaunch>('/ap
  * Signs a prepared launch without sending it. The transaction is inspected first, the mint key signs next so
  * the wallet has no reason to edit it, and the result is refused if the wallet changed anything.
  */
-export const signLaunch = (wallet: ConnectedWallet, mintKey: MintKey, prepared: PreparedLaunch, reviewed: { name: string; symbol: string; metadataUri: string }) => guarded<{ transaction: string }>(async () => {
+export const signLaunch = (wallet: ConnectedWallet, mintKey: MintKey, prepared: PreparedLaunch, reviewed: TokenDetails) => guarded<{ transaction: string }>(async () => {
   const wire = fromBase64(prepared.transaction);
   if (!wire) return fail('unreadable', 'The transaction could not be read, so nothing was signed.');
-  const check = await inspectCreateV2(wire, { mint: mintKey.address, user: wallet.address, creator: wallet.address, name: reviewed.name, symbol: reviewed.symbol, uri: reviewed.metadataUri });
+  if (prepared.network !== reviewed.network || reviewed.mint !== mintKey.address) return fail('unsafe_transaction', 'Nothing was signed, because this launch is for another network or token than the one you reviewed.');
+  // The link is worked out here from the draft. Comparing with the server's own would prove nothing.
+  const { uri } = await tokenMetadata(location.origin, reviewed);
+  const check = await inspectCreateV2(wire, { mint: reviewed.mint, user: wallet.address, creator: wallet.address, name: reviewed.name, symbol: reviewed.symbol, uri });
   if (!check.ok) return fail('unsafe_transaction', `Nothing was signed, because the transaction is not what you reviewed. ${check.problems[0]}.`);
   const withMint = attachSignature(wire, mintKey.address, await mintKey.sign(parseTransaction(wire).message));
-  const signed = await signTransaction(wallet, withMint, prepared.network);
+  const signed = await signTransaction(wallet, withMint, reviewed.network);
   if (!sameMessage(wire, signed)) return fail('changed_transaction', 'The wallet changed the transaction, so it was not used.');
   return { ok: true, transaction: toBase64(signed) };
 });
+
+/** Sends a launch signed by signLaunch. Sending the same one again is safe: Solana accepts it only once. */
+export const submitLaunch = (network: PublicNetwork, mint: string, transaction: string) => post<SubmittedLaunch>('/api/launch/submit', { network, mint, transaction });
+
+/** A launch of the signed-in wallet that was sent and has no published agent yet, and the latest one of all for LaunchRequest.after. */
+export const getOpenLaunch = () => request<{ launch: OpenLaunch | null; latest: string | null }>('/api/launch/open');
 
 /** Reads the finalized chain. Call it again while the state is `pending`. */
 export const confirmLaunch = (network: PublicNetwork, mint: string, signature?: string) => post<LaunchStatus>('/api/launch/confirm', { network, mint, ...(signature && { signature }) });

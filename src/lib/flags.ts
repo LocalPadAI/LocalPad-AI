@@ -4,7 +4,8 @@ import type { PublicNetwork } from './manifest';
 export type PublicConfig = {
   publish: boolean;
   launch: boolean;
-  broadcast: boolean;
+  /** Networks on which a signed launch is actually sent. */
+  broadcast: Record<PublicNetwork, boolean>;
   registry: boolean;
   rpc: Record<PublicNetwork, boolean>;
 };

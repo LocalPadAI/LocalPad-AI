@@ -34,14 +34,14 @@ const STATES: readonly { id: string; title: string; items: readonly Item[] }[] =
   },
   {
     id: 'next', title: 'Next', items: [
-      { title: 'Publishing agents', text: 'This is built and switched off. It passes its tests with a pretend wallet and a pretend Solana. It still needs a database, file storage and a full run on devnet, Solana’s test network, with a real wallet.' },
+      { title: 'Publishing agents', text: 'This is built and switched off. It passes its tests on a real database, in a production build. It still needs a run on devnet, Solana’s test network, with a wallet as people install it.' },
       { title: 'A model for less graphics memory', text: `You can already choose ${half.family} in 16-bit if your browser offers what it needs. We haven’t run it from start to finish, so it is marked as untested.` },
       { title: 'Tests on real phones and laptops', text: 'So far the real model has only run on a cloud machine without a graphics card. Its speed on your device is unknown. Safari, Firefox, Edge, Android and iPhone are untested.' },
     ],
   },
   {
     id: 'later', title: 'Later', items: [
-      { title: 'Launching tokens', text: 'LocalPad can build a launch transaction, test it and list its costs. That part is switched off. The step that sends it to Solana is not written.' },
+      { title: 'Launching tokens', text: 'This is built and switched off. We ran it on our own computer against a copy of the real Pump program. It has never sent anything to Solana.' },
       { title: 'An independent review', text: 'Someone outside the project has to check publishing and launching before real money moves. Nobody has done that yet.' },
     ],
   },

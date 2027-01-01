@@ -93,7 +93,7 @@ export function Editor({ publishOpen, draft, update, step, onStep }: Props) {
           {step === 1 ? 'Your agent speaks for one token. This only fills in a draft, nothing is created.' : step === 2 ? 'Give your agent a job and a few sources it can rely on.' : publishOpen ? 'This is everything that becomes public when you publish.' : 'This is what would become public. Publishing isn’t open yet.'}
         </p>
         <div className="studio-fields">
-          {step === 1 && <TokenFields draft={draft} update={update} shown={shown} />}
+          {step === 1 && <TokenFields draft={draft} update={update} shown={shown} launchable={publishOpen} />}
           {step === 2 && <AgentStep manifest={draft.manifest} name={name || 'your agent'} shown={shown} openNote={/^note-(?:title|body)-(.+)$/.exec(target ?? '')?.[1] ?? null} openAnswer={/^answer-(?:question|text|also)-(.+)$/.exec(target ?? '')?.[1] ?? null} onChange={(patch) => update((d) => ({ ...d, manifest: { ...d.manifest, ...patch } }))} />}
           {step === 3 && <ReviewDetails draft={draft} manifest={manifest} problems={problems} onGo={go} />}
         </div>
@@ -102,7 +102,8 @@ export function Editor({ publishOpen, draft, update, step, onStep }: Props) {
       <div className="studio-side">
         {step === 1 && <TokenPanel draft={draft} seed={seed} update={update} />}
         {step === 2 && <InspectorPlace value={place}><TestPanel agent={test.agent} stale={test.stale} onFresh={test.fresh} full={(question) => (draft.manifest.answers?.length ?? 0) >= LIMITS.answers && !writtenAnswer(draft.manifest, question)} onCorrect={correct} /></InspectorPlace>}
-        {step === 3 && <ReviewPanel draft={draft} seed={seed} manifest={manifest} problems={problems} onGo={go} />}
+        {step === 3 && <ReviewPanel draft={draft} seed={seed} manifest={manifest} problems={problems} onGo={go}
+          onLaunched={(mint) => update((d) => ({ ...d, target: { kind: 'existing', network: d.network, mint } }))} />}
       </div>
       {step !== 3 && (
         <div className="studio-foot">

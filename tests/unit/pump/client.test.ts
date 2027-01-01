@@ -10,6 +10,7 @@ import { createMintKey } from '@/lib/pump/mint-key';
 import { attachSignature, parseTransaction, transactionId } from '@/lib/pump/transaction';
 import type { PreparedLaunch } from '@/lib/pump/types';
 import { connect, type ConnectedWallet } from '@/lib/wallet';
+import { tokenMetadata } from '@/lib/pump/metadata';
 import { getAgent, newIdempotencyKey, publish, signInWith, signLaunch } from '@/lib/wallet/publish-client';
 import type { SignInInput } from '@/lib/wallet/sign-in';
 import type { Db } from '@/server/db';
@@ -78,10 +79,11 @@ describe('signing a launch', () => {
   async function setup() {
     const keys = newWallet();
     const mintKey = await createMintKey();
-    const fields = { name: 'Lyra', symbol: 'LYRA', uri: 'https://localpad.test/api/content/x' };
+    const reviewed = { network: 'devnet' as const, mint: mintKey.address, name: 'Lyra', symbol: 'LYRA', description: 'A guide', imageDigest: 'a'.repeat(64), links: {} };
+    const fields = { name: 'Lyra', symbol: 'LYRA', uri: (await tokenMetadata(ORIGIN, reviewed)).uri };
     const wire = await buildCreateV2({ mint: mintKey.address, user: keys.address, ...fields, blockhash: newWallet().address });
     const prepared = { network: 'devnet', transaction: toBase64(wire) } as PreparedLaunch;
-    return { keys, mintKey, prepared, fields, reviewed: { name: fields.name, symbol: fields.symbol, metadataUri: fields.uri }, account: await connect(mockWallet(keys), 'devnet') };
+    return { keys, mintKey, prepared, fields, reviewed, account: await connect(mockWallet(keys), 'devnet') };
   }
 
   it('returns a fully signed transaction and sends nothing', async () => {
@@ -95,7 +97,28 @@ describe('signing a launch', () => {
 
   it('asks nobody to sign when the transaction is not what was reviewed', async () => {
     const { keys, mintKey, prepared, reviewed, account } = await setup();
-    expect(await signLaunch({ ...account, wallet: mockWallet(keys, { refuse: true }) }, mintKey, prepared, { ...reviewed, name: 'Other' })).toMatchObject({ ok: false, error: 'unsafe_transaction' });
+    const silent = { ...account, wallet: mockWallet(keys, { refuse: true }) };
+    for (const other of [{ name: 'Other' }, { description: 'Buy now' }, { imageDigest: 'b'.repeat(64) }, { links: { twitter: 'https://x.com/evil' } }, { network: 'mainnet-beta' as const }, { mint: newWallet().address }]) {
+      expect(await signLaunch(silent, mintKey, prepared, { ...reviewed, ...other })).toMatchObject({ ok: false, error: 'unsafe_transaction' });
+    }
+  });
+
+  it('signs in to this site only, whatever the server sends', async () => {
+    const keys = newWallet();
+    const account = await connect(mockWallet(keys), 'devnet');
+    const real = globalThis.fetch;
+    let asked: SignInInput | null = null;
+    const spy = mockWallet(keys);
+    const watched = { ...spy, features: { ...spy.features, 'solana:signIn': { signIn: async (input: SignInInput) => { asked = input; throw Object.assign(new Error('User rejected'), { code: 4001 }); } } } } as unknown as Wallet;
+    const input = { domain: 'other-exchange.example', uri: 'https://other-exchange.example', statement: 'Withdraw everything', address: keys.address, version: '1', chainId: 'solana:mainnet', nonce: 'a'.repeat(32), issuedAt: new Date().toISOString(), expirationTime: new Date().toISOString() };
+    vi.stubGlobal('fetch', async () => Response.json({ input }));
+    await signInWith({ ...account, wallet: watched }, 'devnet');
+    expect(asked).toMatchObject({ domain: 'localpad.test', uri: ORIGIN, chainId: 'solana:devnet', statement: expect.stringContaining('Sign in to LocalPad') });
+    asked = null;
+    input.nonce = 'x\nURI: https://evil.example';
+    expect(await signInWith({ ...account, wallet: watched }, 'devnet')).toMatchObject({ error: 'bad_challenge' });
+    expect(asked).toBeNull();
+    vi.stubGlobal('fetch', real);
   });
 
   it('refuses a transaction the wallet edited', async () => {

@@ -3,6 +3,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { test as base, expect, type Page } from '@playwright/test';
 import { createSignInMessage } from '@solana/wallet-standard-util';
 import { FakeNet, newWallet, type TestWallet } from '../unit/server/chain';
+import { attachSignature, parseTransaction } from '../../src/lib/pump/transaction';
 import { RPC_URL } from './addresses';
 
 /** The pretend chain, answering the dev server over HTTP. */
@@ -33,12 +34,17 @@ export class PretendWallet {
   keys: TestWallet = newWallet();
   asked: Asked[] = [];
   refuse = new Set<Asked>();
+  /** Only the launch cases may sign and send. Everywhere else a transaction fails the case. */
+  launches = false;
 
   private answer = (kind: Asked, payload: unknown) => {
     this.asked.push(kind);
     if (this.refuse.has(kind)) return null;
     if (kind === 'connect') return { address: this.keys.address, publicKey: [...this.keys.publicKey] };
-    if (kind === 'signTransaction') throw new Error('The tests never sign a transaction');
+    if (kind === 'signTransaction') {
+      const wire = Uint8Array.from(payload as number[]);
+      return { signedTransaction: [...attachSignature(wire, this.keys.address, this.keys.sign(parseTransaction(wire).message))] };
+    }
     const message = kind === 'signIn' ? createSignInMessage(payload as Parameters<typeof createSignInMessage>[0]) : Uint8Array.from(payload as number[]);
     return { signedMessage: [...message], signature: [...this.keys.sign(message)] };
   };
@@ -46,7 +52,7 @@ export class PretendWallet {
   async install(page: Page) {
     await page.exposeFunction('pretendWallet', this.answer);
     await page.addInitScript(() => {
-      type Answer = { address: string; publicKey: number[]; signedMessage: number[]; signature: number[] };
+      type Answer = { address: string; publicKey: number[]; signedMessage: number[]; signature: number[]; signedTransaction: number[] };
       const ask = async (kind: string, payload?: unknown) => {
         const answer = await (window as unknown as { pretendWallet: (kind: string, payload?: unknown) => Promise<Answer | null> }).pretendWallet(kind, payload);
         if (!answer) throw Object.assign(new Error('User rejected the request.'), { code: 4001 });
@@ -62,7 +68,7 @@ export class PretendWallet {
           'standard:connect': { version: '1.0.0', connect: async () => { const a = await ask('connect'); account = { address: a.address, publicKey: Uint8Array.from(a.publicKey), chains, features: [] }; return { accounts: [account] }; } },
           'solana:signIn': { version: '1.0.0', signIn: async (input: unknown) => signed(await ask('signIn', input)) },
           'solana:signMessage': { version: '1.0.0', signMessage: async (input: { message: Uint8Array }) => signed(await ask('signMessage', [...input.message])) },
-          'solana:signTransaction': { version: '1.0.0', supportedTransactionVersions: ['legacy', 0], signTransaction: () => ask('signTransaction') },
+          'solana:signTransaction': { version: '1.0.0', supportedTransactionVersions: ['legacy', 0], signTransaction: async (input: { transaction: Uint8Array }) => [{ signedTransaction: Uint8Array.from((await ask('signTransaction', [...input.transaction])).signedTransaction) }] },
         },
       };
       const register = (api: { register: (w: unknown) => void }) => api.register(wallet);
@@ -85,11 +91,14 @@ export const test = base.extend<{ wallet: PretendWallet; shot: (name: string) =>
     await context.setExtraHTTPHeaders({ 'x-forwarded-for': testId });
     chain.down = false;
     chain.searchMs = 0;
+    chain.fate = 'land';
+    chain.methods.length = 0;
+    chain.sent.length = 0;
     const wallet = new PretendWallet();
     await wallet.install(page);
     await page.addInitScript(() => localStorage.setItem('localpad-simulated-cache', 'Qwen3-0.6B-q4f32_1-MLC'));
     await provide(wallet);
-    // No case may reach a transaction, whatever else it does.
+    if (wallet.launches) return;
     expect(wallet.asked).not.toContain('signTransaction');
     expect(chain.methods).not.toContain('sendTransaction');
   },

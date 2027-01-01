@@ -18,7 +18,7 @@ import { useDraftImage } from './useDraft';
 type Update = (change: (d: Draft) => Draft) => void;
 export const NETWORK_NAMES: Record<PublicNetwork, string> = { 'mainnet-beta': 'Solana', devnet: 'Solana devnet' };
 
-export function TokenFields({ draft, update, shown }: { draft: Draft; update: Update; shown: Shown }) {
+export function TokenFields({ draft, update, shown, launchable }: { draft: Draft; update: Update; shown: Shown; launchable: boolean }) {
   const { manifest: m, target, links } = draft;
   // Switching to a new token and back should not lose a pasted address.
   const [mint, setMint] = useState(target.kind === 'existing' ? target.mint : '');
@@ -29,7 +29,10 @@ export function TokenFields({ draft, update, shown }: { draft: Draft; update: Up
   return (
     <>
       <Segmented name="target" legend="Token" value={target.kind} options={[['new', 'New token'], ['existing', 'Existing mint']]}
-        onChange={(kind) => (kind === 'existing' ? setExisting(draft.network, mint) : update((d) => ({ ...d, network: 'mainnet-beta', target: { kind: 'new' } })))} />
+        onChange={(kind) => (kind === 'existing' ? setExisting(draft.network, mint) : update((d) => ({ ...d, network: launchable ? d.network : 'mainnet-beta', target: { kind: 'new' } })))} />
+      {!existing && launchable && (
+        <Segmented name="network" legend="Network" value={draft.network} options={[['mainnet-beta', NETWORK_NAMES['mainnet-beta']], ['devnet', NETWORK_NAMES.devnet]]} onChange={(network) => update((d) => ({ ...d, network }))} />
+      )}
       {existing && (
         <>
           <Segmented name="network" legend="Network" value={target.network} options={[['mainnet-beta', NETWORK_NAMES['mainnet-beta']], ['devnet', NETWORK_NAMES.devnet]]} onChange={(n) => setExisting(n, mint)} />

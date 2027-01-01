@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { getFixture } from '@/fixtures';
 import {
   byteLength, canonicalize, CAPABILITIES, LIMITS, normalizeText, parsePublishable, PUBLIC_NETWORKS, RUNTIME_PROFILES,
-  passages, type Manifest, type ManifestResult, type Note, type PublicNetwork, type WrittenAnswer,
+  passages, type Manifest, type ManifestResult, type Note, type PublicNetwork, type WrittenAnswer, isReserved, RESERVED,
 } from './manifest';
 import { sameQuestion } from './authored';
 import { isAddress } from './solana/base58';
@@ -154,6 +154,7 @@ export function validateDraft(draft: Draft): Problem[] {
   }
   check(1, 'name', 'Name', m.name, LIMITS.name, 'Enter a name.', DRAFT_LIMITS.nameBytes);
   const symbol = cleanSymbol(m.symbol);
+  if (isReserved({ name: normalizeText(m.name), symbol })) add(1, 'name', 'Name', 'format', `${RESERVED}.`);
   check(1, 'symbol', 'Symbol', symbol, LIMITS.symbol, 'Enter a symbol.', DRAFT_LIMITS.symbolBytes);
   if (/\s/.test(symbol)) add(1, 'symbol', 'Symbol', 'format', 'Remove the spaces from the symbol.');
   if (draft.target.kind === 'new') {

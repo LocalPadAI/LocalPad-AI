@@ -74,13 +74,13 @@ This is evidence of authorship. It is not an endorsement, and it says nothing ab
 
 ## Removing an agent
 
-Moderation is done in the database by the site operator:
+The site's operator does this with a script that needs the database address:
 
-```sql
--- Hidden from lists, 410 on its page, no new revisions. Stored files stay reachable by digest.
-update agents set status = 'delisted', status_reason = '...' where network = '...' and mint = '...';
--- Stops this site from serving one stored file. Copies already cached elsewhere are not affected.
-insert into blocked_content (digest, reason) values ('...', '...');
+```
+# Hidden from lists, 410 on its page, no new revisions. Stored files stay reachable by digest.
+npm run moderate -- delist <network> <mint> <reason>
+# Stops this site from serving one stored file. Copies already cached elsewhere are not affected.
+npm run moderate -- block <sha256> <reason>
 ```
 
 Published revisions cannot be edited or deleted. A database trigger rejects it.

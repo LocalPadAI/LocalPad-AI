@@ -23,7 +23,7 @@ export default defineConfig({
   webServer: {
     command: `npx next dev -p ${new URL(ORIGIN).port}`, url: `${ORIGIN}/api/config`, reuseExistingServer: false, timeout: 120_000,
     env: {
-      LOCALPAD_PUBLISH_ENABLED: 'true', LOCALPAD_LAUNCH_ENABLED: 'true', LOCALPAD_BROADCAST_ENABLED: 'false', LOCALPAD_ENGINE: 'simulated', LOCALPAD_ORIGIN: ORIGIN,
+      LOCALPAD_PUBLISH_ENABLED: 'true', LOCALPAD_LAUNCH_ENABLED: 'true', LOCALPAD_BROADCAST_ENABLED: 'true', LOCALPAD_BROADCAST_NETWORKS: 'devnet', LOCALPAD_ENGINE: 'simulated', LOCALPAD_ORIGIN: ORIGIN,
       LOCALPAD_DB: 'pglite', DATABASE_URL: '', LOCALPAD_STORAGE: 'fs', LOCALPAD_DATA_DIR: dataDir, SOLANA_RPC_DEVNET_URL: RPC_URL, SOLANA_RPC_MAINNET_URL: RPC_URL,
     },
   },

@@ -201,7 +201,7 @@ const Answer = memo(function Answer({ message: m, agent, withOwn, last, onSource
       <div className="answer-body">
         {m.mode === 'draft' && <p className="draft-label">Draft. Check it before you post it.</p>}
         {m.written && <p className="draft-label">Written by {manifest.name}’s creator, not by the model</p>}
-        {m.by && <p className="draft-label">{m.by === 'model' ? 'General answer by the AI, not from the notes' : 'Ready-made answer by LocalPad'}</p>}
+        {m.by && <p className="draft-label">{m.by === 'model' ? 'General answer by the AI, not from the notes' : agent.source === 'published' && m.by === 'chat' ? `Ready-made answer. ${manifest.name}’s creator chose the name and the titles` : 'Ready-made answer by LocalPad'}</p>}
         {m.status === 'missing' ? (
           <>
             <p>{withOwn ? `Neither ${manifest.name}’s notes nor your documents cover that` : `${manifest.name}’s notes don’t cover that`}{manifest.knowledge.length ? `. ${withOwn ? 'The notes' : 'They'} do cover:` : '.'}</p>
@@ -218,7 +218,7 @@ const Answer = memo(function Answer({ message: m, agent, withOwn, last, onSource
           </>
         )}
         {m.unsupported.length > 0 && <p className="field-error">Check this answer: “{m.unsupported.join('”, “')}” is not in the notes.</p>}
-        {!fixed && namesWalletSecret(`${m.text} ${m.quote?.text ?? ''}`) && <p className="field-error">Never share a recovery phrase or a private key. No agent, project or person needs yours, whatever a note says.</p>}
+        {(!fixed || m.by === 'chat') && namesWalletSecret(`${m.text} ${m.quote?.text ?? ''}`) && <p className="field-error">Never share a recovery phrase or a private key. No agent, project or person needs yours, whatever a note says.</p>}
         {m.conflict && !writing && <p className="field-error">Two notes disagree about this. Open both before you rely on it.</p>}
         {quoted && (
           <figure className="quote" data-cited={cited || undefined}><CiteStrands part="down" /><blockquote>{m.quote!.text}</blockquote><figcaption>From {m.quote!.excerpt.own ? 'your document' : 'the note'}, word for word</figcaption></figure>

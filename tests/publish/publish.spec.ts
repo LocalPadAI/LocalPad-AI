@@ -170,10 +170,10 @@ test('an ended sign-in or a newer revision leads back to a fresh review', async 
   await published(page);
 });
 
-test('a new token stops at its itemized cost with nothing signed', async ({ page, chain, wallet, shot }) => {
-  chain.methods.length = 0;
+test('a new token stops at its itemized cost where sending is off', async ({ page, chain, wallet, shot }) => {
+  await page.route('**/api/config', async (route) => { const r = await route.fetch(); await route.fulfill({ response: r, json: { ...(await r.json()), broadcast: { devnet: false, 'mainnet-beta': false } } }); });
   await openDraft(page, { image: PIXELS });
-  await connect(page);
+  await testLaunch(page);
   const costs = panel(page).locator('.wallet-step .facts');
   await expect(costs).toContainText('Solana network fee');
   await expect(costs.locator('> div').last()).toHaveText(/Total0\.002299175 SOL/);
@@ -199,4 +199,168 @@ test('a visitor can report a published agent', async ({ page, chain, wallet, sho
   await dialog.getByRole('button', { name: 'Send report' }).click();
   await expect(dialog.getByText('Thank you. The report was received.')).toBeVisible();
   await shot('12-reported');
+});
+
+const create = (page: Page) => panel(page).getByRole('button', { name: 'Create $LYRA' }).click();
+/** Nothing is uploaded until this second press. */
+const testLaunch = async (page: Page) => { await connect(page); await panel(page).getByRole('button', { name: 'Test the launch' }).click(); };
+
+test('a creator launches a token and publishes its agent in one go', async ({ page, chain, wallet, shot }) => {
+  wallet.launches = true;
+  await openDraft(page, { image: PIXELS });
+  await testLaunch(page);
+  await expect(panel(page)).toContainText('Solana’s test network. Its coins have no value.');
+  await shot('13-create');
+  chain.fate = 'drop'; // the first try gets lost, and LocalPad sends the same one again
+  await create(page);
+  await expect(panel(page).getByText('Lyra is on its way')).toBeVisible();
+  await expect(panel(page).getByRole('link', { name: 'See it on Solana Explorer' })).toHaveAttribute('href', /^https:\/\/explorer\.solana\.com\/tx\/\w+\?cluster=devnet$/);
+  await shot('14-sending');
+  chain.fate = 'land';
+  await expect(panel(page).getByText('Publish this agent')).toBeVisible();
+  await approve(page);
+  await published(page);
+  expect(wallet.asked).toEqual(['connect', 'signIn', 'signTransaction', 'signMessage']);
+  expect(new Set(chain.sent).size).toBe(1);
+
+  await panel(page).getByRole('link', { name: 'Open Lyra' }).click();
+  await expect(page).toHaveURL(/\/agent\/\w+\?network=devnet$/);
+  // The draft now belongs to that token, so the next change is a new revision and not a second token.
+  await page.goBack();
+  await expect(page.getByText('Mint', { exact: true })).toBeVisible();
+  await connect(page);
+  await expect(panel(page).getByText('Publish revision 2')).toBeVisible();
+  expect(new Set(chain.sent).size).toBe(1);
+});
+
+test('closing the page after paying never loses the token or buys a second one', async ({ page, chain, wallet, shot }) => {
+  wallet.launches = true;
+  chain.fate = 'drop';
+  await openDraft(page, { image: PIXELS });
+  await testLaunch(page);
+  await create(page);
+  await expect(panel(page).getByText('Lyra is on its way')).toBeVisible();
+  await page.reload();
+  await connect(page);
+  await expect(panel(page).getByText('Lyra is on its way')).toBeVisible();
+  await page.goto('about:blank');
+  chain.fate = 'land';
+  await page.goBack();
+  await connect(page);
+  await expect(panel(page).getByText('You already created Lyra')).toBeVisible();
+  await shot('15-found');
+  await panel(page).getByRole('button', { name: 'Use $LYRA' }).click();
+  await approve(page);
+  await published(page);
+  expect(new Set(chain.sent).size).toBe(1);
+  expect(wallet.asked.filter((kind) => kind === 'signTransaction')).toHaveLength(1);
+});
+
+test('a refused, late or failed launch says what happened and what it cost', async ({ page, chain, wallet, shot }) => {
+  wallet.launches = true;
+  await openDraft(page, { image: PIXELS });
+  await testLaunch(page);
+  wallet.refuse.add('signTransaction');
+  await create(page);
+  await expect(alert(page)).toHaveText('You closed the request in your wallet. Nothing was signed.');
+  wallet.refuse.clear();
+  chain.fate = 'refuse';
+  await create(page);
+  await expect(panel(page)).toContainText('The first try wasn’t accepted.');
+  chain.blockHeight += 200;
+  await expect(alert(page)).toContainText('No token was created and nothing was paid.');
+  await shot('16-expired');
+  await testLaunch(page);
+  chain.fate = 'fail';
+  await create(page);
+  await expect(alert(page)).toContainText('Only the network fee was paid.');
+});
+
+test('a lost answer after approving never leads to a second token', async ({ page, chain, wallet }) => {
+  wallet.launches = true;
+  await openDraft(page, { image: PIXELS });
+  await testLaunch(page);
+  await create(page);
+  await expect(panel(page).getByText('Publish this agent')).toBeVisible();
+  // The server publishes it, and the page closes before the answer arrives.
+  let arrived!: () => void;
+  const published = new Promise<void>((done) => { arrived = done; });
+  await page.route('**/api/publications', async (route) => { await route.fetch(); arrived(); });
+  await approve(page);
+  await published;
+  await page.unroute('**/api/publications');
+  await page.reload();
+  await connect(page);
+  await expect(panel(page).getByText('Publish revision 2')).toBeVisible();
+  await expect(panel(page)).toContainText('Nothing changed since revision 1');
+  expect(new Set(chain.sent).size).toBe(1);
+});
+
+test('a draft changed in another tab is never signed in its old form', async ({ page, context, chain, wallet }) => {
+  wallet.launches = true;
+  await openDraft(page, { image: PIXELS });
+  await testLaunch(page);
+  await expect(panel(page).getByRole('button', { name: 'Create $LYRA' })).toBeVisible();
+  const other = await context.newPage();
+  await other.goto(page.url().replace(/step=\d/, 'step=1'));
+  await other.getByLabel(/^Description/).fill('Something else entirely');
+  await expect(alert(page)).toContainText('The draft changed in the meantime');
+  await expect(panel(page).getByRole('button', { name: 'Create $LYRA' })).toBeHidden();
+  expect(chain.sent).toHaveLength(0);
+  expect(wallet.asked).toEqual(['connect', 'signIn']);
+});
+
+test('a server that answers nothing leaves no doubt about money in the end', async ({ page, chain, wallet, shot }) => {
+  wallet.launches = true;
+  await openDraft(page, { image: PIXELS });
+  await testLaunch(page);
+  await page.route('**/api/launch/submit', (route) => route.abort());
+  await create(page);
+  await expect(panel(page).getByText('Lyra may be on its way')).toBeVisible();
+  await shot('17-unsure');
+  expect(chain.sent).toHaveLength(0);
+  await page.unroute('**/api/launch/submit');
+  await expect(panel(page).getByText('Publish this agent')).toBeVisible();
+  expect(new Set(chain.sent).size).toBe(1);
+  expect(wallet.asked.filter((kind) => kind === 'signTransaction')).toHaveLength(1);
+});
+
+test('a launch of another draft is named before anything is published on it', async ({ page, chain, wallet, shot }) => {
+  wallet.launches = true;
+  await openDraft(page, { image: PIXELS });
+  await testLaunch(page);
+  await create(page);
+  await expect(panel(page).getByText('Lyra is on its way')).toBeVisible();
+  await page.getByRole('button', { name: 'Keep editing' }).click();
+  await page.goto(page.url().replace(/step=\d/, 'step=1'));
+  await page.getByLabel('Name', { exact: true }).fill('Beta');
+  await page.getByRole('button', { name: 'Saved' }).or(page.getByText('Saved', { exact: false })).first().waitFor().catch(() => {});
+  await page.goto(page.url().replace(/step=\d/, 'step=3'));
+  await connect(page);
+  await expect(panel(page).getByText('You already created Lyra')).toBeVisible();
+  await expect(panel(page)).toContainText('Check that this is the right draft. The token is Lyra ($LYRA), and the draft is Beta ($LYRA).');
+  await shot('18-other-draft');
+  expect(new Set(chain.sent).size).toBe(1);
+});
+
+test('a draft saved elsewhere while the launch is being sent doesn’t hide it', async ({ page, context, chain, wallet }) => {
+  wallet.launches = true;
+  await openDraft(page, { image: PIXELS });
+  await testLaunch(page);
+  let go!: () => void;
+  const held = new Promise<void>((done) => { go = done; });
+  let started!: () => void;
+  const sending = new Promise<void>((done) => { started = done; });
+  await page.route('**/api/launch/submit', async (route) => { started(); await held; await route.continue(); });
+  await create(page);
+  await sending;
+  const other = await context.newPage();
+  await other.goto(page.url().replace(/step=\d/, 'step=1'));
+  await other.getByLabel(/^Description/).fill('Something else entirely');
+  await expect(page.getByText('Something else entirely')).toBeVisible();
+  await expect(alert(page)).toHaveCount(0);
+  go();
+  await expect(panel(page).getByText('Lyra is on its way')).toBeVisible();
+  await expect(alert(page)).toHaveCount(0);
+  expect(new Set(chain.sent).size).toBe(1);
 });

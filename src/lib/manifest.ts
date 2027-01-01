@@ -34,6 +34,8 @@ export const answerSchema = z.strictObject({
 
 const address = z.string().refine(isAddress, 'Address must decode to 32 bytes');
 
+const tokenSchema = z.object({ name: text(LIMITS.name, 'Name'), symbol: text(LIMITS.symbol, 'Symbol') });
+
 export const manifestSchema = z
   .strictObject({
     schemaVersion: z.literal(1),
@@ -41,8 +43,7 @@ export const manifestSchema = z
     network: z.enum(NETWORKS),
     mint: address.nullable(),
     creator: address.nullable(),
-    name: text(LIMITS.name, 'Name'),
-    symbol: text(LIMITS.symbol, 'Symbol'),
+    ...tokenSchema.shape,
     role: text(LIMITS.role, 'Role'),
     instructions: text(LIMITS.instructions, 'Instructions'),
     starterPrompts: z.array(text(LIMITS.prompt, 'Starter prompt')).min(1, 'Add a starter prompt').max(LIMITS.prompts),
@@ -69,12 +70,12 @@ export function passages(m: { knowledge: readonly Note[]; answers?: readonly Wri
   return [...m.knowledge, ...(m.answers ?? []).map((a) => ({ id: a.id, title: a.question, body: a.answer }))];
 }
 
-/** NFC, Unix newlines, no half characters, control characters or direction marks that could disguise text. */
+/** NFC, Unix newlines, no half characters, control characters, direction marks or invisible letters that could disguise text. */
 export function normalizeText(value: string): string {
   return value
     .replace(/\r\n?/g, '\n')
     .replace(/\t/g, ' ')
-    .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]|\p{Cs}/gu, '')
+    .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\u00ad\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\uffa0\ufff0-\ufff8]|[\u{e0000}-\u{e0fff}]|\p{Cs}/gu, '')
     .normalize('NFC') // last, because removing a character can bring a letter and its accent together
     .trim();
 }
@@ -96,7 +97,20 @@ export function parseManifest(input: unknown): ManifestResult {
 export function parsePublishable(input: unknown): ManifestResult {
   const result = parseManifest(input);
   if (result.ok && result.manifest.network === 'fixture') return { ok: false, errors: ['Example agents cannot be published'] };
+  if (result.ok && isReserved(result.manifest)) return { ok: false, errors: [RESERVED] };
   return result;
+}
+
+export const RESERVED = 'Use a name and ticker without “LocalPad”, so nobody mistakes it for ours';
+const plainLetters = (v: string) => v.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+/** A stranger's agent must not pass for this site. */
+export const isReserved = ({ name, symbol }: { name: string; symbol: string }) => [name, symbol].some((v) => plainLetters(v).includes('localpad'));
+
+/** The name and ticker of a token, by the same rules as in a manifest. */
+export function parseToken(input: { name: string; symbol: string }): { ok: true; name: string; symbol: string } | { ok: false; errors: string[] } {
+  const result = tokenSchema.safeParse(input);
+  if (!result.success) return { ok: false, errors: [...new Set(result.error.issues.map((i) => i.message))] };
+  return isReserved(result.data) ? { ok: false, errors: [RESERVED] } : { ok: true, ...result.data };
 }
 
 /**

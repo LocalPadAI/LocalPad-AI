@@ -63,7 +63,7 @@ export default function PrivacyPage() {
             { name: 'Your wallet address', text: 'It is public, next to every agent you publish. We never receive your keys or recovery phrase.' },
             { name: 'Your signatures', text: 'One proves that the wallet is yours. Another approves each version of an agent, and is public so that anyone can check it.' },
             { name: 'The agent', text: 'Its name, instructions and notes become public. Each version stays, and a later one doesn’t erase it.' },
-            { name: 'A token you prepare', text: 'Its name, description, links, image and the unsigned transaction. The image is redrawn on your device first, which removes its location and camera details.' },
+            { name: 'A token you prepare', text: 'Its name, description, links, image and the unsigned transaction. The image is redrawn on your device first, which removes its location and camera details. All of it is sent when you test a launch. The image, name, description and links get a public address then, even if you stop.' },
             { name: 'Reports', text: 'The agent, the reason and what you write. We store no name, wallet or IP address with it, and never your conversation.' },
           ]} />
           <p>Sign-in requests and request counts are temporary. Once they are more than a day old, the next sign-in on the site deletes them.</p>

@@ -1,4 +1,5 @@
 import { CREATE_ACCOUNTS, PUMP_PROGRAM, createLimitProblems, createV2Accounts, decodeCreate } from './create-v2';
+import { COMPUTE_BUDGET_PROGRAM, MAX_PRIORITY_LAMPORTS, MAX_UNITS, priorityLamports, readBudget } from './budget';
 import { isSigner, isWritable, parseTransaction, type WireTransaction } from './transaction';
 
 /** What the person reviewed on screen. The transaction must match it exactly. */
@@ -26,8 +27,12 @@ export async function inspectCreateV2(wire: Uint8Array, expected: ExpectedCreate
   need(t.signatures.length === t.header.signers, 'The number of signatures does not match the signers');
   need(t.lookupTables === 0, 'The transaction loads accounts from a lookup table');
   need(new Set(t.keys).size === t.keys.length, 'An account is listed twice');
-  need(t.instructions.length === 1, 'The transaction does more than create the token');
-  for (const { program } of t.instructions) need(program === PUMP_PROGRAM, `The transaction calls another program: ${program}`);
+  // A limit on the work and a price for it may come first. They move at most MAX_PRIORITY_LAMPORTS, as a fee.
+  const extra = t.instructions.slice(0, -1);
+  const budget = extra.length ? readBudget(extra) : null;
+  need(!extra.length || budget !== null, 'The transaction does more than create the token');
+  if (budget) need(budget.units > 0 && budget.units <= MAX_UNITS && priorityLamports(budget) <= MAX_PRIORITY_LAMPORTS, 'The priority fee is higher than LocalPad allows');
+  for (const { program } of t.instructions.slice(budget ? 2 : 0)) need(program === PUMP_PROGRAM, `The transaction calls another program: ${program}`);
 
   const ix = t.instructions.find((i) => i.program === PUMP_PROGRAM);
   let args: ReturnType<typeof decodeCreate> = null;
@@ -57,7 +62,7 @@ export async function inspectCreateV2(wire: Uint8Array, expected: ExpectedCreate
     need(index !== undefined && t.keys[index] === slot.address, `The ${slot.label.toLowerCase()} account is not the expected one`);
     if (index !== undefined && t.keys[index] === slot.address && !slot.writable) need(!isWritable(t, index), `The ${slot.label.toLowerCase()} account could be changed`);
   });
-  const known = new Set(slots.map((s) => s.address));
+  const known = new Set([...slots.map((s) => s.address), ...(budget ? [COMPUTE_BUDGET_PROGRAM] : [])]);
   t.keys.forEach((key, i) => need(known.has(key), `The transaction includes an unknown ${isSigner(t, i) ? 'signer' : 'account'}: ${key}`));
 
   return {

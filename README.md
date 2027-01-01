@@ -76,6 +76,7 @@ A visitor needs a current browser and about 430 MB of free storage. With WebGPU 
 | `npm run test:publish` | Publishing with a pretend wallet and a pretend Solana. Stop other dev servers in this folder first. |
 | `npm run test:real` | The real model on WebGPU, with all outbound traffic blocked after loading. Build first. |
 | `npm run test:real:cpu` | The real model on the processor, the same way. Needs no graphics hardware. Build first. |
+| `npm run test:rehearsal` | A launch, a published agent and a second revision in a production build, with a real Postgres and the real Pump program. See `docs/release.md`. |
 | `node scripts/qa-shots.mjs` | Retakes the pictures in `docs/qa` |
 | `npm run measure:model` | Re-measures the pinned models: download sizes, file hashes, what they need and their structure |
 
@@ -93,12 +94,12 @@ Interface tests can't download a 353 MB model for every click, so they use a sta
 - `public/sw.js` and `src/lib/offline.ts` keep opened agent pages, so they load again without a connection. No conversation goes into those caches.
 - `src/lib/chat` builds the prompt within the model's context and keeps one session per agent and revision.
 - `src/lib/store/db.ts` keeps drafts, saved agents and saved chats in IndexedDB.
-- `src/server` holds the registry: wallet sign-in, creator proof, signed revisions and launch preparation. It has no route that accepts a conversation.
+- `src/server` holds the registry: wallet sign-in, creator proof, signed revisions and launches. It has no route that accepts a conversation.
 - `src/lib/pump` builds and inspects Pump `create_v2` transactions.
 
 ## Publishing
 
-Publishing and launching are off. `LOCALPAD_PUBLISH_ENABLED` and `LOCALPAD_LAUNCH_ENABLED` take effect only when the database, storage, RPC, session secret and origin are also set. There is no route that sends a transaction. `docs/publication-proof.md` explains how anyone can verify a published agent.
+Publishing and launching are off. `LOCALPAD_PUBLISH_ENABLED` and `LOCALPAD_LAUNCH_ENABLED` take effect only when the database, storage, RPC, session secret and origin are also set. Sending a launch needs `LOCALPAD_BROADCAST_ENABLED` too, and mainnet has to be named separately. `docs/release.md` has the steps to open it, `docs/threat-model.md` is for reviewers, and `docs/publication-proof.md` explains how anyone can verify a published agent.
 
 ## License
 

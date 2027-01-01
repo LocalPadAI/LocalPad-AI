@@ -4,6 +4,10 @@
 
 Preview. Publishing agents and launching tokens are switched off.
 
+- A launch can be sent, followed and picked up again after a closed page. It is switched off, and it has only run on our own computer.
+- Two AI agents reviewed launching and publishing separately from the work on it. What they found and how it was fixed is in `docs/threat-model.md`. An outside review is still missing.
+- Public files can be kept in the database, so publishing needs one service less.
+- Our own code builds the launch transaction. The Pump and Solana libraries are only used to test it, which removes 11 known advisories from the site.
 - Agents answer ordinary questions too. Fixed texts say who the agent is and explain about 45 crypto terms, the model answers the rest, and both are labelled. Facts about a token that no note holds are still not guessed.
 - Qwen3 1.7B, called Balanced, now runs without 16-bit shaders. Creators can suggest it.
 - Lyra has ten notes instead of three.

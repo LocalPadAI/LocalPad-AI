@@ -28,7 +28,7 @@ describe('with nothing configured', () => {
   it.each(['test', 'production'])('every read answers cleanly (%s)', async (mode) => {
     vi.stubEnv('NODE_ENV', mode);
     const params = { network: 'devnet', mint: MINT };
-    expect((await call(config)).body).toEqual({ publish: false, launch: false, broadcast: false, registry: false, rpc: { devnet: false, 'mainnet-beta': false } });
+    expect((await call(config)).body).toEqual({ publish: false, launch: false, broadcast: { devnet: false, 'mainnet-beta': false }, registry: false, rpc: { devnet: false, 'mainnet-beta': false } });
     expect((await call(agents)).body).toEqual({ configured: false, agents: [], nextCursor: null });
     expect(await call(agent, { params })).toMatchObject({ status: 404, body: { error: 'not_registered' } });
     expect(await call(agent, { params: { ...params, mint: 'nope' } })).toMatchObject({ status: 400, body: { error: 'bad_address' } });
@@ -45,7 +45,7 @@ describe('with nothing configured', () => {
   it('every write is refused as disabled', async () => {
     for (const handler of [challenge, verify, assets, publications, prepare, confirm]) expect(await call(handler, { body: {} })).toMatchObject({ status: 403, body: { error: 'disabled' } });
     vi.stubEnv('LOCALPAD_PUBLISH_ENABLED', 'true');
-    for (const handler of [prepare, confirm]) expect(await call(handler, { body: {} })).toMatchObject({ status: 403, body: { error: 'disabled' } });
+    for (const handler of [prepare]) expect(await call(handler, { body: {} })).toMatchObject({ status: 403, body: { error: 'disabled' } });
     vi.stubEnv('LOCALPAD_ORIGIN', 'https://localpad.test');
     expect(await call(reports, { body: {} })).toMatchObject({ status: 503, body: { error: 'registry_unconfigured' } });
   });

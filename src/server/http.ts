@@ -46,6 +46,11 @@ export function requireFlag(flag: Flag): ServerConfig {
   return config;
 }
 
+export function requireBroadcast(network: PublicNetwork): void {
+  const { broadcast, broadcastNetworks } = getConfig();
+  if (!broadcast || !broadcastNetworks.includes(network)) throw new ApiError(403, 'disabled', 'Sending launches is not open on this network yet.');
+}
+
 export async function requireDb(): Promise<Db> {
   const db = await getDb().catch(() => { throw new ApiError(503, 'registry_unavailable', 'The registry did not answer. Try again in a moment.'); });
   if (!db) throw new ApiError(503, 'registry_unconfigured', 'This site has no registry yet.');

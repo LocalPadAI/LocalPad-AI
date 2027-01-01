@@ -17,8 +17,8 @@ The small model being wrong, or being talked into a wrong answer, isn't a vulner
 
 ## What is switched off
 
-Publishing an agent and preparing a token launch are switched off on the live site. No code in this repository sends a transaction.
+Publishing an agent and preparing a token launch are switched off on the live site. One route can send a transaction, `POST /api/launch/submit`. It answers 403 until its own flag is set, and each network has to be named. `docs/threat-model.md` says what we defend, how, and what we'd like an outsider to attack. Nobody outside the project has reviewed it yet.
 
 ## Known advisories
 
-`npm audit` lists 11 advisories in packages that `@pump-fun/pump-sdk` and `@solana/web3.js` bring with them (`bigint-buffer`, `toml`, `stream-json`, `uuid`). Only `src/server/pump/create.ts` imports those two, to prepare a launch, which is switched off. They have to be resolved before launching is switched on. `npm audit fix --force` installs versions that break the build, so don't use it here.
+`npm audit --omit=dev` reports none. Plain `npm audit` also lists packages that `@pump-fun/pump-sdk` and `@solana/web3.js` bring with them. Only the tests use those two, to compare our launch transaction with the official one. They aren't part of the site.

@@ -26,7 +26,7 @@ export const DB_START_MS = 60_000;
 export async function openTestDb(): Promise<Db> {
   const url = process.env.TEST_DATABASE_URL;
   Object.assign(process.env, {
-    LOCALPAD_PUBLISH_ENABLED: 'true', LOCALPAD_LAUNCH_ENABLED: 'true', LOCALPAD_ORIGIN: ORIGIN, SESSION_SECRET: 'test-only-secret-that-is-long-enough',
+    LOCALPAD_PUBLISH_ENABLED: 'true', LOCALPAD_LAUNCH_ENABLED: 'true', LOCALPAD_BROADCAST_ENABLED: 'true', LOCALPAD_ORIGIN: ORIGIN, SESSION_SECRET: 'test-only-secret-that-is-long-enough',
     SOLANA_RPC_DEVNET_URL: RPC, SOLANA_RPC_MAINNET_URL: RPC, LOCALPAD_STORAGE: 'http', LOCALPAD_STORAGE_URL: STORE, LOCALPAD_STORAGE_TOKEN: 'test-token',
     ...(url ? { DATABASE_URL: url } : { LOCALPAD_DB: 'pglite' }),
   });

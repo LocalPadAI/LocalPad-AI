@@ -11,7 +11,8 @@ export const GET = route<{ digest: string }>(async (_request, { digest }) => {
     headers: {
       'content-type': contentType(bytes),
       'content-length': String(bytes.length),
-      'cache-control': 'public, max-age=31536000, immutable',
+      // Short at the edge, so a blocked file is gone everywhere within minutes.
+      'cache-control': 'public, max-age=31536000, s-maxage=300, immutable',
       etag: `"${digest}"`,
       'x-content-type-options': 'nosniff',
       'content-security-policy': "default-src 'none'; sandbox",

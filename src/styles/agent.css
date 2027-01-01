@@ -147,8 +147,11 @@
 .wallet-list button:disabled > svg { visibility: hidden; }
 .wallet-list img { border-radius: var(--r-small); }
 .wallet-wait .field-hint { margin-top: var(--s-1); }
-.review-panel .wallet-step .costs { margin: 0; }
+.review-panel .wallet-step .facts { margin: 0; }
 .costs dd { flex: none; }
+.launch-token { display: flex; align-items: center; gap: var(--s-3); font-size: var(--t-17); }
+.launch-token img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.launch-token small { display: block; color: var(--muted); font-size: var(--t-15); }
 .costs .total { border-top-color: var(--line); font-size: var(--t-17); }
 .costs .total dt { color: var(--text); }
 .changes summary { min-height: 44px; line-height: 44px; color: var(--text); cursor: pointer; }

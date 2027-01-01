@@ -123,7 +123,7 @@ describe('launch', () => {
   const upload = async () => ((await call(assets, { body: new Uint8Array(await sharp({ create: { width: 8, height: 8, channels: 3, background: '#fae9ce' } }).png().toBuffer()), cookie })).body as unknown as { digest: string }).digest;
   it('two overlapping prepares never shorten the deadline', async () => {
     const mint = newWallet().address;
-    const body = { idempotencyKey: randomUUID(), manifest: manifestFor(mint, user.address), description: '', imageDigest: await upload(), links: {} };
+    const body = { idempotencyKey: randomUUID(), network: 'devnet', mint, name: 'Lyra', symbol: 'LYRA', after: null, description: '', imageDigest: await upload(), links: {} };
     const rpc = net.rpc.bind(net);
     let n = 0; let release!: () => void; const gate = new Promise<void>((r) => { release = r; });
     net.rpc = async (method, params) => {

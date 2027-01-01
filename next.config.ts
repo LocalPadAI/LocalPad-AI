@@ -18,7 +18,7 @@ const config: NextConfig = {
   devIndicators: false,
   agentRules: false,
   experimental: { agentUpgrade: false },
-  serverExternalPackages: ['@electric-sql/pglite', 'pg', 'sharp', '@pump-fun/pump-sdk', '@solana/web3.js', '@coral-xyz/anchor'],
+  serverExternalPackages: ['@electric-sql/pglite', 'pg', 'sharp'],
   async headers() {
     const shared = [
       { key: 'X-Content-Type-Options', value: 'nosniff' },

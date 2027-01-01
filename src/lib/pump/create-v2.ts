@@ -23,7 +23,7 @@ export function createLimitProblems(fields: { name: string; symbol: string; uri?
 }
 
 const CREATE = Uint8Array.of(24, 30, 200, 40, 5, 28, 7, 119);
-const CREATE_V2 = Uint8Array.of(214, 144, 76, 236, 95, 139, 49, 180);
+export const CREATE_V2 = Uint8Array.of(214, 144, 76, 236, 95, 139, 49, 180);
 
 export type CreateArgs = {
   kind: 'create' | 'create_v2';
