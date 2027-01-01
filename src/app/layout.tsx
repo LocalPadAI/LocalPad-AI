@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import { CommandPalette } from '@/components/CommandPalette';
+import { Reveal } from '@/components/Reveal';
 import { RuntimeProvider } from '@/components/Runtime';
 import { getConfig } from '@/server/config';
 import '@/styles/base.css';
@@ -16,6 +17,7 @@ import '@/styles/home-studio-showcase.css';
 import '@/styles/home-request-monitor.css';
 import '@/styles/technology.css';
 import '@/styles/home-closing.css';
+import '@/styles/reveal.css';
 import '@/styles/run.css';
 import '@/styles/runtime.css';
 import '@/styles/agent.css';
@@ -52,6 +54,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <RuntimeProvider>
           {children}
           <CommandPalette />
+          <Reveal />
         </RuntimeProvider>
       </body>
     </html>

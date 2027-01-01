@@ -1,0 +1,15 @@
+/* Blocks rise once as they are scrolled to. Reveal.tsx sets the attribute, and removes it at the end. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal='wait'] { opacity: 0; }
+  [data-reveal='in'] { animation: reveal 900ms var(--reveal-after, 0ms) cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  :is(.monitor-stage, .np-surface, .mark-stage, .showcase-stage, .closing)[data-reveal] { --reveal-by: 64px; }
+  /* A list of links only fades, so a quick click never misses. */
+  .site-footer [data-reveal] { --reveal-by: 0px; }
+
+  /* The first screen arrives the same way, by itself. */
+  .hero-copy > *, .hero .lc { animation: reveal 800ms cubic-bezier(0.16, 1, 0.3, 1) backwards; --reveal-by: 20px; }
+  .hero-copy > :nth-child(3) { animation-delay: 80ms; }
+  .hero-copy > :nth-child(4) { animation-delay: 160ms; }
+  .hero .lc { animation-delay: 240ms; --reveal-by: 48px; }
+}
+@keyframes reveal { from { opacity: 0; translate: 0 var(--reveal-by, 32px); } }

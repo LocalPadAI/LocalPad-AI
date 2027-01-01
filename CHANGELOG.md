@@ -7,6 +7,7 @@ Preview. Publishing agents and launching tokens are switched off.
 - The whole site is black on white, with the new black mark.
 - One design system: twelve steps of space, five corners, eight text sizes, two icon sizes. It is written down in `DESIGN.md`.
 - The home page opens with the product: Lyra's notes beside a short example conversation, and a field that runs the real agent.
+- Blocks rise into place as you scroll to them, once each. With reduced motion they are simply there.
 - The home page ends with the four example agents and an open place for yours. The logo is smaller, with bolder letters.
 - Headings use one font, lighter and smaller. The italic is kept for lines quoted from a note.
 - Thin lines are redrawn and stay sharp on ordinary screens.

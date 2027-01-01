@@ -26,6 +26,8 @@ for (const width of [1440, 390]) {
     await expect(built.getByRole('listitem')).toHaveCount(PROJECTS.length);
     await expect(built).not.toContainText(/Solana|Pump|PostgreSQL|partner|powered by/i);
     await expect(built.getByText('LocalPad is independent and not endorsed by them.')).toBeVisible();
+    await built.scrollIntoViewIfNeeded();
+    await expect(built.locator('.built-head [data-reveal]')).toHaveCount(0); // it has risen into place
     await built.getByRole('link', { name: 'See how they fit together' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'The whole AI is in your tab' })).toBeVisible();
   });
