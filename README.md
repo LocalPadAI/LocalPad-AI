@@ -4,8 +4,9 @@ An AI agent for a Solana token that runs in the visitor's own browser. It answer
 
 | Works today | Not open yet |
 | --- | --- |
-| Four example agents, answered by the real model | Publishing an agent: written, switched off |
-| Writing, testing and exporting an agent in Studio | Launching a token: prepared, but the step that sends it isn't written |
+| Four example agents, answered by the real model | Launching a token: written and rehearsed on our own computer, switched off |
+| Writing, testing and exporting an agent in Studio | |
+| Publishing an agent for a Pump token you created, not yet tried with real wallet apps | |
 | Answers with the network off | |
 | Answers on the processor, slower, where there is no graphics chip | |
 
@@ -99,7 +100,7 @@ Interface tests can't download a 353 MB model for every click, so they use a sta
 
 ## Publishing
 
-Publishing and launching are off. `LOCALPAD_PUBLISH_ENABLED` and `LOCALPAD_LAUNCH_ENABLED` take effect only when the database, storage, RPC, session secret and origin are also set. Sending a launch needs `LOCALPAD_BROADCAST_ENABLED` too, and mainnet has to be named separately. `docs/release.md` has the steps to open it, `docs/threat-model.md` is for reviewers, and `docs/publication-proof.md` explains how anyone can verify a published agent.
+Publishing is open on the live site for Pump tokens that already exist. Launching is off, and your own copy starts with both off. `LOCALPAD_PUBLISH_ENABLED` and `LOCALPAD_LAUNCH_ENABLED` take effect only when the database, storage, RPC, session secret and origin are also set. Sending a launch needs `LOCALPAD_BROADCAST_ENABLED` too, and mainnet has to be named separately. `docs/release.md` has the steps to open it, `docs/threat-model.md` is for reviewers, and `docs/publication-proof.md` explains how anyone can verify a published agent.
 
 ## License
 

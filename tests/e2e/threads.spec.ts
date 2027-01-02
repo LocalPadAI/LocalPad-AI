@@ -66,6 +66,21 @@ test('the closing row opens the agents and the Studio', async ({ page }) => {
   await expect(page).toHaveURL(/\/create$/);
 });
 
+test('a button still works when it is pressed while its block rises', async ({ page }) => {
+  await page.goto('/');
+  const closing = page.locator('.closing');
+  await expect(closing).toHaveAttribute('data-reveal', 'wait');
+  const button = closing.getByRole('link', { name: 'Create an agent' });
+  await button.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(closing).toHaveAttribute('data-reveal', 'in');
+  const box = (await button.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 4);
+  await page.mouse.down();
+  await page.waitForTimeout(400);
+  await page.mouse.up();
+  await expect(page).toHaveURL(/\/create$/);
+});
+
 test('software graphics get the still threads, so the page stays quick', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.threads')).toHaveAttribute('data-renderer', '2d');

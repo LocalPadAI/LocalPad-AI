@@ -11,7 +11,7 @@ export function Closing() {
   return (
     <section className="closing" aria-labelledby="closing-title">
       <h2 className="home-title" id="closing-title">Yours is next.</h2>
-      <p>Write its notes and test the answers in this browser. The draft stays on your device. Launching a token isn’t open yet.</p>
+      <p>Write its notes and test the answers in this browser. If you created a Pump token, you can publish its agent. Launching a new token isn’t open yet.</p>
       <ul className="closing-row">
         {agents.map((agent) => (
           <li key={agent.key}><Link href={agent.href} prefetch={false}><Avatar seed={agent.seed} size={120} /><span>{agent.manifest.name}</span></Link></li>

@@ -83,7 +83,8 @@ export default function PrivacyPage() {
         <Ledger rows={[
           { name: 'Hugging Face', text: <>Your browser downloads the model files from huggingface.co and its file servers. They see your IP address, your browser and which files you ask for. <Outside href="https://huggingface.co/privacy">Hugging Face privacy policy</Outside></> },
           { name: 'Vercel', text: <>Hosts this site, so every request passes through it and it can keep its own logs. <Outside href="https://vercel.com/legal/privacy-policy">Vercel privacy policy</Outside></> },
-          { name: 'Solana', text: `Our server asks a Solana node about token addresses. The node sees our server, not you.${chain ? '' : ' This isn’t connected yet.'}` },
+          { name: 'Neon', text: <>Runs our database: published agents, reports, sign-in requests and request counts. <Outside href="https://neon.com/privacy-policy">Neon privacy policy</Outside></> },
+          { name: 'Helius', text: <>Runs the Solana node our server asks about token addresses. It sees our server, not you.{chain ? '' : ' This isn’t connected yet.'} <Outside href="https://www.helius.dev/privacy-policy">Helius privacy policy</Outside></> },
           { name: 'Your wallet', text: 'A wallet extension is a separate product with its own privacy policy. It shares your address with LocalPad only after you connect it.' },
         ]} />
       ),
@@ -93,5 +94,5 @@ export default function PrivacyPage() {
     },
   ];
 
-  return <Legal title="Privacy" lede="Your questions stay on your device. This page lists what LocalPad keeps, what it receives and who else is involved." changed={{ date: '2026-12-31', label: '31 December 2026' }} sections={sections} />;
+  return <Legal title="Privacy" lede="Your questions stay on your device. This page lists what LocalPad keeps, what it receives and who else is involved." changed={{ date: '2027-01-02', label: '2 January 2027' }} sections={sections} />;
 }

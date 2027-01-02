@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-Preview. Publishing agents and launching tokens are switched off.
+Publishing is open for Pump tokens that already exist. Launching tokens is switched off.
 
+- Studio offers only the networks the site can read, and says that a new token can't be created before it asks for a wallet.
 - A launch can be sent, followed and picked up again after a closed page. It is switched off, and it has only run on our own computer.
 - Two AI agents reviewed launching and publishing separately from the work on it. What they found and how it was fixed is in `docs/threat-model.md`. An outside review is still missing.
 - Public files can be kept in the database, so publishing needs one service less.

@@ -7,6 +7,7 @@ import { Icon } from '@/components/Icon';
 import { InspectorPlace } from '@/components/Inspector';
 import type { Agent } from '@/lib/agent';
 import { cleanManifest, draftSeed, newAnswer, staleReason, toPreviewManifest, validateDraft } from '@/lib/draft';
+import type { StudioOpen } from '@/lib/flags';
 import { canonicalize, LIMITS, normalizeText, type Manifest, type WrittenAnswer } from '@/lib/manifest';
 import { writtenAnswer } from '@/lib/authored';
 import { firstQuestion } from '@/lib/chat/first-question';
@@ -19,9 +20,9 @@ import { StepMenu, type Step } from './StepMenu';
 import { TestPanel } from './TestPanel';
 import { TokenFields, TokenPanel } from './TokenStep';
 
-type Props = { publishOpen: boolean; draft: Draft; update: (change: (d: Draft) => Draft) => void; step: Step; onStep: (step: Step) => void };
+type Props = { open: StudioOpen; draft: Draft; update: (change: (d: Draft) => Draft) => void; step: Step; onStep: (step: Step) => void };
 
-export function Editor({ publishOpen, draft, update, step, onStep }: Props) {
+export function Editor({ open, draft, update, step, onStep }: Props) {
   const seed = draftSeed(draft.id);
   const problems = useMemo(() => validateDraft(draft), [draft]);
   const manifest = useMemo(() => cleanManifest(draft), [draft]);
@@ -90,10 +91,10 @@ export function Editor({ publishOpen, draft, update, step, onStep }: Props) {
         <StepMenu step={step} problems={problems} onGo={go} />
         <h1 ref={heading} tabIndex={-1}>{step === 1 ? <>Name the <em>token.</em></> : <>{step === 2 ? 'Teach' : 'Review'} <em>{name || 'your agent'}.</em></>}</h1>
         <p className="studio-intro">
-          {step === 1 ? 'Your agent speaks for one token. This only fills in a draft, nothing is created.' : step === 2 ? 'Give your agent a job and a few sources it can rely on.' : publishOpen ? 'This is everything that becomes public when you publish.' : 'This is what would become public. Publishing isn’t open yet.'}
+          {step === 1 ? 'Your agent speaks for one token. This only fills in a draft, nothing is created.' : step === 2 ? 'Give your agent a job and a few sources it can rely on.' : open.publish ? 'This is everything that becomes public when you publish.' : 'This is what would become public. Publishing isn’t open yet.'}
         </p>
         <div className="studio-fields">
-          {step === 1 && <TokenFields draft={draft} update={update} shown={shown} launchable={publishOpen} />}
+          {step === 1 && <TokenFields draft={draft} update={update} shown={shown} open={open} />}
           {step === 2 && <AgentStep manifest={draft.manifest} name={name || 'your agent'} shown={shown} openNote={/^note-(?:title|body)-(.+)$/.exec(target ?? '')?.[1] ?? null} openAnswer={/^answer-(?:question|text|also)-(.+)$/.exec(target ?? '')?.[1] ?? null} onChange={(patch) => update((d) => ({ ...d, manifest: { ...d.manifest, ...patch } }))} />}
           {step === 3 && <ReviewDetails draft={draft} manifest={manifest} problems={problems} onGo={go} />}
         </div>

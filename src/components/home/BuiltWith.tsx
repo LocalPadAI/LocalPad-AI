@@ -4,7 +4,7 @@ import { Icon } from '@/components/Icon';
 import { TechMark } from '@/components/TechMark';
 import { STACK } from '@/lib/stack';
 
-/** Only what runs today. Solana, Pump and PostgreSQL are in the code but switched off, so they are not here. */
+/** What runs an agent. Solana and PostgreSQL only serve publishing, so they are not here. */
 const RUNNING: [id: string, does: string][] = [
   ['qwen', 'Writes the answers'],
   ['webllm', 'Runs the model in the tab'],

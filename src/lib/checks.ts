@@ -97,9 +97,9 @@ export const CHECKS: Checks = {
     onGitHub: { run: 52911645662, ranOn: '31 December 2026', answer: 'Only you can read this chat, because it stays on your device.', seconds: 13 },
   },
   standIn: [
-    { name: 'Unit and server tests', covers: 'Sign-in, signatures, reused and expired approvals, interrupted publications, note search', passed: 395, total: 395 },
-    { name: 'Browser tests', covers: 'Consent before a download, stop and resume, sources, saved chats, keyboard use, screens from 320 to 1920 pixels, and a search of every request for the question', passed: 166, total: 166 },
-    { name: 'Publishing tests', covers: 'The whole publishing path with a pretend wallet and a pretend Solana', passed: 8, total: 8 },
+    { name: 'Unit and server tests', covers: 'Sign-in, signatures, reused and expired approvals, interrupted publications, note search', passed: 425, total: 425 },
+    { name: 'Browser tests', covers: 'Consent before a download, stop and resume, sources, saved chats, keyboard use, screens from 320 to 1920 pixels, and a search of every request for the question', passed: 167, total: 167 },
+    { name: 'Publishing tests', covers: 'The whole publishing path with a pretend wallet and a pretend Solana', passed: 17, total: 17 },
   ],
   upstreamCompared: '31 December 2026',
   untested: [
@@ -107,16 +107,14 @@ export const CHECKS: Checks = {
     { what: 'Speed on real hardware', note: 'Time to the first word, words per second and smooth motion.' },
     { what: 'Safari, Firefox, Edge, Android and iPhone', note: 'Only test builds of two engines, on Linux. See the results above.' },
     { what: 'A real wallet extension', note: 'Phantom, Solflare and Backpack.' },
-    { what: 'Publishing against real Solana and real file storage' },
+    { what: 'A whole publication on the live site', note: 'It reads real tokens and their creators from Solana. Nobody has published there with a real wallet yet.' },
     { what: 'A graphics driver reset or a full disk', note: 'Only simulated, to see how the interface reacts.' },
     { what: 'Screen readers, by ear', note: 'Names, roles, focus and announcements are checked by the browser tests.' },
   ],
   off: [
-    { what: 'Publishing agents', note: 'Written and tested with stand-ins. It needs a database, file storage and a Solana connection. Until then, Discover shows only our four examples.' },
-    { what: 'Preparing a token launch', note: 'Builds and simulates the transaction and lists its costs. It needs the same services.' },
+    { what: 'Launching a token', note: 'Builds and simulates the transaction, lists its costs, sends it once it is signed and follows it. It has run on our own computer against copies of the real Pump programs, never on a public network.' },
   ],
   unwritten: [
-    { what: 'Sending a token launch', note: 'No code here sends a transaction.' },
     { what: 'An independent review', note: 'Nobody outside the project has reviewed the registry or the launch transaction.' },
   ],
 };

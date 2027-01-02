@@ -126,7 +126,10 @@ export function ReviewPanel({ draft, seed, manifest, problems, onGo, onLaunched 
     return () => { live = false; };
   }, []);
   const open = config?.publish === true;
-  const { Part: PublishPanel, failed, retry } = usePublishPanel(open && problems.length === 0);
+  // Said before a wallet is asked for anything.
+  const waits = open && !config.launch && draft.target.kind === 'new';
+  const ready = open && !waits && problems.length === 0;
+  const { Part: PublishPanel, failed, retry } = usePublishPanel(ready);
   return (
     <section className="panel review-panel" aria-label="Publish">
       <header className="panel-head">
@@ -141,22 +144,22 @@ export function ReviewPanel({ draft, seed, manifest, problems, onGo, onLaunched 
       </dl>
       <p className="field-hint">Publishing adds the mint, creator and version, so the published digest will differ. The agent’s mark is then drawn from the mint.</p>
       <div className="publish">
-        {open && problems.length === 0 ? (
+        {ready ? (
           PublishPanel ? <PublishPanel draft={draft} manifest={manifest} image={image?.image ?? null} onLaunched={onLaunched} onPublished={() => setPublished(canonicalize(manifest))} />
             : failed ? <><p className="field-hint" role="alert">The wallet step couldn’t load. Check your connection. Your draft is safe.</p><button type="button" className="btn" onClick={retry}>Try again</button></>
               : <p className="field-hint">Loading the wallet step.</p>
         ) : (
           <>
             <p id="publish-reason" className="publish-reason">
-              {open ? <><strong>This draft is not finished.</strong> Finish the items on this page, then publish.</> : <><strong>Publishing isn’t open yet.</strong> Nothing here has left this device.</>}
+              {waits ? <><strong>Creating a new token isn’t open yet.</strong> If your token already exists, choose Existing mint in the Token step. The draft stays on this device.</> : open ? <><strong>This draft is not finished.</strong> Finish the items on this page, then publish.</> : <><strong>Publishing isn’t open yet.</strong> Nothing here has left this device.</>}
             </p>
             <div className="publish-actions">
               <ExportButton draft={draft} image={image?.image.blob ?? null} />
-              <button type="button" className="btn" disabled aria-describedby="publish-reason">Publish</button>
+              {waits ? <button type="button" className="btn" onClick={() => onGo(1)}>Go to Token</button> : <button type="button" className="btn" disabled aria-describedby="publish-reason">Publish</button>}
             </div>
           </>
         )}
-        {open && problems.length === 0 && <ExportButton draft={draft} image={image?.image.blob ?? null} quiet />}
+        {ready && <ExportButton draft={draft} image={image?.image.blob ?? null} quiet />}
         <button type="button" className="btn btn-quiet keep" onClick={() => onGo(2)}><Icon name="arrow-left" size={16} />Keep editing</button>
       </div>
     </section>

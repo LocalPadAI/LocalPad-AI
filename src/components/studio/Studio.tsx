@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { SiteHeader } from '@/components/SiteHeader';
 import { pushUrl } from '@/lib/history';
+import type { StudioOpen } from '@/lib/flags';
 import type { Draft } from '@/lib/store/db';
 import { Editor } from './Editor';
 import type { Step } from './StepMenu';
@@ -13,25 +14,25 @@ import { useDraft, type SaveState } from './useDraft';
 const SAVE: Record<SaveState, string> = { idle: 'Draft on this device', saving: 'Saving', saved: 'Saved on this device', blocked: 'Not saved: storage is blocked' };
 
 /** The address holds the draft and the step, so the browser's Back button moves between steps. */
-export function Studio({ publishOpen }: { publishOpen: boolean }) {
+export function Studio({ open }: { open: StudioOpen }) {
   const params = useSearchParams();
   const id = params.get('draft');
   const wanted = Number(params.get('step'));
   const step = wanted === 1 || wanted === 2 || wanted === 3 ? wanted : null;
-  const open = (draft: Draft) => {
+  const openDraft = (draft: Draft) => {
     pushUrl(`/create?draft=${encodeURIComponent(draft.id)}&step=${draft.step}`);
     scrollTo({ top: 0 });
   };
-  if (id) return <DraftStudio key={id} publishOpen={publishOpen} id={id} step={step} />;
+  if (id) return <DraftStudio key={id} open={open} id={id} step={step} />;
   return (
     <>
       <SiteHeader ruled end={<span className="header-status">Drafts stay on this device</span>} />
-      <main id="main" className="page studio-page"><div className="page-wash" /><StudioHome publishOpen={publishOpen} mint={params.get('mint')} network={params.get('network') === 'devnet' ? 'devnet' : 'mainnet-beta'} onOpen={open} /></main>
+      <main id="main" className="page studio-page"><div className="page-wash" /><StudioHome open={open} mint={params.get('mint')} network={params.get('network') === 'devnet' ? 'devnet' : 'mainnet-beta'} onOpen={openDraft} /></main>
     </>
   );
 }
 
-function DraftStudio({ publishOpen, id, step }: { publishOpen: boolean; id: string; step: Step | null }) {
+function DraftStudio({ open, id, step }: { open: StudioOpen; id: string; step: Step | null }) {
   const { draft, save, update } = useDraft(id);
   const go = (next: Step) => pushUrl(`/create?draft=${encodeURIComponent(id)}&step=${next}`);
   return (
@@ -40,7 +41,7 @@ function DraftStudio({ publishOpen, id, step }: { publishOpen: boolean; id: stri
       <p className="visually-hidden" role="alert">{save === 'blocked' ? 'Not saved. This browser is blocking storage, so export the draft before you close the tab.' : ''}</p>
       <main id="main" className="page studio-page">
         <div className="page-wash" />
-        {draft ? <Editor publishOpen={publishOpen} draft={draft} update={update} step={step ?? draft.step} onStep={go} /> : (
+        {draft ? <Editor open={open} draft={draft} update={update} step={step ?? draft.step} onStep={go} /> : (
           <div className="studio studio-wait" aria-busy={draft === undefined}>
             {draft === undefined ? <p>Opening the draft</p> : (
               <>

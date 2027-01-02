@@ -190,7 +190,7 @@ export function RouteFigure({ prompt, recorded }: { prompt: Prompt; recorded: st
           <div className="hood-out">
             <h2>Everything outside works <em>without your question.</em></h2>
             <p>Model files and pages come in. Nothing you ask goes out.</p>
-            <p>The code can also use Solana, Pump and PostgreSQL, for launching and publishing agents. Those parts are switched off on this site today.</p>
+            <p>Publishing an agent also uses Solana, to check who created the token, and a PostgreSQL database for the public notes. Neither sees a chat. Launching a token with Pump is built and switched off.</p>
           </div>
           <ul>
             {OUTSIDE.map((t) => (

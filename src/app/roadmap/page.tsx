@@ -28,13 +28,14 @@ const STATES: readonly { id: string; title: string; items: readonly Item[] }[] =
       { title: 'A larger model', text: `${larger.family} gives better answers and is a ${formatBytes(larger.bytes.total).replace(' ', '\u00a0')} download. Visitors can choose it, and creators can suggest it for their agent.` },
       { title: 'Discover', text: `${examples} example agents to try, with search, saved agents and the ones you opened last.` },
       { title: 'Studio', text: 'Write an agent’s job and notes, test it after each change, undo, import and export. If the model answers badly, write that answer yourself. Drafts stay in your browser.' },
+      { title: 'Publishing agents', text: 'If you created a Pump token, you can publish an agent for it. You prove it with your wallet and approve each version with a signature. It sends no transaction and costs nothing. This is new, and we haven’t tried it with real wallet apps yet.' },
       { title: 'Control over your device', text: <>See whether your browser can run the model and what LocalPad keeps there. Delete any of it in <Link className="text-link" href="/device">Device settings</Link>.</> },
       { title: 'Public code', text: <>Read it, run it yourself or check what this site says about itself. It is on {LINKS.github ? <a className="text-link" href={LINKS.github} target="_blank" rel="noreferrer">GitHub</a> : 'GitHub'} under the MIT licence.</> },
     ],
   },
   {
     id: 'next', title: 'Next', items: [
-      { title: 'Publishing agents', text: 'This is built and switched off. It passes its tests on a real database, in a production build. It still needs a run on devnet, Solana’s test network, with a wallet as people install it.' },
+      { title: 'Publishing with real wallets', text: 'Our tests use a pretend wallet. Phantom, Solflare and Backpack come next.' },
       { title: 'A model for less graphics memory', text: `You can already choose ${half.family} in 16-bit if your browser offers what it needs. We haven’t run it from start to finish, so it is marked as untested.` },
       { title: 'Tests on real phones and laptops', text: 'So far the real model has only run on a cloud machine without a graphics card. Its speed on your device is unknown. Safari, Firefox, Edge, Android and iPhone are untested.' },
     ],
@@ -49,6 +50,11 @@ const STATES: readonly { id: string; title: string; items: readonly Item[] }[] =
 
 /** From the commit history. Newest first. */
 const SHIPPED: readonly { date: string; label: string; changes: readonly string[] }[] = [
+  {
+    date: '2027-01-02', label: '2 January 2027', changes: [
+      'Publishing opened for Pump tokens that already exist.',
+    ],
+  },
   {
     date: '2026-12-31', label: '31 December 2026', changes: [
       'Agents also run on the processor, in browsers that offer no graphics chip.',

@@ -5,8 +5,9 @@ import { Icon } from '@/components/Icon';
 import { Avatar } from '@/components/Avatar';
 import { ThreadBand } from '@/components/ThreadBand';
 import { cleanSymbol, DRAFT_LIMITS } from '@/lib/draft';
+import type { StudioOpen } from '@/lib/flags';
 import { IMAGE_ACCEPT, prepareImage } from '@/lib/image';
-import { LIMITS, normalizeText, type PublicNetwork } from '@/lib/manifest';
+import { LIMITS, normalizeText, PUBLIC_NETWORKS, type PublicNetwork } from '@/lib/manifest';
 import { readMint, type MintRead } from '@/lib/mint-read';
 import type { CreatorEvidence } from '@/lib/pump/types';
 import { isAddress, shortAddress } from '@/lib/solana/base58';
@@ -18,7 +19,7 @@ import { useDraftImage } from './useDraft';
 type Update = (change: (d: Draft) => Draft) => void;
 export const NETWORK_NAMES: Record<PublicNetwork, string> = { 'mainnet-beta': 'Solana', devnet: 'Solana devnet' };
 
-export function TokenFields({ draft, update, shown, launchable }: { draft: Draft; update: Update; shown: Shown; launchable: boolean }) {
+export function TokenFields({ draft, update, shown, open }: { draft: Draft; update: Update; shown: Shown; open: StudioOpen }) {
   const { manifest: m, target, links } = draft;
   // Switching to a new token and back should not lose a pasted address.
   const [mint, setMint] = useState(target.kind === 'existing' ? target.mint : '');
@@ -26,16 +27,19 @@ export function TokenFields({ draft, update, shown, launchable }: { draft: Draft
   const setLink = (patch: Partial<Draft['links']>) => update((d) => ({ ...d, links: { ...d.links, ...patch } }));
   const setExisting = (network: PublicNetwork, address: string) => { setMint(address); update((d) => ({ ...d, network, target: { kind: 'existing', network, mint: address.trim() } })); };
   const existing = target.kind === 'existing';
+  // A draft can name a network this site can't read, for example after an import. Then the choice stays, so it can be changed.
+  const networks = PUBLIC_NETWORKS.filter((n) => open.networks.includes(n) || n === draft.network).reverse().map((n) => [n, NETWORK_NAMES[n]] as const);
   return (
     <>
       <Segmented name="target" legend="Token" value={target.kind} options={[['new', 'New token'], ['existing', 'Existing mint']]}
-        onChange={(kind) => (kind === 'existing' ? setExisting(draft.network, mint) : update((d) => ({ ...d, network: launchable ? d.network : 'mainnet-beta', target: { kind: 'new' } })))} />
-      {!existing && launchable && (
-        <Segmented name="network" legend="Network" value={draft.network} options={[['mainnet-beta', NETWORK_NAMES['mainnet-beta']], ['devnet', NETWORK_NAMES.devnet]]} onChange={(network) => update((d) => ({ ...d, network }))} />
+        onChange={(kind) => (kind === 'existing' ? setExisting(draft.network, mint) : update((d) => ({ ...d, network: open.publish ? d.network : 'mainnet-beta', target: { kind: 'new' } })))} />
+      {!existing && open.publish && !open.launch && <p className="field-hint">Creating a new token here isn’t open yet. To publish today, choose Existing mint. You can also keep writing and test the agent.</p>}
+      {!existing && open.publish && networks.length > 1 && (
+        <Segmented name="network" legend="Network" value={draft.network} options={networks} onChange={(network) => update((d) => ({ ...d, network }))} />
       )}
       {existing && (
         <>
-          <Segmented name="network" legend="Network" value={target.network} options={[['mainnet-beta', NETWORK_NAMES['mainnet-beta']], ['devnet', NETWORK_NAMES.devnet]]} onChange={(n) => setExisting(n, mint)} />
+          {networks.length > 1 && <Segmented name="network" legend="Network" value={target.network} options={networks} onChange={(n) => setExisting(n, mint)} />}
           <TextField id="mint" label="Mint address" mono value={mint} shown={shown} capitalize="off" onChange={(v) => setExisting(target.network, v)} hint="Compare the whole address with the one your token uses. Tickers are not unique." />
           <MintLookup key={`${target.network}:${target.mint}`} network={target.network} mint={target.mint} onUse={(name, symbol) => setManifest({ name, symbol })} />
         </>

@@ -32,7 +32,7 @@ const mono = localFont({ src: '../fonts/GeistMono-Variable.woff2', weight: '100 
 // Only for lines quoted word for word from a note.
 const gelasio = localFont({ src: '../fonts/gelasio-latin-400-italic.woff2', style: 'italic', weight: '400', variable: '--font-gelasio', display: 'swap', preload: false, adjustFontFallback: 'Times New Roman' });
 
-const description = 'AI agents for Solana tokens that answer inside your browser. Four examples run today. Publishing agents and launching tokens aren’t open yet.';
+const description = 'AI agents for Solana tokens that answer inside your browser. Try four examples, or publish an agent for a Pump token you created. Launching new tokens isn’t open yet.';
 export const metadata: Metadata = {
   metadataBase: new URL(getConfig().origin ?? 'http://localhost:3100'),
   title: { default: 'LocalPad: Private AI agents for Solana tokens', template: '%s · LocalPad' },

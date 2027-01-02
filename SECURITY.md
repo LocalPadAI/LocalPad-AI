@@ -17,7 +17,7 @@ The small model being wrong, or being talked into a wrong answer, isn't a vulner
 
 ## What is switched off
 
-Publishing an agent and preparing a token launch are switched off on the live site. One route can send a transaction, `POST /api/launch/submit`. It answers 403 until its own flag is set, and each network has to be named. `docs/threat-model.md` says what we defend, how, and what we'd like an outsider to attack. Nobody outside the project has reviewed it yet.
+Publishing an agent is open. Launching a token is switched off on the live site. One route can send a transaction, `POST /api/launch/submit`. It answers 403 until its own flag is set, and each network has to be named. `docs/threat-model.md` says what we defend, how, and what we'd like an outsider to attack. Nobody outside the project has reviewed it yet.
 
 ## Known advisories
 

@@ -364,3 +364,16 @@ test('a draft saved elsewhere while the launch is being sent doesn’t hide it',
   await expect(alert(page)).toHaveCount(0);
   expect(new Set(chain.sent).size).toBe(1);
 });
+
+test('a new token is refused before a wallet is asked, where launching is closed', async ({ page, wallet }) => {
+  const config = await (await page.request.get('/api/config')).json();
+  await page.route('**/api/config', (route) => route.fulfill({ json: { ...config, launch: false } }));
+  await page.goto('/create');
+  await page.getByRole('button', { name: /Open Lyra as an example/ }).click();
+  await page.getByRole('button', { name: 'Review draft' }).click();
+  await expect(panel(page).getByText('Creating a new token isn’t open yet.')).toBeVisible();
+  await expect(panel(page).getByRole('button', { name: 'Pretend Wallet' })).toHaveCount(0);
+  await panel(page).getByRole('button', { name: 'Go to Token' }).click();
+  await expect(page.getByRole('radio', { name: 'Existing mint' })).toBeVisible();
+  expect(wallet.asked).toEqual([]);
+});

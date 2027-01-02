@@ -10,6 +10,7 @@ import { dataUrlToBlob, prepareImage } from '@/lib/image';
 import { normalizeText } from '@/lib/manifest';
 import type { PublicNetwork } from '@/lib/manifest';
 import { isAddress, shortAddress } from '@/lib/solana/base58';
+import type { StudioOpen } from '@/lib/flags';
 import type { Draft } from '@/lib/store/db';
 import { listDrafts, removeDraft, saveDraft, saveImage } from './files';
 
@@ -20,7 +21,7 @@ const STARTS: [TemplateId, string, string][] = [
   ['lyra', 'Open Lyra as an example', 'Copies a finished agent for you to change and test.'],
 ];
 
-export function StudioHome({ mint, network, publishOpen, onOpen }: { mint: string | null; network: PublicNetwork; publishOpen: boolean; onOpen: (draft: Draft) => void }) {
+export function StudioHome({ mint, network, open, onOpen }: { mint: string | null; network: PublicNetwork; open: StudioOpen; onOpen: (draft: Draft) => void }) {
   const { notify } = useRuntime();
   const [drafts, setDrafts] = useState<Draft[] | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -71,7 +72,7 @@ export function StudioHome({ mint, network, publishOpen, onOpen }: { mint: strin
       <div className="studio-edit">
         <h1>Create an <em>agent.</em></h1>
         <p className="studio-intro">{validMint ? <>For the mint <span className="mono" title={validMint}>{shortAddress(validMint, 6)}</span>. Choose how to start.</> : 'Choose how to start. You can change everything later.'}</p>
-        {!publishOpen && <p className="studio-intro">You can write, test and export an agent. Publishing it, or creating a token, isn’t open yet.</p>}
+        {!open.launch && <p className="studio-intro">{open.publish ? 'You can publish an agent for a Pump token you created. Creating a new token here isn’t open yet.' : 'You can write, test and export an agent. Publishing it, or creating a token, isn’t open yet.'}</p>}
         {mint && !validMint && <p className="field-error home-error" role="alert">The link that brought you here has a mint address that is not valid. You can paste the right one in the first step.</p>}
         <ul className="start-list">
           {STARTS.map(([id, label, hint]) => (

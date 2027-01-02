@@ -30,7 +30,7 @@ export const STATIONS: { id: string; name: string; by: string; does: string; tec
   { id: 'prompt', name: 'Prompt', by: 'LocalPad', does: 'Puts rules, passages and question in one text.', tech: null },
   ...['webllm', 'wasm', 'webgpu', 'qwen'].map(tech).map((t) => ({ id: t.id, name: t.name, by: `${t.by}, ${t.version}`, does: t.does, tech: t })),
 ];
-/** Solana, Pump and PostgreSQL are in the code but switched off today, so the figure names them in one line only. */
+/** Solana and PostgreSQL only serve publishing, so the figure names them in one line. */
 export const OUTSIDE = ['huggingface', 'next'].map(tech);
 
 /** What happens to the question at each stop. */
